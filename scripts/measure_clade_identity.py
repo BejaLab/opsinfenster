@@ -40,8 +40,13 @@ OUTGROUP = {
     "OLPVR1_7AKX": ("7AKX", "A", "viral rhodopsin"),
 }
 
+# Local, not global. Two of the out-group chains are not single 7TM domains:
+# bestrhodopsin 7PL9.A is 994 residues (tandem rhodopsin domains fused to a
+# bestrophin). A global alignment of a 230-residue PR-XR against it shatters the
+# query into ~29 fragments spread over the whole chain, cherry-picking identities
+# from a large pool. Local alignment finds the one homologous domain instead.
 ALIGNER = Align.PairwiseAligner(
-    mode="global", open_gap_score=-11, extend_gap_score=-1,
+    mode="local", open_gap_score=-11, extend_gap_score=-1,
     substitution_matrix=substitution_matrices.load("BLOSUM62"))
 
 
@@ -70,12 +75,28 @@ def usalign(a: Path, b: Path) -> tuple[float, float, float, int]:
             int(float(get(r"Aligned length=\s*(\d+)"))))
 
 
-def seq_identity(a: str, b: str) -> float:
+def seq_identity(a: str, b: str) -> tuple[float, float, float]:
+    """Return (identity over the shorter chain, identity over the local alignment,
+    coverage of the shorter chain).
+
+    Three denominators, because two of them have a failure mode and the third is
+    the one to threshold on:
+
+    * ungapped columns only -- makes every gap free. NM-R1 vs bestrhodopsin reads
+      40.8% this way, from a query shattered into 29 fragments across a 994-residue
+      chain. Not computed here; recorded so the mistake is not repeated.
+    * the local alignment length -- honest about gaps, but says nothing about how
+      much of the protein matched. HeimdallR1 vs heliorhodopsin reads 42.9% over a
+      28-residue fragment (11% coverage).
+    * the shorter chain (`ident / min(len_a, len_b)`) -- a short hit cannot score
+      high no matter how well it matches, which is what "same family?" needs.
+    """
     aln = ALIGNER.align(a, b)[0]
     s1, s2 = str(aln[0]), str(aln[1])
     ident = sum(1 for x, y in zip(s1, s2) if x == y and x != "-")
-    cols = sum(1 for x, y in zip(s1, s2) if x != "-" and y != "-")
-    return ident / cols if cols else float("nan")
+    short = min(len(a), len(b))
+    cov = sum(1 for x in s1 if x != "-") / short
+    return ident / short, (ident / len(s1) if s1 else float("nan")), cov
 
 
 def main() -> None:
@@ -108,12 +129,15 @@ def main() -> None:
                                 ("PRXR_vs_outgroup", PRXR, OUTGROUP, False)):
         for a, b in pairs(aa, bb, same):
             tm, rmsd, struct_id, aln = usalign(paths[a], paths[b])
-            sid = seq_identity(seqs[a], seqs[b])
+            sid, sid_local, cov = seq_identity(seqs[a], seqs[b])
             rows.append(dict(group=group, a=a, b=b,
                              outgroup_family=OUTGROUP.get(b, ("", "", ""))[2],
+                             len_a=len(seqs[a]), len_b=len(seqs[b]),
                              tm_score=round(tm, 3), rmsd=round(rmsd, 2), aligned=aln,
                              struct_aln_identity=round(struct_id, 3),
-                             seq_aln_identity=round(sid, 3),
+                             seq_identity=round(sid, 3),
+                             seq_local_identity=round(sid_local, 3),
+                             seq_aln_coverage=round(cov, 3),
                              disagreement=round(abs(sid - struct_id), 3)))
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -123,16 +147,50 @@ def main() -> None:
 
     for g in ("within_PRXR", "PRXR_vs_outgroup"):
         sub = [r for r in rows if r["group"] == g]
-        for col in ("seq_aln_identity", "struct_aln_identity"):
+        for col in ("seq_identity", "seq_local_identity", "struct_aln_identity"):
             v = np.array([r[col] for r in sub])
             print(f"{g:18s} {col:22s} n={len(v):3d} min={v.min():.3f} "
                   f"q25={np.percentile(v,25):.3f} median={np.median(v):.3f} "
                   f"q75={np.percentile(v,75):.3f} max={v.max():.3f}")
+    wi = sorted(r["seq_identity"] for r in rows if r["group"] == "within_PRXR")
+    og = sorted(r["seq_identity"] for r in rows if r["group"] == "PRXR_vs_outgroup")
+    print(f"\nseq_identity: within-clade {wi[0]:.3f}-{wi[-1]:.3f}, "
+          f"out-group {og[0]:.3f}-{og[-1]:.3f}")
+    print(f"  separable: {'YES' if wi[0] > og[-1] else 'NO'} "
+          f"(gap = {wi[0] - og[-1]:+.3f})")
+    for thr in (0.30, 0.28, 0.26, 0.25, 0.24, 0.22, 0.20):
+        fn = sum(1 for v in wi if v < thr)
+        fp = sum(1 for v in og if v >= thr)
+        print(f"  threshold {thr:.2f}: {fn:2d}/{len(wi)} within-clade missed, "
+              f"{fp:2d}/{len(og)} out-group admitted")
+
+    # The realistic test. A query is not compared with every reference at once;
+    # it is assigned by its *nearest* reference. So, leave-one-out: for each
+    # reference, its best identity to another reference, against the best identity
+    # any out-group achieves to any reference.
+    import collections
+    bi, bo = collections.defaultdict(float), collections.defaultdict(float)
+    for r in rows:
+        v = r["seq_identity"]
+        if r["group"] == "within_PRXR":
+            bi[r["a"]] = max(bi[r["a"]], v); bi[r["b"]] = max(bi[r["b"]], v)
+        else:
+            bo[r["a"]] = max(bo[r["a"]], v); bo[r["b"]] = max(bo[r["b"]], v)
+    print("\nnearest-reference (leave-one-out):")
+    for n in sorted(PRXR):
+        print(f"  {n:18s} in-clade={bi[n]:.3f}  out-group={bo[n]:.3f}  "
+              f"margin={bi[n]-bo[n]:+.3f}")
+    for n in sorted(OUTGROUP, key=lambda x: -bo[x]):
+        print(f"  {n:18s} {'':9s}  best-to-reference={bo[n]:.3f}")
+    lo, hi = min(bi[n] for n in PRXR), max(bo[n] for n in OUTGROUP)
+    print(f"  lowest PR-XR {lo:.3f} vs highest out-group {hi:.3f} -> "
+          f"{'separable' if lo > hi else 'NOT separable'} (gap {lo-hi:+.3f})")
+
     bad = [r for r in rows if r["disagreement"] > 0.10]
     print(f"\npairs where the two measures differ by >10 points: {len(bad)}/{len(rows)}")
     for r in sorted(bad, key=lambda r: -r["disagreement"])[:10]:
         print(f"  {r['a']:16s} {r['b']:14s} TM={r['tm_score']:.2f} "
-              f"struct={r['struct_aln_identity']:.3f} seq={r['seq_aln_identity']:.3f}")
+              f"struct={r['struct_aln_identity']:.3f} seq={r['seq_identity']:.3f}")
     print(f"\nwrote {args.out}")
 
 
