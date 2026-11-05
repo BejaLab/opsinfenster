@@ -1,0 +1,131 @@
+name: opsinfenster
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  # core
+  - python=3.12.16
+  - numpy=2.5.4
+  - pandas=3.1.0
+  - scipy=1.18.1
+  - pyyaml=6.0.3
+  - typer=0.27.3
+  - tqdm=4.70.1
+  # structures
+  - gemmi=0.7.5
+  - biopython=1.88
+  - mdanalysis=2.11.0
+  - freesasa=2.2.1
+  - pymol-open-source=3.1.0
+  # chemistry / ligands
+  - rdkit=2026.09.1
+  # docking: smina is NOT here -- see environment-smina.yaml and the note below
+  # structural alignment: numbering (query -> XR) and similarity, one step
+  - usalign=20241201
+  # pockets; electrostatics deferred (PLAN.md section 9: needs a membrane slab)
+  - fpocket=4.2.3
+  - pdb2pqr=3.8.0
+  - apbs=3.4.1
+  # ordination and figures
+  - scikit-learn=1.9.1
+  - matplotlib=3.11.2
+  # report
+  - xlsxwriter=3.2.9
+  # dev
+  - pytest=9.2.0
+  - ruff=0.17.3
+  - pip=26.2.2
+
+# ---------------------------------------------------------------------------
+# Why this file is pinned, and why `nodefaults`
+#
+# Unpinned, this dependency set took 4m08s to solve; pinned, 12s. The cost was
+# combinatorial across many loosely-constrained packages, not any single heavy
+# one (measured individually: fpocket 46s, mdanalysis 14s, everything else
+# 6-10s). Pinning collapses the search space, so keep the pins.
+#
+# `nodefaults` matters because ~/.condarc sets `channels: [defaults]`. Without
+# it, every solve additionally pulls and indexes repo.anaconda.com (pkgs/main +
+# pkgs/r) on top of conda-forge and bioconda. Note also that ~/.condarc sets
+# `repodata_fns: [current_repodata.json, repodata.json]`, which can make conda
+# solve twice -- once against the trimmed repodata, then again against the full
+# one. Dropping that setting speeds up solves globally, not just here.
+#
+# Versions were taken from a resolved solve on linux-64 (2026-11-03). To move
+# the pins forward, unpin, solve once, and re-pin from `conda env export`.
+#
+# Dropped from the first draft, as redundant rather than for solve time:
+# - meeko      AutoDock PDBQT preparation; smina is fed .sdf directly, as in
+#              the prior-work pipeline, so nothing used it.
+# - openbabel  RDKit covers protonation and conformer generation.
+# - seaborn    matplotlib covers the PCA scatter and slice images.
+# - openpyxl   needed for *reading* xlsx; the report is written, and
+#              xlsxwriter handles multi-sheet writing.
+# Add any of them back if a need appears -- each cost under 10s when pinned.
+#
+# Docking backend: smina, not gnina -- in its own prefix
+#
+# smina is a fork of AutoDock Vina 1.1.2; gnina is a fork of smina. The docking
+# flags used by the prior work carry over unchanged, and smina emits the
+# `minimizedAffinity` property that filter_ligands.py actually ranks on
+# (verified by running it). What smina does not emit is gnina's CNNscore,
+# CNNaffinity, CNN_VS and CNNaffinity_variance -- which the prior work recorded
+# but never used for any decision. See PLAN.md section 6 for why the CNN is
+# unwanted here on top of being unnecessary.
+#
+# smina lives in environment-smina.yaml, NOT in this file, because it cannot
+# share a prefix with the rest of the stack. The conda-forge smina package is
+# built against libboost 1.82 (2023) and has no newer build. Solving it
+# together with this file drags the whole stack back with it:
+#
+#   with smina      without smina
+#   ----------      -------------
+#   rdkit 2023.09.6 rdkit 2026.09.1
+#   numpy 1.26.4    numpy 2.5.4
+#   apbs 1.5        apbs 3.4.1
+#   pymol 3.0.0     pymol 3.1.0
+#   fpocket 4.2.2   fpocket 4.2.3
+#   scipy 1.17.1    scipy 1.18.1
+#   matplotlib 3.10.9  matplotlib 3.11.2
+#
+# Every pin above is what the solver picks on its own once smina is out, so
+# this file is self-consistent and needs no loosening. The split costs nothing
+# at run time: smina is invoked as a subprocess, never imported, so the two
+# prefixes never need to interoperate -- only the binary's path is passed.
+# `opsinfenster doctor` resolves that path (PATH, then $OPSINFENSTER_SMINA,
+# then a sibling `smina` prefix).
+#
+# Not in this file, installed separately:
+#
+# - opsintools -- NOT a dependency. Its `opsinpdb` cleanup is vendored into
+#   cleanup.py instead (PLAN.md section 5 step 1), because the part worth having
+#   is the curated LYR -> LYS + RET atom map; the other ~100 lines are generic
+#   cleanup. Taking opsintools as a dependency would also have meant HMMER,
+#   t-coffee and mtm-align: `opsinmap3d` imports HMMER at module level and its
+#   data directory requires profile.hmm, so HMMER is not separable from it.
+#   (For the record, opsintools' own env.yaml lists dssp, t-coffee, usalign,
+#   mtm-align, pymol and pymol-psico -- not MUSTANG or HMMER, which belong to
+#   the `mustang_msa` and `opsinmaphmm` entry points.)
+#   opsintools is BSD-3-Clause, so the LYR -> LYS + RET atom map is vendored
+#   verbatim with its copyright notice retained, while the cleanup around it is
+#   written against gemmi -- which keeps PyMOL out of the ingest path (it is
+#   still needed for snapshots). See PLAN.md section 5 step 1.
+#
+# Dropped with the switch to US-align-against-a-bundled-reference-set:
+# - foldseek   built to search millions of structures; the reference collection
+#              is tens to low hundreds of chains, so all-against-one US-align is
+#              cheaper and gives the TM-score/RMSD the report wants anyway.
+# - mmseqs2    the atlas is no longer queried at run time, and sequence identity
+#              now comes from the structural alignment itself.
+# - hmmer      only ever needed by opsintools' opsinmap3d/opsinmaphmm.
+# - mafft      no MSA step remains.
+# - AlphaFold3 -- for building the reference and calibration-variant models
+#   (PLAN.md section 7), through the alphafold3 skill on the lab GPU server. A
+#   build-time dependency only: its models are cached in data/, so a normal
+#   `opsinfenster run` never calls it.
+#
+# To create and activate:
+#   conda env create -f environment.yaml
+#   conda activate opsinfenster
+# ---------------------------------------------------------------------------

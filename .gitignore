@@ -1,0 +1,30 @@
+# conda prefixes (built from environment.yaml / environment-smina.yaml)
+/env/
+/env-smina/
+/env.new/
+/env.old/
+
+# downloaded PDB/mmCIF and sequence caches -- refetched on demand
+/cache/
+
+# prior work: a separate git repository, kept here only as a working copy
+/prior-work/antenna-docking/
+
+# AlphaFold 3 development archive: the input JSONs carry the MSAs (138 MB) and
+# the other 49 models per query live on the GPU server. Both go to a release
+# asset, not into git -- see PLAN.md section 12. The 37 best models DO ship.
+/data/af3/af3_opsinfenster/final/
+
+__pycache__/
+*.pyc
+.DS_Store
+
+# PAE files: ~3 MB and not needed downstream (pLDDT is in the B-factor column of
+# the model). They stay on disk and go into the release asset with the rest of
+# the development archive.
+query_confidences.json
+
+# Superseded: a 1-seed run of the five binders from 2026-11-04, kept on disk for
+# reference. Today's 10-seed run (af3_opsinfenster/) covers the same queries with
+# equal or better ranking scores and is the canonical one.
+/data/af3/af3_antenna_binders/

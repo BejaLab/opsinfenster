@@ -1,0 +1,104 @@
+# Positions lining the carotenoid site.
+#
+# Derived from Das et al. (2025) JACS Au, doi:10.1021/jacsau.4c01243, Table 2
+# and section 2.3, which read the site off the Kin4B8-zeaxanthin cryo-EM
+# structure (8I2Z) and test it by mutagenesis.
+#
+# PLAN.md section 4 lists "critical positions ... to be supplied". This is a
+# defensible starting set from the literature, NOT a user-supplied list.
+#
+# Numbering: Kin4B8 as published, with XR equivalents. Das et al. give the XR
+# equivalents by residue identity only, never by number, so every XR number
+# below was derived structurally (2026-11-05), not by arithmetic:
+#
+#   scripts/map_to_xr.py cache/structures/8I2Z.cif:A \
+#       --xr data/reference_frame/XR_3DDL_numbering.pdb --positions ...
+#
+# US-align, 8I2Z.A on the repaired 3DDL.A: TM-score 0.946, RMSD 1.57 A,
+# 58.2% identity. The correspondence is a constant +3 over this whole stretch
+# (Kin4B8 153 -> XR 156; 188/191 -> 191/194; 204/205/208/209 -> 207/208/211/212),
+# but that is a *result* of the alignment, not an assumption fed into it -- the
+# offset is not constant elsewhere in the protein, and the earlier sequence-based
+# attempt got the fenestration position wrong in four structures out of four.
+#
+# The XR identities that come out are G156, N191, L194, Y207, M208, M211, A212,
+# which reproduces Das et al. Table 2 for XR (Y, M, M, A) exactly. Note XR 212 is
+# disordered in chain A of 3DDL and is grafted in from chain B by
+# scripts/build_xr_reference.py; without that repair the alignment slips by one
+# residue here and reports Kin4B8 S208/Y209 as XR 211/-.
+
+reference: XR (3DDL)
+
+positions:
+  - kin4b8: 153
+    xr: 156
+    xr_residue: Gly
+    role: "conserved glycine at the entrance of the site"
+    evidence: "replacing it with a bulkier residue prevents zeaxanthin binding (Chazan 2023 mutagenesis, cited by Das)"
+    weight: critical
+
+  - kin4b8: 204
+    xr: 207
+    xr_residue: Tyr
+    role: "conserved tyrosine, implicated in energy transfer"
+    evidence: "conserved across antenna binders; Y204A mutant made but gave no usable signal"
+    weight: high
+
+  - kin4b8: 205
+    xr: 208
+    xr_residue: Met
+    role: "TM6, bottom of the site"
+    evidence: "Table 2: Kin4B8 A / XR M / GR L / KR1 M / EinA29G6 I"
+    weight: medium
+
+  - kin4b8: 208
+    xr: 211
+    xr_residue: Met
+    role: "TM6, H-bond to the 3-hydroxy group of ring A"
+    evidence: "S208A abolishes the CD signal; polar in Kin4B8 (S), KR1 (T), EinA29G6 (T), hydrophobic in XR (M) and GR (M)"
+    weight: critical
+
+  - kin4b8: 209
+    xr: 212
+    xr_residue: Ala
+    role: "TM6, H-bond to ring A; sets keto/hydroxy preference"
+    evidence: "Y209F drops energy transfer to ~18%; Y in Kin4B8, D in KR1, E in EinA29G6, A in XR, L in GR"
+    weight: critical
+
+  - kin4b8: 188
+    xr: 191
+    xr_residue: Asn
+    role: "contacts ring B"
+    evidence: "QM/MM MD: ring B H-bonds to N188 or Y191"
+    weight: medium
+
+  - kin4b8: 191
+    xr: 194
+    xr_residue: Leu
+    role: "contacts ring B"
+    evidence: "as above"
+    weight: medium
+
+# Table 2 of Das et al., verbatim -- the TM6 signature that separates
+# hydroxy-carotenoid binders (polar at 208/209) from keto binders.
+tm6_signature:
+  positions_kin4b8: [204, 205, 208, 209]
+  Kin4B8:   [Y, A, S, Y]
+  XR:       [Y, M, M, A]
+  GR:       [Y, L, M, L]
+  KR1:      [Y, M, T, D]
+  EinA29G6: [Y, I, T, E]
+
+# How the XR numbers were obtained, kept so the table can be rebuilt or audited.
+provenance:
+  method: US-align (opsintools-style structural mapping), not sequence alignment
+  query: 8I2Z chain A (Kin4B8-zeaxanthin, 2.3 A cryo-EM)
+  reference: data/reference_frame/XR_3DDL_numbering.pdb (3DDL.A with 212 grafted from B)
+  tm_score: 0.946
+  rmsd_angstrom: 1.57
+  sequence_identity: 0.582
+  date: 2026-11-05
+  note: >
+    Every Kin4B8 -> XR correspondence in this file was read off that alignment.
+    The mapping happens to be +3 across this region; do not extrapolate the
+    offset to other positions without re-running the alignment.
