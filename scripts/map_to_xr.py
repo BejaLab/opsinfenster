@@ -23,6 +23,17 @@ import gemmi
 XR_DEFAULT = Path("cache/structures/3DDL.cif")
 
 
+# Modified residues that US-align must still see as polymer. The retinal-binding
+# lysine is the one that matters: gemmi writes LYR as HETATM, US-align then drops
+# it from the alignment, and because the residue is still in our own CA list every
+# position *after* it is read off by one -- silently, on every retinal-bound
+# structure. It also makes the reference lysine (XR 240 / BR 216) align to a gap,
+# which is exactly what the BR 216 sanity check of PLAN 5 step 2 is there to catch.
+# The production path splits LYR into LYS + RET during cleanup; this prototype just
+# renames it so the backbone stays visible.
+MODRES = {"LYR": "LYS"}
+
+
 def chain_to_pdb(path: Path, chain: str, out: Path) -> list[int]:
     """Write one chain as PDB; return the author seq numbers of its residues."""
     st = gemmi.read_structure(str(path))
@@ -34,6 +45,13 @@ def chain_to_pdb(path: Path, chain: str, out: Path) -> list[int]:
     for ch in list(model):
         if ch.name != chain:
             model.remove_chain(ch.name)
+    for ch in model:
+        for res in ch:
+            if res.name in MODRES:
+                # Renaming is enough: US-align reads CA only. The retinal atoms ride
+                # along, so this PDB is for superposition, not for chemistry.
+                res.name = MODRES[res.name]
+                res.het_flag = "A"
     nums = []
     for ch in model:
         for res in ch:
