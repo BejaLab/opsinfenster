@@ -1,0 +1,155 @@
+group	a	b	outgroup_family	tm_score	rmsd	aligned	struct_aln_identity	seq_aln_identity	disagreement
+within_PRXR	XR_3DDL	psXR_9WFA		0.954	1.32	244	0.557	0.561	0.004
+within_PRXR	Kin4B8_8I2Z	XR_3DDL		0.948	1.55	250	0.584	0.588	0.004
+within_PRXR	Kin4B8_8I2Z	NM-R1_9JOU		0.881	2.13	222	0.284	0.321	0.037
+within_PRXR	Kin4B8_8I2Z	NM-R3_9JOW		0.93	1.62	251	0.319	0.331	0.012
+within_PRXR	Kin4B8_8I2Z	psXR_9WFA		0.979	0.77	244	0.566	0.57	0.004
+within_PRXR	Kin4B8_8I2Z	NaR_4XTL		0.894	1.86	246	0.285	0.322	0.037
+within_PRXR	NM-R1_9JOU	XR_3DDL		0.851	2.48	220	0.323	0.367	0.044
+within_PRXR	NM-R1_9JOU	NM-R3_9JOW		0.838	2.44	219	0.219	0.315	0.096
+within_PRXR	NM-R1_9JOU	psXR_9WFA		0.879	2.08	221	0.294	0.326	0.032
+within_PRXR	NM-R1_9JOU	NaR_4XTL		0.826	2.93	223	0.188	0.263	0.075
+within_PRXR	NM-R3_9JOW	XR_3DDL		0.914	1.83	249	0.313	0.323	0.01
+within_PRXR	NM-R3_9JOW	psXR_9WFA		0.953	1.3	244	0.328	0.328	0.0
+within_PRXR	NM-R3_9JOW	NaR_4XTL		0.913	1.61	252	0.377	0.394	0.017
+within_PRXR	HeimdallR1_9JTQ	XR_3DDL		0.814	2.72	227	0.291	0.335	0.044
+within_PRXR	HeimdallR1_9JTQ	Kin4B8_8I2Z		0.828	2.6	230	0.291	0.339	0.048
+within_PRXR	HeimdallR1_9JTQ	NM-R1_9JOU		0.787	2.56	212	0.094	0.443	0.349
+within_PRXR	HeimdallR1_9JTQ	NM-R3_9JOW		0.817	2.7	228	0.193	0.3	0.107
+within_PRXR	HeimdallR1_9JTQ	psXR_9WFA		0.831	2.34	225	0.316	0.38	0.064
+within_PRXR	HeimdallR1_9JTQ	NaR_4XTL		0.81	2.63	227	0.203	0.263	0.06
+within_PRXR	HeimdallR1_9JTQ	IaXR_8JH0		0.807	2.52	225	0.178	0.239	0.061
+within_PRXR	GR_6NWD	XR_3DDL		0.909	1.94	245	0.543	0.553	0.01
+within_PRXR	GR_6NWD	Kin4B8_8I2Z		0.919	1.83	245	0.547	0.551	0.004
+within_PRXR	GR_6NWD	NM-R1_9JOU		0.817	2.81	220	0.3	0.336	0.036
+within_PRXR	GR_6NWD	NM-R3_9JOW		0.951	1.34	245	0.31	0.34	0.03
+within_PRXR	GR_6NWD	HeimdallR1_9JTQ		0.812	2.57	225	0.284	0.359	0.075
+within_PRXR	GR_6NWD	psXR_9WFA		0.937	1.57	245	0.763	0.763	0.0
+within_PRXR	GR_6NWD	NaR_4XTL		0.939	1.45	242	0.269	0.3	0.031
+within_PRXR	GR_6NWD	IaXR_8JH0		0.921	1.62	241	0.307	0.322	0.015
+within_PRXR	GPR_8CQC	XR_3DDL		0.9	2.04	214	0.29	0.336	0.046
+within_PRXR	GPR_8CQC	Kin4B8_8I2Z		0.918	1.74	214	0.299	0.341	0.042
+within_PRXR	GPR_8CQC	NM-R1_9JOU		0.951	1.27	216	0.44	0.444	0.004
+within_PRXR	GPR_8CQC	NM-R3_9JOW		0.885	2.23	214	0.192	0.24	0.048
+within_PRXR	GPR_8CQC	HeimdallR1_9JTQ		0.814	2.74	211	0.052	0.383	0.331
+within_PRXR	GPR_8CQC	psXR_9WFA		0.921	1.82	215	0.307	0.354	0.047
+within_PRXR	GPR_8CQC	GR_6NWD		0.864	2.43	213	0.296	0.322	0.026
+within_PRXR	GPR_8CQC	NaR_4XTL		0.865	2.52	213	0.211	0.268	0.057
+within_PRXR	GPR_8CQC	IaXR_8JH0		0.874	2.5	213	0.197	0.265	0.068
+within_PRXR	BPR_4KNF	XR_3DDL		0.82	2.8	225	0.258	0.284	0.026
+within_PRXR	BPR_4KNF	Kin4B8_8I2Z		0.832	2.71	226	0.283	0.301	0.018
+within_PRXR	BPR_4KNF	NM-R1_9JOU		0.846	2.4	224	0.411	0.443	0.032
+within_PRXR	BPR_4KNF	NM-R3_9JOW		0.839	2.78	226	0.181	0.234	0.053
+within_PRXR	BPR_4KNF	HeimdallR1_9JTQ		0.838	2.31	214	0.308	0.382	0.074
+within_PRXR	BPR_4KNF	psXR_9WFA		0.839	2.61	225	0.289	0.314	0.025
+within_PRXR	BPR_4KNF	GR_6NWD		0.847	2.77	225	0.271	0.285	0.014
+within_PRXR	BPR_4KNF	GPR_8CQC		0.898	1.91	216	0.787	0.797	0.01
+within_PRXR	BPR_4KNF	NaR_4XTL		0.835	2.65	222	0.216	0.268	0.052
+within_PRXR	BPR_4KNF	IaXR_8JH0		0.825	2.69	221	0.199	0.257	0.058
+within_PRXR	NaR_4XTL	XR_3DDL		0.879	2.21	244	0.283	0.317	0.034
+within_PRXR	NaR_4XTL	psXR_9WFA		0.922	1.81	242	0.298	0.345	0.047
+within_PRXR	IaXR_8JH0	XR_3DDL		0.878	2.25	244	0.291	0.317	0.026
+within_PRXR	IaXR_8JH0	Kin4B8_8I2Z		0.899	1.73	245	0.294	0.314	0.02
+within_PRXR	IaXR_8JH0	NM-R1_9JOU		0.835	2.8	222	0.198	0.298	0.1
+within_PRXR	IaXR_8JH0	NM-R3_9JOW		0.91	1.53	248	0.387	0.4	0.013
+within_PRXR	IaXR_8JH0	psXR_9WFA		0.921	1.78	241	0.303	0.336	0.033
+within_PRXR	IaXR_8JH0	NaR_4XTL		0.973	1.0	261	0.693	0.697	0.004
+PRXR_vs_outgroup	XR_3DDL	BR_7Z09	BR-like	0.805	2.9	216	0.218	0.294	0.076
+PRXR_vs_outgroup	XR_3DDL	ASR_1XIO	XeR / BR-like	0.868	2.42	214	0.201	0.286	0.085
+PRXR_vs_outgroup	XR_3DDL	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.806	2.98	221	0.176	0.264	0.088
+PRXR_vs_outgroup	XR_3DDL	C1C2_3UG9	channelrhodopsin	0.752	2.94	219	0.169	0.247	0.078
+PRXR_vs_outgroup	XR_3DDL	ChR2_6EID	channelrhodopsin	0.787	2.89	225	0.151	0.248	0.097
+PRXR_vs_outgroup	XR_3DDL	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.733	3.29	223	0.13	0.343	0.213
+PRXR_vs_outgroup	XR_3DDL	HeR_6SU3	heliorhodopsin	0.736	3.4	224	0.116	0.184	0.068
+PRXR_vs_outgroup	XR_3DDL	SzR4_7E4G	schizorhodopsin	0.827	2.43	189	0.132	0.204	0.072
+PRXR_vs_outgroup	XR_3DDL	OLPVR1_7AKX	viral rhodopsin	0.755	3.35	213	0.061	0.244	0.183
+PRXR_vs_outgroup	Kin4B8_8I2Z	BR_7Z09	BR-like	0.822	2.81	218	0.243	0.319	0.076
+PRXR_vs_outgroup	Kin4B8_8I2Z	ASR_1XIO	XeR / BR-like	0.883	2.12	213	0.188	0.277	0.089
+PRXR_vs_outgroup	Kin4B8_8I2Z	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.825	2.6	221	0.208	0.324	0.116
+PRXR_vs_outgroup	Kin4B8_8I2Z	C1C2_3UG9	channelrhodopsin	0.759	2.7	219	0.178	0.208	0.03
+PRXR_vs_outgroup	Kin4B8_8I2Z	ChR2_6EID	channelrhodopsin	0.804	2.67	225	0.156	0.244	0.088
+PRXR_vs_outgroup	Kin4B8_8I2Z	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.739	3.09	223	0.112	0.311	0.199
+PRXR_vs_outgroup	Kin4B8_8I2Z	HeR_6SU3	heliorhodopsin	0.73	3.37	225	0.111	0.228	0.117
+PRXR_vs_outgroup	Kin4B8_8I2Z	SzR4_7E4G	schizorhodopsin	0.847	2.57	193	0.119	0.191	0.072
+PRXR_vs_outgroup	Kin4B8_8I2Z	OLPVR1_7AKX	viral rhodopsin	0.759	3.41	214	0.033	0.246	0.213
+PRXR_vs_outgroup	NM-R1_9JOU	BR_7Z09	BR-like	0.804	2.94	214	0.182	0.242	0.06
+PRXR_vs_outgroup	NM-R1_9JOU	ASR_1XIO	XeR / BR-like	0.867	2.17	211	0.156	0.234	0.078
+PRXR_vs_outgroup	NM-R1_9JOU	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.81	2.57	214	0.192	0.278	0.086
+PRXR_vs_outgroup	NM-R1_9JOU	C1C2_3UG9	channelrhodopsin	0.761	3.06	208	0.149	0.214	0.065
+PRXR_vs_outgroup	NM-R1_9JOU	ChR2_6EID	channelrhodopsin	0.783	2.97	213	0.131	0.164	0.033
+PRXR_vs_outgroup	NM-R1_9JOU	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.762	3.32	215	0.149	0.408	0.259
+PRXR_vs_outgroup	NM-R1_9JOU	HeR_6SU3	heliorhodopsin	0.758	3.32	213	0.103	0.214	0.111
+PRXR_vs_outgroup	NM-R1_9JOU	SzR4_7E4G	schizorhodopsin	0.815	2.41	187	0.182	0.253	0.071
+PRXR_vs_outgroup	NM-R1_9JOU	OLPVR1_7AKX	viral rhodopsin	0.767	2.74	203	0.177	0.212	0.035
+PRXR_vs_outgroup	NM-R3_9JOW	BR_7Z09	BR-like	0.821	2.86	218	0.225	0.288	0.063
+PRXR_vs_outgroup	NM-R3_9JOW	ASR_1XIO	XeR / BR-like	0.877	2.28	214	0.173	0.233	0.06
+PRXR_vs_outgroup	NM-R3_9JOW	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.829	2.6	222	0.198	0.227	0.029
+PRXR_vs_outgroup	NM-R3_9JOW	C1C2_3UG9	channelrhodopsin	0.745	2.91	225	0.169	0.226	0.057
+PRXR_vs_outgroup	NM-R3_9JOW	ChR2_6EID	channelrhodopsin	0.813	3.02	232	0.155	0.256	0.101
+PRXR_vs_outgroup	NM-R3_9JOW	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.735	3.38	235	0.128	0.292	0.164
+PRXR_vs_outgroup	NM-R3_9JOW	HeR_6SU3	heliorhodopsin	0.732	3.35	226	0.058	0.217	0.159
+PRXR_vs_outgroup	NM-R3_9JOW	SzR4_7E4G	schizorhodopsin	0.852	2.29	191	0.126	0.246	0.12
+PRXR_vs_outgroup	NM-R3_9JOW	OLPVR1_7AKX	viral rhodopsin	0.783	3.04	213	0.056	0.26	0.204
+PRXR_vs_outgroup	HeimdallR1_9JTQ	BR_7Z09	BR-like	0.818	2.97	214	0.224	0.269	0.045
+PRXR_vs_outgroup	HeimdallR1_9JTQ	ASR_1XIO	XeR / BR-like	0.807	2.84	211	0.062	0.243	0.181
+PRXR_vs_outgroup	HeimdallR1_9JTQ	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.818	2.63	216	0.208	0.267	0.059
+PRXR_vs_outgroup	HeimdallR1_9JTQ	C1C2_3UG9	channelrhodopsin	0.687	3.62	215	0.144	0.255	0.111
+PRXR_vs_outgroup	HeimdallR1_9JTQ	ChR2_6EID	channelrhodopsin	0.719	3.43	220	0.132	0.196	0.064
+PRXR_vs_outgroup	HeimdallR1_9JTQ	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.713	3.48	224	0.049	0.389	0.34
+PRXR_vs_outgroup	HeimdallR1_9JTQ	HeR_6SU3	heliorhodopsin	0.735	3.39	220	0.086	0.179	0.093
+PRXR_vs_outgroup	HeimdallR1_9JTQ	SzR4_7E4G	schizorhodopsin	0.862	2.47	196	0.194	0.263	0.069
+PRXR_vs_outgroup	HeimdallR1_9JTQ	OLPVR1_7AKX	viral rhodopsin	0.765	3.23	214	0.093	0.31	0.217
+PRXR_vs_outgroup	psXR_9WFA	BR_7Z09	BR-like	0.832	2.7	218	0.248	0.314	0.066
+PRXR_vs_outgroup	psXR_9WFA	ASR_1XIO	XeR / BR-like	0.888	2.19	215	0.191	0.241	0.05
+PRXR_vs_outgroup	psXR_9WFA	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.826	2.46	219	0.224	0.242	0.018
+PRXR_vs_outgroup	psXR_9WFA	C1C2_3UG9	channelrhodopsin	0.775	2.47	215	0.2	0.277	0.077
+PRXR_vs_outgroup	psXR_9WFA	ChR2_6EID	channelrhodopsin	0.798	2.51	222	0.176	0.283	0.107
+PRXR_vs_outgroup	psXR_9WFA	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.766	3.26	225	0.151	0.379	0.228
+PRXR_vs_outgroup	psXR_9WFA	HeR_6SU3	heliorhodopsin	0.747	3.35	223	0.139	0.209	0.07
+PRXR_vs_outgroup	psXR_9WFA	SzR4_7E4G	schizorhodopsin	0.848	2.54	193	0.155	0.218	0.063
+PRXR_vs_outgroup	psXR_9WFA	OLPVR1_7AKX	viral rhodopsin	0.787	2.64	206	0.165	0.24	0.075
+PRXR_vs_outgroup	GR_6NWD	BR_7Z09	BR-like	0.8	3.04	218	0.22	0.242	0.022
+PRXR_vs_outgroup	GR_6NWD	ASR_1XIO	XeR / BR-like	0.863	2.36	213	0.188	0.239	0.051
+PRXR_vs_outgroup	GR_6NWD	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.813	2.92	222	0.225	0.246	0.021
+PRXR_vs_outgroup	GR_6NWD	C1C2_3UG9	channelrhodopsin	0.765	2.63	216	0.208	0.273	0.065
+PRXR_vs_outgroup	GR_6NWD	ChR2_6EID	channelrhodopsin	0.784	2.85	224	0.196	0.252	0.056
+PRXR_vs_outgroup	GR_6NWD	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.746	3.5	226	0.142	0.369	0.227
+PRXR_vs_outgroup	GR_6NWD	HeR_6SU3	heliorhodopsin	0.752	3.25	223	0.143	0.179	0.036
+PRXR_vs_outgroup	GR_6NWD	SzR4_7E4G	schizorhodopsin	0.829	2.91	194	0.17	0.194	0.024
+PRXR_vs_outgroup	GR_6NWD	OLPVR1_7AKX	viral rhodopsin	0.804	2.49	206	0.175	0.218	0.043
+PRXR_vs_outgroup	GPR_8CQC	BR_7Z09	BR-like	0.834	2.82	208	0.24	0.312	0.072
+PRXR_vs_outgroup	GPR_8CQC	ASR_1XIO	XeR / BR-like	0.861	2.14	207	0.164	0.203	0.039
+PRXR_vs_outgroup	GPR_8CQC	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.844	2.51	209	0.191	0.265	0.074
+PRXR_vs_outgroup	GPR_8CQC	C1C2_3UG9	channelrhodopsin	0.762	3.03	204	0.142	0.264	0.122
+PRXR_vs_outgroup	GPR_8CQC	ChR2_6EID	channelrhodopsin	0.824	2.8	208	0.144	0.211	0.067
+PRXR_vs_outgroup	GPR_8CQC	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.788	3.2	209	0.158	0.316	0.158
+PRXR_vs_outgroup	GPR_8CQC	HeR_6SU3	heliorhodopsin	0.787	3.1	205	0.117	0.208	0.091
+PRXR_vs_outgroup	GPR_8CQC	SzR4_7E4G	schizorhodopsin	0.811	2.41	184	0.179	0.217	0.038
+PRXR_vs_outgroup	GPR_8CQC	OLPVR1_7AKX	viral rhodopsin	0.804	2.54	203	0.167	0.228	0.061
+PRXR_vs_outgroup	BPR_4KNF	BR_7Z09	BR-like	0.815	2.97	217	0.258	0.3	0.042
+PRXR_vs_outgroup	BPR_4KNF	ASR_1XIO	XeR / BR-like	0.854	2.57	214	0.178	0.213	0.035
+PRXR_vs_outgroup	BPR_4KNF	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.81	2.68	217	0.18	0.271	0.091
+PRXR_vs_outgroup	BPR_4KNF	C1C2_3UG9	channelrhodopsin	0.723	3.72	215	0.14	0.251	0.111
+PRXR_vs_outgroup	BPR_4KNF	ChR2_6EID	channelrhodopsin	0.739	3.77	220	0.114	0.201	0.087
+PRXR_vs_outgroup	BPR_4KNF	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.764	3.85	227	0.115	0.335	0.22
+PRXR_vs_outgroup	BPR_4KNF	HeR_6SU3	heliorhodopsin	0.762	3.35	215	0.102	0.243	0.141
+PRXR_vs_outgroup	BPR_4KNF	SzR4_7E4G	schizorhodopsin	0.84	2.48	191	0.152	0.228	0.076
+PRXR_vs_outgroup	BPR_4KNF	OLPVR1_7AKX	viral rhodopsin	0.818	2.45	207	0.155	0.231	0.076
+PRXR_vs_outgroup	NaR_4XTL	BR_7Z09	BR-like	0.812	3.21	220	0.223	0.315	0.092
+PRXR_vs_outgroup	NaR_4XTL	ASR_1XIO	XeR / BR-like	0.863	2.69	215	0.163	0.194	0.031
+PRXR_vs_outgroup	NaR_4XTL	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.818	2.69	220	0.159	0.259	0.1
+PRXR_vs_outgroup	NaR_4XTL	C1C2_3UG9	channelrhodopsin	0.718	3.2	224	0.129	0.239	0.11
+PRXR_vs_outgroup	NaR_4XTL	ChR2_6EID	channelrhodopsin	0.801	3.13	230	0.139	0.25	0.111
+PRXR_vs_outgroup	NaR_4XTL	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.696	3.48	228	0.123	0.323	0.2
+PRXR_vs_outgroup	NaR_4XTL	HeR_6SU3	heliorhodopsin	0.722	3.44	225	0.08	0.219	0.139
+PRXR_vs_outgroup	NaR_4XTL	SzR4_7E4G	schizorhodopsin	0.839	2.74	193	0.14	0.259	0.119
+PRXR_vs_outgroup	NaR_4XTL	OLPVR1_7AKX	viral rhodopsin	0.758	3.37	212	0.071	0.24	0.169
+PRXR_vs_outgroup	IaXR_8JH0	BR_7Z09	BR-like	0.8	3.2	217	0.212	0.259	0.047
+PRXR_vs_outgroup	IaXR_8JH0	ASR_1XIO	XeR / BR-like	0.868	2.68	215	0.144	0.224	0.08
+PRXR_vs_outgroup	IaXR_8JH0	AR-I_5AWZ	fungal+chlorophyte (stands in for LR)	0.814	2.65	218	0.183	0.286	0.103
+PRXR_vs_outgroup	IaXR_8JH0	C1C2_3UG9	channelrhodopsin	0.738	2.77	219	0.16	0.253	0.093
+PRXR_vs_outgroup	IaXR_8JH0	ChR2_6EID	channelrhodopsin	0.804	2.83	226	0.164	0.245	0.081
+PRXR_vs_outgroup	IaXR_8JH0	Bestrh_7PL9	8TMs / bestrhodopsin-like (Tara-RRB family)	0.706	3.46	225	0.151	0.282	0.131
+PRXR_vs_outgroup	IaXR_8JH0	HeR_6SU3	heliorhodopsin	0.722	3.43	225	0.062	0.218	0.156
+PRXR_vs_outgroup	IaXR_8JH0	SzR4_7E4G	schizorhodopsin	0.848	2.59	193	0.14	0.254	0.114
+PRXR_vs_outgroup	IaXR_8JH0	OLPVR1_7AKX	viral rhodopsin	0.759	3.23	209	0.048	0.252	0.204

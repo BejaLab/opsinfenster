@@ -1,0 +1,39 @@
+name: opsinfenster-smina
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - smina=2020.12.10
+
+# ---------------------------------------------------------------------------
+# Why smina gets its own prefix
+#
+# The conda-forge smina package is built against libboost 1.82 (2023) and there
+# is no newer build. Put it in the main environment and the solver has to walk
+# the whole stack back to packages that still link that boost: rdkit 2023.09.6
+# instead of 2026.09.1, numpy 1.26.4 instead of 2.5.4, apbs 1.5 instead of
+# 3.4.1, and older pymol, scipy, fpocket and matplotlib with them. Splitting it
+# out costs nothing, because smina is run as a subprocess and never imported --
+# the two prefixes only ever exchange a file path.
+#
+# It is not free of weight: the conda package depends on openbabel, which pulls
+# its own python (~65 packages, ~44 MB download). That python is never used by
+# opsinfenster; only bin/smina is.
+#
+# To create:
+#   conda env create -f environment-smina.yaml -p ./env-smina
+#
+# opsinfenster finds the binary in this order:
+#   1. $OPSINFENSTER_SMINA, if set
+#   2. `smina` on PATH
+#   3. ./env-smina/bin/smina, or <main prefix>/../env-smina/bin/smina
+# `opsinfenster doctor` reports which one was used and its version.
+#
+# Alternatives considered:
+# - Vendoring a static smina binary: no official static build is published, and
+#   building one would put us in the business of shipping compiled code.
+# - Dropping to AutoDock Vina (conda-forge, modern builds): Vina does not emit
+#   `minimizedAffinity`, which is the score the ranking in section 6 uses, and
+#   loses smina's custom scoring terms and --autobox_ligand.
+# - gnina: carries a CUDA runtime and a CNN we do not want (PLAN.md section 6).
+# ---------------------------------------------------------------------------

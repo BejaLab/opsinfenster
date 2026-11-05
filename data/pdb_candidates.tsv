@@ -1,0 +1,483 @@
+pdb_id	entity_id	auth_chains	uniprot	description	organism	taxid	length	method	resolution	released	has_retinal	carotenoid_ccd	carotenoid	title
+9WFA	1	A		psXR	Gloeobacter violaceus	33072	291	EM	2.64	2026-03-18	yes	LUT	lutein	Cryo-EM structure of psXR
+4JR8	1	A	P94854	Cruxrhodopsin-3	Haloarcula vallismortis	28442	250	X-ray	2.30	2014-03-26	yes	22B	bacterioruberin	Crystal structure of cruxrhodopsin-3 from Haloarcula vallismortis at 2.3 angstrom resolution
+4L35	1	A	P94854	Cruxrhodopsin-3	Haloarcula vallismortis	28442	250	X-ray	2.10	2014-06-11	yes	22B	bacterioruberin	Crystal structure of cruxrhodopsin-3 at pH5 from Haloarcula vallismortis at 2.1 angstrom resolution
+2EI4	1	A	P29563	Archaerhodopsin-2	Halobacterium sp. AUS-2	29285	253	X-ray	2.10	2008-01-01	yes	22B	bacterioruberin	Trimeric complex of archaerhodopsin-2
+2Z55	1	A,B,D,E	P29563	Archaerhodopsin-2	Halobacterium sp. AUS-2	29285	253	X-ray	2.50	2008-01-01	yes	22B	bacterioruberin	Bacterioruberin in the trimeric structure of archaerhodopsin-2
+3WQJ	1	A	P29563	Archaerhodopsin-2	Halobacterium sp. AUS-2	29285	259	X-ray	1.80	2014-10-15	yes	22B	bacterioruberin	Crystal structure of archaerhodopsin-2 at 1.8 angstrom resolution
+4FBZ	1	A	I4DST7	deltarhodopsin	Natrinema thermotolerans	121872	241	X-ray	2.70	2013-05-15	yes	22B	bacterioruberin	Crystal structure of deltarhodopsin from Haloterrigena thermotolerans
+3QBG	1	A,B,D	P15647	Halorhodopsin	Natronomonas pharaonis	2257	291	X-ray	1.80	2011-08-31	yes	22B	bacterioruberin	Anion-free blue form of pharaonis halorhodopsin
+3QBI	1	A,B,D	P15647	Halorhodopsin	Natronomonas pharaonis	2257	291	X-ray	2.10	2011-08-31	yes	22B	bacterioruberin	Crystal structure of an anion-free yellow form of pharaonis halorhodopsin
+3QBK	1	A,B,D	P15647	Halorhodopsin	Natronomonas pharaonis	2257	291	X-ray	2.20	2011-08-31	yes	22B	bacterioruberin	Bromide-bound form of pharaonis halorhodopsin
+3QBL	1	A,B,D	P15647	Halorhodopsin	Natronomonas pharaonis	2257	291	X-ray	2.20	2011-08-31	yes	22B	bacterioruberin	Pharaonis halorhodopsin complexed with nitrate
+3VVK	1	A,B,C,D,E,F	P15647	Halorhodopsin	Natronomonas pharaonis	2257	291	X-ray	2.30	2013-06-19	yes	22B	bacterioruberin	An M-like Reaction State of the azide-bound purple form of pharaonis halorhodopsin
+3A7K	1	A,B,D	A0A1U7EU03	Halorhodopsin	Natronomonas pharaonis DSM 2160	348780	291	X-ray	2.00	2009-12-15	yes	22B	bacterioruberin	Crystal structure of halorhodopsin from Natronomonas pharaonis
+3ABW	1	A,B,D	Q3ITX1	Halorhodopsin	Natronomonas pharaonis DSM 2160	348780	291	X-ray	1.90	2011-02-02	yes	22B	bacterioruberin	Crystal structure of pharaonis halorhodopsin in complex with azide ion
+5B0W	1	A,B,D,E,F,G	A0A1U7EU03	Halorhodopsin	Natronomonas pharaonis DSM 2160	348780	291	X-ray	1.70	2016-07-27	yes	22B	bacterioruberin	Crystal structure of the 11-cis isomer of pharaonis halorhodopsin in the absence of halide ions
+5ETZ	1	A,B,D	A0A1U7EU03	Halorhodopsin	Natronomonas pharaonis DSM 2160	348780	291	X-ray	1.80	2016-07-27	yes	22B	bacterioruberin	Structure of the all-trans isomer of pharaonis halorhodopsin in the absence of halide ions
+9JOU	1	A,B,C,D,E	W8VZ92	Proteorhodopsin	Nonlabens marinus S1-08	1454201	260	EM	2.46	2025-07-30	yes	K3I	zeaxanthin	Cryo-EM structure of the zeaxanthin-bound light-driven proton pumping rhodopsin, NM-R1
+9JOV	1	A,B,C,D,E	W8VZ92	Proteorhodopsin	Nonlabens marinus S1-08	1454201	254	EM	2.27	2025-07-30	yes	A1L4O	myxol	Cryo-EM structure of the myxol-bound light-driven proton pumping rhodopsin, NM-R1
+9JOW	1	A,B,C,D,E	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	279	EM	2.48	2025-07-30	yes	A1L4O	myxol	Cryo-EM structure of the myxol-bound light-driven chloride ion-pumping rhodopsin, NM-R3
+3DDL	1	A,B	Q2S2F8	Xanthorhodopsin	Salinibacter ruber	146919	273	X-ray	1.90	2008-10-14	yes	SXN	salinixanthin	Crystallographic Structure of Xanthorhodopsin, a Light-Driven Ion Pump with Dual Chromophore
+8I2Z	1	A	A0A977XLG0	Xanthorhodopsin	uncultured Bdellovibrionales bacterium	395355	262	EM	2.30	2023-03-29	yes	K3I	zeaxanthin	Cryo-EM structure of the zeaxanthin-bound kin4B8
+1L0M	1	A	P02945	Bacteriorhodopsin			212	NMR		2002-03-27	no			Solution structure of Bacteriorhodopsin
+1R2N	1	A	P02945	Bacteriorhodopsin			249	NMR		2003-10-28	yes			NMR structure of the all-trans retinal in dark-adapted Bacteriorhodopsin
+2ZFE	1	A	P02945	Bacteriorhodopsin			262	X-ray	2.50	2008-11-11	yes			Crystal structure of bacteriorhodopsin-xenon complex
+3AM6	1	A,B,C,D	G1K3Q0	rhodopsin-2	Acetabularia acetabulum	35845	229	X-ray	3.20	2011-07-06	yes			Crystal structure of the proton pumping rhodopsin AR2 from marine alga Acetabularia acetabulum
+5AWZ	1	A	G3CEP6	Rhodopsin I	Acetabularia acetabulum	35845	244	X-ray	1.57	2015-08-26	yes			Crystal Structure of the Cell-Free Synthesized Membrane Protein, Acetabularia Rhodopsin I, at 1.57 angstrom
+5AX0	1	A	G3CEP6	Rhodopsin I	Acetabularia acetabulum	35845	244	X-ray	1.52	2015-08-26	yes			Crystal Structure of the Cell-Free Synthesized Membrane Protein, Acetabularia Rhodopsin I, at 1.52 angstrom
+5AX1	1	A	G3CEP6	Rhodopsin I	Acetabularia acetabulum	35845	244	X-ray	1.80	2015-08-26	yes			Crystal Structure of the Cell-Free Synthesized Membrane Protein, Acetabularia Rhodopsin I, at 1.80 angstrom
+6SU3	1	A,X	A0A2R4S913	48C12 heliorhodopsin	Actinomycetes bacterium	1883427	264	X-ray	1.50	2019-12-11	yes			Crystal structure of the 48C12 heliorhodopsin in the violet form at pH 8.8
+6SU4	1	A,X	A0A2R4S913	48C12 heliorhodopsin	Actinomycetes bacterium	1883427	264	X-ray	1.50	2019-12-11	yes			Crystal structure of the 48C12 heliorhodopsin in the blue form at pH 4.3
+6UH3	1	A,B	A0A2R4S913	Heliorhodopsin	Actinomycetes bacterium	1883427	252	X-ray	2.70	2019-12-04	yes			Crystal structure of bacterial heliorhodopsin 48C12
+7YTB	1	A,B	A0A977XLG0	Kin4B8	Bdellovibrio	958	262	X-ray	3.00	2023-03-15	yes			Crystal structure of Kin4B8
+8JXO	1	A,D,E		BlCHR2	Bilabrum	2721177	391	EM	2.70	2024-07-10	yes			Cryo-EM structure of BlCHR2 class one
+8JXP	1	A,B,C		BlCHR2	Bilabrum	2721177	391	EM	2.70	2024-07-10	yes			Cryo-EM structure of BlCHR2 class one
+6LM0	1	A,B,C	A0A1Z4FUT4	Rhodopsin	Calothrix sp. NIES-2098	1954171	254	X-ray	2.65	2020-10-21	yes			The crystal structure of cyanorhodopsin (CyR) N2098R from cyanobacteria Calothrix sp. NIES-2098
+5JSI	1	A,B	S5DM51	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	2.00	2017-05-31	yes			Structure of membrane protein
+7AVN	1	A,B	S5DM51	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	1.60	2022-06-01	yes			Crystal structure of marine actinobacteria clade rhodopsin (MAR) in the M-like state
+7AVO	1	A,B	S5DM51	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	1.70	2022-06-01	no			Structure of marine actinobacteria clade rhodopsin (MacR) in orange form in P1211 space group
+7AVP	1	A	S5DM51	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	1.09	2022-06-01	yes			Crystal structure of marine actinobacteria clade rhodopsin (MAR) in the O state
+7Q37	1	A	S5DM51	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	2.25	2022-04-27	yes			Crystal structure of proton pump MAR rhodopsin pressurized with krypton
+8RSO	1	A,B	A0A517QXI7	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	1.25	2025-04-02	yes			Crystal structure of marine actinobacteria clade rhodopsin (MAR) in the ground state
+8RSP	1	A,B	A0A517QXI7	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	1.41	2025-04-02	yes			Crystal structure of marine actinobacteria clade rhodopsin (MAR) in the P596 state
+8RSS	1	A	A0A517QXI7	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	1.41	2025-04-02	yes			Crystal structure of marine actinobacteria clade rhodopsin (MAR) in the O* state
+9G15	1	A	A0A517QXI7	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	2.00	2025-04-02	yes			Crystal structure of marine actinobacteria clade rhodopsin (MAR) in the O* state, pH 8.8
+9G16	1	A	A0A517QXI7	Bacteriorhodopsin	Candidatus Actinomarina minuta	1389454	220	X-ray	1.51	2025-04-02	yes			Crystal structure of marine actinobacteria clade rhodopsin (MAR) in the O state obtained by cryotrapping
+9JTQ	1	A	A0A2E9CEV6	Rhodopsin	Candidatus Heimdallarchaeota archaeon	2026747	254	X-ray	2.00	2025-04-02	yes			Crystal structure of the light-driven proton pump heimdallarchaeial rhodopsin HeimdallR1
+6EYU	1	A,B,C	G0QG75	Bacteriorhodopsin	Candidatus Nanosalina sp. J07AB43	889948	232	X-ray	2.50	2017-12-13	yes			Crystal structure of the inward H(+) pump xenorhodopsin
+9R22	1	A,B,C,D,E	A0A0M5L0M3	microbial rhodopsin	Candidatus Pseudothioglobus sp.	3072909	240	EM	2.48	2025-07-23	yes			Cryo-EM structure of the light-driven proton pump PsPR in detergent micelle
+9R23	1	A,B,C,D,E		flotillin-associated rhodopsin	Candidatus Pseudothioglobus sp.	3072909	245	EM	2.81	2025-07-23	yes			Cryo-EM structure of the double mutant H84V/E120G of the flotillin-associated rhodopsin PsFAR in detergent micelle
+3UG9	1	A	Q8RUT8,Q93WP2	Archaeal-type opsin 1, Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	333	X-ray	2.30	2012-01-25	yes			Crystal Structure of the Closed State of Channelrhodopsin
+4YZI	1	A	Q8L435,Q8RUT8	Sensory opsin A,Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	304	X-ray	2.50	2015-05-27	yes			Crystal structure of blue-shifted channelrhodopsin mutant (T198G/G202A)
+5ZIH	1	A,B	Q8L435	Sensory opsin A,Chrimson	Chlamydomonas reinhardtii	3055	347	X-ray	2.60	2018-11-21	no			Crystal structure of the red light-activated channelrhodopsin Chrimson.
+6CSN	1	A		iC++	Chlamydomonas reinhardtii	3055	292	X-ray	2.90	2018-09-05	yes			Crystal structure of the designed light-gated anion channel iC++ at pH8.5
+6CSO	1	A		iC++	Chlamydomonas reinhardtii	3055	309	X-ray	3.20	2018-09-05	yes			Crystal structure of the designed light-gated anion channel iC++ at pH6.5
+6EID	1	A,B	Q8RUT8	Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	315	X-ray	2.39	2017-12-06	no			Crystal structure of wild-type Channelrhodopsin 2
+6EIG	1	A,B	Q8RUT8	Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	315	X-ray	2.70	2017-12-06	no			Crystal structure of N24Q/C128T mutant of Channelrhodopsin 2
+7C86	1	A	Q8L435,Q8RUT8	Sensory opsin A,Channelrhodopsin (ChR) chimera between ChR1 &amp; ChR2	Chlamydomonas reinhardtii	3055	356	X-ray	2.30	2021-04-07	yes			Time-resolved serial femtosecond crystallography reveals early structural changes in channelrhodopsin: Dark state structure
+7E6X	1	A	Q8RUT8,Q93WP2	Archaeal-type opsin 1,Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	356	X-ray	2.50	2021-04-07	yes			Time-resolved serial femtosecond crystallography reveals early structural changes in channelrhodopsin: 4 ms structure
+7E6Y	1	A	Q8RUT8,Q93WP2	Archaeal-type opsin 1,Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	356	X-ray	2.50	2021-04-07	yes			Time-resolved serial femtosecond crystallography reveals early structural changes in channelrhodopsin: 1 microsecond structure
+7E6Z	1	A	Q8RUT8,Q93WP2	Archaeal-type opsin 1,Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	356	X-ray	2.50	2021-04-07	yes			Time-resolved serial femtosecond crystallography reveals early structural changes in channelrhodopsin: 50 microsecond structure
+7E70	1	A	Q8RUT8,Q93WP2	Archaeal-type opsin 1,Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	356	X-ray	2.50	2021-04-07	yes			Time-resolved serial femtosecond crystallography reveals early structural changes in channelrhodopsin: 250 microsecond structure
+7E71	1	A	Q8RUT8,Q93WP2	Archaeal-type opsin 1,Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	356	X-ray	2.50	2021-04-07	yes			Time-resolved serial femtosecond crystallography reveals early structural changes in channelrhodopsin: 1 ms structure
+8ZAM	1	A,B	Q8RUT8	Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	315	EM	2.50	2024-09-11	no			EndoChR2 channelrhodopsin
+8ZAN	1	A,B	Q8RUT8	Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	315	EM	2.40	2024-09-04	yes			ExoChR2 channelrhodopsin
+9GO1	1	A	Q8RUT8,Q93WP2	Archaeal-type opsin 1,Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	333	X-ray	2.59	2025-01-29	yes			C1C2 Channelrhodopsin - SMX Dark structure
+9GO2	1	A	Q8RUT8,Q93WP2	Archaeal-type opsin 1,Archaeal-type opsin 2	Chlamydomonas reinhardtii	3055	333	X-ray	2.70	2025-01-29	yes			C1C2 Channelrhodopsin - SMX Light activated structure
+9VFC	1	A,B,C,D,E,F,G,H	A0A0G4GC06	heliorhodopsin	Chromera velia	505693	317	X-ray	2.60	2026-06-17	yes			Crystal structure of eukaryotic heliorhodopsin Cv06 from Chromera velia strain CCMP2878
+6GYH	1	A	I0YUS5	Family A G protein-coupled receptor-like protein	Coccomyxa subellipsoidea C-169	574566	236	X-ray	2.00	2019-03-27	yes			Crystal structure of the light-driven proton pump Coccomyxa subellipsoidea Rhodopsin CsR
+8R0K	1	A,B,C,D,E	A0A1I3DJQ0	Rhodopsin	Cryobacterium levicorallinum	995038	325	EM	2.94	2025-05-14	yes			Cryo-EM structure of the microbial rhodopsin CryoR1 at pH 4.3 in detergent
+8R0L	1	A,B,C,D,E	A0A1I3DJQ0	Rhodopsin	Cryobacterium levicorallinum	995038	325	EM	2.43	2025-05-14	yes			Cryo-EM structure of the microbial rhodopsin CryoR1 at pH 8.0 in nanodisc
+8R0M	1	A,B,C,D,E	A0A1I3DJQ0	Rhodopsin	Cryobacterium levicorallinum	995038	325	EM	2.87	2025-05-14	yes			Cryo-EM structure of the microbial rhodopsin CryoR1 at pH 8.0 in detergent
+8R0N	1	A,B,C,D,E	A0A1I3DJQ0	Rhodopsin	Cryobacterium levicorallinum	995038	325	EM	2.70	2025-05-14	yes			Cryo-EM structure of the microbial rhodopsin CryoR1 at pH 10.5 in detergent in the ground state
+8R0O	1	A,B,C,D,E	A0A1I3DJQ0	Rhodopsin	Cryobacterium levicorallinum	995038	325	EM	2.30	2025-05-14	yes			Cryo-EM structure of the microbial rhodopsin CryoR1 at pH 10.5 in detergent in the M state
+3X3B	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	2.30	2015-04-08	yes			Crystal structure of the light-driven sodium pump KR2 in acidic state
+3X3C	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	2.30	2015-04-08	yes			Crystal structure of the light-driven sodium pump KR2 in neutral state
+4XTL	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	1.45	2015-04-01	no			Crystal structure of the light-driven sodium pump KR2 in the monomeric blue form, pH 4.3
+4XTN	1	A,B,C,D,E,F,G,H,I,J	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.20	2015-04-01	no			Crystal structure of the light-driven sodium pump KR2 in the pentameric red form, pH 4.9
+4XTO	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.80	2015-04-01	no			Crystal structure of the light-driven sodium pump KR2 in the pentameric red form, pH 5.6
+5JRF	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.50	2017-05-31	no			Crystal structure of the light-driven sodium pump KR2 bound with iodide ions
+6REX	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.70	2019-04-24	yes			Crystal structure of the light-driven sodium pump KR2 in the pentameric form, pH 6.0
+6REZ	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.60	2019-04-24	yes			Crystal structure of the light-driven sodium pump KR2 in the pentameric form, pH 5.0
+6RF0	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	3.00	2019-04-24	yes			Crystal structure of the light-driven sodium pump KR2 in the pentameric "dry" form
+6RF1	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.80	2019-04-24	yes			Crystal structure of the light-driven sodium pump KR2 in the pentameric "wet" form
+6RF3	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.40	2019-04-24	no			Crystal structure of the potassium-pumping G263F mutant of the light-driven sodium pump KR2 in the pentameric form, pH 8.0
+6RF4	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.40	2019-04-24	yes			Crystal structure of the potassium-pumping S254A mutant of the light-driven sodium pump KR2 in the pentameric form, pH 8.0
+6RF5	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.30	2019-04-24	yes			Crystal structure of the light-driven sodium pump KR2 in the monomeric form, pH 6.0
+6RF6	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	1.80	2019-04-24	yes			Crystal structure of the light-driven sodium pump KR2 in the monomeric form, pH 8.0
+6RF7	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.60	2019-04-24	yes			Crystal structure of the light-driven sodium pump KR2 in the monomeric form, pH 8.9
+6RF9	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	1.80	2019-04-24	yes			Crystal structure of the Y154F mutant of the light-driven sodium pump KR2 in the monomeric form, pH 8.0
+6RFA	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.20	2019-04-24	yes			Crystal structure of the H30K mutant of the light-driven sodium pump KR2 in the monomeric form, pH 8.0
+6RFB	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.10	2019-04-24	yes			Crystal structure of the potassium-pumping S254A mutant of the light-driven sodium pump KR2 in the monomeric form, pH 4.3
+6RFC	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.00	2019-04-24	yes			Crystal structure of the potassium-pumping G263F mutant of the light-driven sodium pump KR2 in the monomeric form, pH 4.3
+6TK1	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	2.50	2020-05-27	yes			Femtosecond to millisecond structural changes in a light-driven sodium pump: 20ms structure of KR2 with extrapolated, light and dark datasets
+6TK2	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	2.50	2020-05-27	yes			Femtosecond to millisecond structural changes in a light-driven sodium pump: 1ms structure of KR2 with extrapolated, light and dark datasets
+6TK3	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	2.25	2020-05-27	yes			Femtosecond to millisecond structural changes in a light-driven sodium pump: 30us+150us structure of KR2 with extrapolated, light and dark datasets
+6TK4	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	2.25	2020-05-27	yes			Femtosecond to millisecond structural changes in a light-driven sodium pump: 1ns+16ns structure of KR2 with extrapolated, light and dark datasets
+6TK5	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	2.25	2020-05-27	yes			Femtosecond to millisecond structural changes in a light-driven sodium pump: 800fs+2ps structure of KR2 with extrapolated, light and dark datasets
+6TK6	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	1.60	2020-05-27	yes			Femtosecond to millisecond structural changes in a light-driven sodium pump: Dark structure in neutral conditions with attached light datasets at 800fs, 2ps, 100ps, 1ns, 16ns, 1us, 30us, 150us, 1ms and 20ms
+6TK7	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	290	X-ray	1.60	2020-05-27	yes			Femtosecond to millisecond structural changes in a light-driven sodium pump: Dark structure in acidic conditions
+6XYT	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.10	2020-02-12	no			Crystal structure of the O-state of the light-driven sodium pump KR2 in the pentameric form, pH 8.0
+6YBY	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	274	X-ray	1.80	2020-04-08	yes			Crystal structure of the D116N mutant of the light-driven sodium pump KR2 in the monomeric form, pH 4.6
+6YBZ	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.35	2020-04-08	yes			Crystal structure of the D116N mutant of the light-driven sodium pump KR2 in the pentameric form, pH 8.0
+6YC0	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.70	2020-04-08	yes			Crystal structure of the steady-state-SMX activated state of the light-driven sodium pump KR2 in the pentameric form at room temperature, pH 8.0
+6YC1	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.20	2020-04-08	yes			Crystal structure of the H30A mutant of the light-driven sodium pump KR2 in the pentameric form, pH 8.0
+6YC2	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.50	2020-04-08	no			Crystal structure of the light-driven sodium pump KR2 in the pentameric form at room temperature, pH 8.0
+6YC3	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.00	2020-04-08	yes			Crystal structure of the light-driven sodium pump KR2 in the pentameric form, pH 8.0
+6YC4	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	2.60	2020-04-08	yes			Crystal structure of the steady-state activated state of the light-driven sodium pump KR2 in the pentameric form at room temperature, pH 8.0
+6YT4	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	288	X-ray	2.40	2020-06-17	yes			Crystal structure of the N112A mutant of the light-driven sodium pump KR2 in the pentameric form, pH 8.0
+7Q36	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	280	X-ray	2.60	2022-04-27	yes			Crystal structure of KR2 sodium pump rhodopsin pressurized with krypton
+8CL7	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	265	X-ray	1.76	2023-12-13	yes			Krokinobacter eikastus rhodopsin 2 (KR2) in dark state
+8CL8	1	A	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	264	X-ray	2.40	2023-12-13	yes			Krokinobacter eikastus rhodopsin 2 (KR2) extrapolated map 1us after light activation
+8RQ5	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	280	EM	2.32	2025-01-29	yes			Cryo-EM structure of the light-driven sodium-pumping rhodopsin KR2
+9I6H	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	3.00	2025-07-16	yes			Room temperature structure of KR2 rhodopsin in pentameric form at 95% relative humidity
+9I6I	1	A,B,C,D,E	N0DKS8	Sodium pumping rhodopsin	Dokdonia eikasta	308116	273	X-ray	3.00	2025-07-16	yes			Room-temperature structure of KR2 rhodopsin in pentameric form at 85% relative humidity
+9TBD	1	A,B,C,D,E		Bacteriorhodopsin-like protein	Erythrobacter	1041	272	EM	2.10	2025-12-17	yes			Cryo-EM structure of the light-driven sodium pump ErNaR in the pentameric form
+9TBE	1	D		Bacteriorhodopsin-like protein	Erythrobacter	1041	272	EM	2.80	2025-12-17	yes			Cryo-EM structure of the light-driven sodium pump ErNaR in the monomeric form in the K2 state
+9TBF	1	A		Bacteriorhodopsin-like protein	Erythrobacter	1041	274	EM	3.30	2025-12-17	yes			Cryo-EM structure of the light-driven sodium pump ErNaR in the monomeric form in the O2 state
+9LJJ	1	A,B	A0A2R4S913	Heliorhodopsin	Escherichia coli	562	256	EM	3.23	2025-02-12	yes			cryo-EM structure of a nanobody bound heliorhodopsin
+4HYJ	1	A,B	B1YFV8	Rhodopsin	Exiguobacterium artemiae	340145	258	X-ray	2.30	2013-07-17	yes			Crystal structure of Exiguobacterium sibiricum rhodopsin
+6NWD	1	A	Q7NP59	Gll0198 protein	Gloeobacter violaceus PCC 7421	251221	298	X-ray	2.00	2019-08-14	yes			X-ray Crystallographic structure of Gloeobacter rhodopsin
+7L1E	1	A,B	L1J207	Anion channelrhodopsin-1	Guillardia theta	55529	269	X-ray	3.20	2021-05-26	no			The Crystal Structure of Bromide-Bound GtACR1
+8YEL	1	A	A0A3G1I4H9	Cation channel rhodopsin 4	Guillardia theta	55529	398	EM	2.71	2024-09-04	yes			Cryo-EM structure of the channelrhodopsin GtCCR4
+6CSM	1	A,B,C,D	L1J207	GtACR1	Guillardia theta CCMP2712	905079	277	X-ray	2.90	2018-09-05	yes			Crystal structure of the natural light-gated anion channel GtACR1
+6EDQ	1	A,B	L1J207	Anion channelrhodopsin 1	Guillardia theta CCMP2712	905079	303	X-ray	2.90	2019-01-16	no			Crystal Structure of the Light-Gated Anion Channelrhodopsin GtACR1
+8YEJ	1	A	L1K1K8	GtCCR2	Guillardia theta CCMP2712	905079	464	EM	2.86	2024-09-04	yes			Cryo-EM structure of the channelrhodopsin GtCCR2 focused on the monomer
+8YEK	1	A	L1K1K8	GtCCR2	Guillardia theta CCMP2712	905079	464	EM	2.73	2024-09-04	yes			Cryo-EM structure of the channelrhodopsin GtCCR2
+4PXK	1	A	Q5UXY6	Bacteriorhodopsin	Haloarcula marismortui ATCC 43049	272569	258	X-ray	2.50	2014-12-17	yes			Crystal structure of Haloarcula marismortui bacteriorhodopsin I D94N mutant
+9WXR	1	A,B	A0A2H4ZVF9,A0A2H4ZVH1	Rhodopsin,Chemotaxis protein	Haloarcula taiwanensis	1932004	370	EM	4.90	2026-04-22	yes			sensory rhodopsin I with its cognate transducer HtrI
+1AP9	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	X-ray	2.35	1998-09-16	yes			X-RAY STRUCTURE OF BACTERIORHODOPSIN FROM MICROCRYSTALS GROWN IN LIPIDIC CUBIC PHASES
+1AT9	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	EM	2.80	1998-09-16	yes			STRUCTURE OF BACTERIORHODOPSIN AT 3.0 ANGSTROM DETERMINED BY ELECTRON CRYSTALLOGRAPHY
+1BCT	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	69	NMR		1994-04-30	no			THREE-DIMENSIONAL STRUCTURE OF PROTEOLYTIC FRAGMENT 163-231 OF BACTERIOOPSIN DETERMINED FROM NUCLEAR MAGNETIC RESONANCE DATA IN SOLUTION
+1BM1	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	X-ray	3.50	1999-04-27	yes			CRYSTAL STRUCTURE OF BACTERIORHODOPSIN IN THE LIGHT-ADAPTED STATE
+1BRD	1	A	P02945	BACTERIORHODOPSIN PRECURSOR	Halobacterium salinarum	2242	248	EM	3.50	1991-04-15	yes			Model for the structure of Bacteriorhodopsin based on high-resolution Electron Cryo-microscopy
+1BRR	1	A,B,C	P02945	PROTEIN (BACTERIORHODOPSIN)	Halobacterium salinarum	2242	247	X-ray	2.90	1998-09-30	yes			X-RAY STRUCTURE OF THE BACTERIORHODOPSIN TRIMER/LIPID COMPLEX
+1BRX	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	X-ray	2.30	1999-01-27	yes			BACTERIORHODOPSIN/LIPID COMPLEX
+1C3W	1	A	P02945	BACTERIORHODOPSIN (GROUND STATE WILD TYPE "BR")	Halobacterium salinarum	2242	222	X-ray	1.55	1999-09-15	yes			BACTERIORHODOPSIN/LIPID COMPLEX AT 1.55 A RESOLUTION
+1C8R	1	A	P02945	PROTEIN (BACTERIORHODOPSIN)	Halobacterium salinarum	2242	249	X-ray	1.80	1999-10-20	yes			BACTERIORHODOPSIN D96N BR STATE AT 2.0 A RESOLUTION
+1C8S	1	A	P02945	BACTERIORHODOPSIN ("M" STATE INTERMEDIATE)	Halobacterium salinarum	2242	196	X-ray	2.00	1999-10-20	yes			BACTERIORHODOPSIN D96N LATE M STATE INTERMEDIATE
+1CWQ	1	A,B	P02945	BACTERIORHODOPSIN ("M" STATE INTERMEDIATE IN COMBINATION WITH GROUND STATE)	Halobacterium salinarum	2242	248	X-ray	2.25	1999-10-20	yes			M INTERMEDIATE STRUCTURE OF THE WILD TYPE BACTERIORHODOPSIN IN COMBINATION WITH THE GROUND STATE STRUCTURE
+1DZE	1	A	P02945	BACTERIORHODOPSIN (M INTERMEDIATE)	Halobacterium salinarum	2242	248	X-ray	2.50	2000-08-16	yes			Structure of the M Intermediate of Bacteriorhodopsin trapped at 100K
+1E0P	1	A	P02945	BACTERIORHODOPSIN, GROUND STATE	Halobacterium salinarum	2242	228	X-ray	2.10	2000-08-19	yes			L intermediate of bacteriorhodopsin
+1E12	1	A	P0DMH7	HALORHODOPSIN	Halobacterium salinarum	2242	253	X-ray	1.80	2000-06-02	yes			Halorhodopsin, a light-driven chloride pump
+1F4Z	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	227	X-ray	1.80	2000-08-09	yes			BACTERIORHODOPSIN-M PHOTOINTERMEDIATE STATE OF THE E204Q MUTANT AT 1.8 ANGSTROM RESOLUTION
+1F50	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	227	X-ray	1.70	2000-08-09	yes			BACTERIORHODOPSIN-BR STATE OF THE E204Q MUTANT AT 1.7 ANGSTROM RESOLUTION
+1FBB	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	EM	3.20	2000-08-09	yes			CRYSTAL STRUCTURE OF NATIVE CONFORMATION OF BACTERIORHODOPSIN
+1FBK	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	EM	3.20	2000-08-09	yes			CRYSTAL STRUCTURE OF CYTOPLASMICALLY OPEN CONFORMATION OF BACTERIORHODOPSIN
+1IW6	1	A	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	2.30	2002-12-11	yes			Crystal Structure of the Ground State of Bacteriorhodopsin
+1IW9	1	A	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	2.50	2003-12-23	yes			Crystal Structure of the M Intermediate of Bacteriorhodopsin
+1IXF	1	A	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	2.60	2002-12-18	yes			Crystal Structure of the K intermediate of bacteriorhodopsin
+1JV6	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.00	2001-10-31	yes			BACTERIORHODOPSIN D85S/F219L DOUBLE MUTANT AT 2.00 ANGSTROM RESOLUTION
+1JV7	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.25	2001-10-31	yes			BACTERIORHODOPSIN O-LIKE INTERMEDIATE STATE OF THE D85S MUTANT AT 2.25 ANGSTROM RESOLUTION
+1KG8	1	A	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	2.00	2001-12-05	yes			X-ray structure of an early-M intermediate of bacteriorhodopsin
+1KG9	1	A	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	1.81	2001-12-05	yes			Structure of a "mock-trapped" early-M intermediate of bacteriorhosopsin
+1KGB	1	A	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	1.65	2001-12-05	yes			structure of ground-state bacteriorhodopsin
+1KME	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	2.00	2002-02-13	yes			CRYSTAL STRUCTURE OF BACTERIORHODOPSIN CRYSTALLIZED FROM BICELLES
+1M0K	1	A	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	262	X-ray	1.43	2002-09-11	yes			BACTERIORHODOPSIN K INTERMEDIATE AT 1.43 A RESOLUTION
+1M0L	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	262	X-ray	1.47	2002-09-11	yes			BACTERIORHODOPSIN/LIPID COMPLEX AT 1.47 A RESOLUTION
+1M0M	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	262	X-ray	1.43	2002-09-11	yes			BACTERIORHODOPSIN M1 INTERMEDIATE AT 1.43 A RESOLUTION
+1MGY	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.00	2003-07-07	yes			Structure of the D85S mutant of bacteriorhodopsin with bromide bound
+1O0A	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.62	2003-04-22	yes			BACTERIORHODOPSIN L INTERMEDIATE AT 1.62 A RESOLUTION
+1P8H	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.52	2003-07-07	yes			BACTERIORHODOPSIN M1 INTERMEDIATE PRODUCED AT ROOM TEMPERATURE
+1P8I	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.86	2003-07-08	yes			F219L BACTERIORHODOPSIN MUTANT
+1P8U	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.62	2003-07-08	yes			BACTERIORHODOPSIN N' INTERMEDIATE AT 1.62 A RESOLUTION
+1PXR	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.70	2003-12-16	yes			Structure of Pro50Ala mutant of Bacteriorhodopsin
+1PXS	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.20	2003-12-16	yes			Structure of Met56Ala mutant of Bacteriorhodopsin
+1PY6	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.80	2003-12-16	yes			Bacteriorhodopsin crystallized from bicells
+1Q5I	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.30	2004-01-06	yes			Crystal structure of bacteriorhodopsin mutant P186A crystallized from bicelles
+1Q5J	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.10	2004-01-06	yes			Crystal structure of bacteriorhodopsin mutant P91A crystallized from bicelles
+1QHJ	1	A	P02945	PROTEIN (BACTERIORHODOPSIN)	Halobacterium salinarum	2242	248	X-ray	1.90	1999-07-21	yes			X-RAY STRUCTURE OF BACTERIORHODOPSIN GROWN IN LIPIDIC CUBIC PHASES
+1QKO	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	X-ray	2.10	1999-10-24	yes			HIGH RESOLUTION X-RAY STRUCTURE OF AN EARLY INTERMEDIATE IN THE BACTERIORHODOPSIN PHOTOCYCLE
+1QKP	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	X-ray	2.10	1999-10-24	yes			HIGH RESOLUTION X-RAY STRUCTURE OF AN EARLY INTERMEDIATE IN THE BACTERIORHODOPSIN PHOTOCYCLE
+1QM8	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	X-ray	2.50	2000-08-16	yes			Structure of Bacteriorhodopsin at 100 K
+1R84	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	232	NMR		2003-11-11	yes			NMR structure of the 13-cis-15-syn retinal in dark_adapted bacteriorhodopsin
+1S51	1	A,B	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	227	X-ray	2.00	2004-03-02	yes			Thr24Ser Bacteriorhodopsin
+1S52	1	A,B	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	227	X-ray	2.30	2004-03-02	yes			Thr24Val Bacteriorhodopsin
+1S53	1	A,B	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	227	X-ray	2.00	2004-03-02	yes			Thr46Ser Bacteriorhodopsin
+1S54	1	A,B	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	227	X-ray	2.20	2004-03-02	yes			Thr24Ala Bacteriorhodopsin
+1TN0	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.50	2004-10-12	yes			Structure of bacterorhodopsin mutant A51P
+1TN5	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.20	2004-10-19	yes			Structure of bacterorhodopsin mutant K41P
+1UCQ	1	A	P02945	bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.40	2003-12-30	yes			Crystal structure of the L intermediate of bacteriorhodopsin
+1X0I	1	1	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	2.30	2005-08-02	yes			Crystal Structure of the Acid Blue Form of Bacteriorhodopsin
+1X0K	1	1	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	2.60	2005-08-02	yes			Crystal Structure of Bacteriorhodopsin at pH 10
+1X0S	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	2.50	2005-08-30	yes			Crystal structure of the 13-cis isomer of bacteriorhodopsin
+1XJI	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	247	X-ray	2.20	2005-04-19	yes			Bacteriorhodopsin crystallized in bicelles at room temperature
+2AT9	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	EM	3.00	1999-04-27	yes			STRUCTURE OF BACTERIORHODOPSIN AT 3.0 ANGSTROM BY ELECTRON CRYSTALLOGRAPHY
+2BRD	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	EM	3.50	1996-06-10	yes			CRYSTAL STRUCTURE OF BACTERIORHODOPSIN IN PURPLE MEMBRANE
+2I1X	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.00	2006-10-10	yes			Bacteriorhodopsin/lipid complex, D96A mutant
+2I20	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.08	2006-10-10	yes			Bacteriorhodopsin/lipid complex, M state of D96A mutant
+2I21	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.84	2006-10-10	yes			Bacteriorhodopsin/lipid complex, T46V mutant
+2NTU	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.53	2006-12-26	yes			Bacteriorhodopsin, wild type, before illumination
+2NTW	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.53	2006-12-26	yes			Bacteriorhodopsin, wild type, after illumination to produce the L intermediate
+2WJK	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.30	2010-08-25	yes			Bacteriorhodopsin mutant E204D
+2WJL	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.15	2010-08-25	yes			Bacteriorhodopsin mutant E194D
+2ZZL	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	262	X-ray	2.03	2009-10-06	yes			Structure of bacteriorhodopsin's M intermediate at pH 7
+3COC	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.31	2008-04-08	yes			Crystal Structure of D115A mutant of Bacteriorhodopsin
+3COD	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.70	2008-04-08	yes			Crystal Structure of T90A/D115A mutant of Bacteriorhodopsin
+3HAN	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.75	2009-09-22	yes			Crystal structure of bacteriorhodopsin mutant V49A crystallized from bicelles
+3HAO	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.49	2009-09-22	yes			Crystal structure of bacteriorhodopsin mutant L94A crystallized from bicelles
+3HAP	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.60	2009-09-22	yes			Crystal structure of bacteriorhodopsin mutant L111A crystallized from bicelles
+3HAQ	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.30	2009-09-22	yes			Crystal structure of bacteriorhodopsin mutant I148A crystallized from bicelles
+3HAR	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.70	2009-09-22	yes			Crystal structure of bacteriorhodopsin mutant I148V crystallized from bicelles
+3HAS	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.90	2009-09-22	yes			Crystal structure of bacteriorhodopsin mutant L152A crystallized from bicelles
+3MBV	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	2.00	2010-11-03	yes			Structure of bacterirhodopsin crystallized in betta-XylOC(16+4) meso phase
+3NS0	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	1.78	2011-05-11	yes			X-ray structure of bacteriorhodopsin
+3NSB	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	1.78	2011-05-11	yes			Structure of bacteriorhodopsin ground state before and after X-ray modification
+4HWL	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	262	X-ray	2.00	2013-03-20	yes			Crystal Structure Analysis of the Bacteriorhodopsin in Facial Amphiphile-7 DMPC Bicelle
+4HYX	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	262	X-ray	1.99	2013-03-20	yes			Crystal Structure Analysis of the Bacteriorhodopsin in Facial Amphiphile-4 DMPC Bicelle
+4XXJ	1	A,B,C	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	269	X-ray	1.90	2015-07-01	no			Crystal Structure of Escherichia coli-Expressed Halobacterium salinarum Bacteriorhodopsin in the Trimeric Form
+5A44	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	X-ray	2.29	2015-11-11	yes			Structure of Bacteriorhodopsin obtained from 20um crystals by multi crystal data collection
+5A45	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum	2242	248	X-ray	2.57	2015-11-11	yes			Structure of Bacteriorhodopsin obtained from 5um crystals by multi crystal data collection
+5AHY	1	A	B0R2U4	HALORHODOPSIN	Halobacterium salinarum	2242	261	X-ray	2.15	2015-04-22	yes			Halorhodopsin from Halobacterium salinarum in a new rhombohedral crystal form
+5AHZ	1	A	B0R2U4	HALORHODOPSIN	Halobacterium salinarum	2242	261	X-ray	2.45	2015-04-22	yes			Bromide-bound form of Halorhodopsin from Halobacterium salinarum in a new rhombohedral crystal form
+5B34	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.10	2016-11-09	yes			Serial Femtosecond Crystallography (SFX) of Ground State Bacteriorhodopsin Crystallized from Bicelles in Complex with Iodine-labeled Detergent HAD13a Determined Using 7-keV X-ray Free Electron Laser (XFEL) at SACLA
+5B35	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.35	2016-11-09	yes			Serial Femtosecond Crystallography (SFX) of Ground State Bacteriorhodopsin Crystallized from Bicelles Determined Using 7-keV X-ray Free Electron Laser (XFEL) at SACLA
+5BR2	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	1.80	2016-09-14	yes			Structure of bacteriorhodopsin crystallized from ND-MSP1
+5BR5	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.00	2016-09-14	yes			Structure of bacteriorhodopsin crystallized from ND-MSP1E3D1
+5G36	1	A	B0R2U4	HALORHODOPSIN	Halobacterium salinarum	2242	261	X-ray	2.60	2016-08-31	yes			Yellow form of Halorhodopsin from Halobacterium salinarum in a new rhombohedral crystal form
+7VSO	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	249	X-ray	2.35	2022-02-16	yes			Serial Femtosecond Crystallography (SFX) of Ground State Bacteriorhodopsin Crystallized from Bicelles in Complex with HAD16 Determined Using 7-keV X-ray Free Electron Laser (XFEL) at SACLA
+7Z09	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	1.05	2022-05-04	no			Crystal structure of the ground state of bacteriorhodopsin at 1.05 Angstrom resolution
+7Z0A	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	1.22	2022-05-04	no			Crystal structure of the ground state of bacteriorhodopsin at 1.22 Angstrom resolution
+7Z0C	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	1.53	2022-05-18	no			Crystal structure of the K state of bacteriorhodopsin at 1.53 Angstrom resolution
+7Z0D	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	1.20	2022-05-04	no			Crystal structure of the L state of bacteriorhodopsin at 1.20 Angstrom resolution
+7Z0E	1	P	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	248	X-ray	1.22	2022-05-18	no			Crystal structure of the M state of bacteriorhodopsin at 1.22 Angstrom resolution
+9F9B	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	2.00	2025-01-22	yes			Laser excitation effects on BR: reprocessed dark dataset recorded from Nango et al.
+9F9C	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	2.00	2025-01-22	yes			Laser excitation effects on BR: Reprocessed Extrapolated 16 ns Light dataset recorded at 0.04 GW/cm2 from Nango et al.
+9F9D	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	1.70	2025-01-22	yes			Laser excitation effects on BR: Dark dataset recorded at SwissFEL
+9F9E	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	230	X-ray	1.80	2025-01-22	yes			Laser excitation effects on BR: Extrapolated 6 ps Light dataset recorded at 342 GW/cm2 at SwissFEL
+9F9F	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	1.80	2025-01-22	yes			Laser excitation effects on BR: Extrapolated 6 ps Light dataset recorded at 2493 GW/cm2 at SwissFEL
+9F9G	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	1.44	2025-01-22	yes			Laser excitation effects on BR: Reprocessed Dark from Nogly et al.
+9F9H	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	1.66	2025-01-22	yes			Laser excitation effects on BR: Reprocessed Extrapolated 10ps Light dataset recorded at 525 GW/cm2 from Nogly et al.
+9F9I	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	1.60	2025-01-22	yes			Laser excitation effects on BR: Dark dataset recorded at SACLA
+9F9J	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum	2242	231	X-ray	1.76	2025-01-22	yes			Laser excitation effects on BR: Extrapolated 10ps Light dataset recorded at 1281 GW/cm2 at SACLA (+100ps, 1ns, 10ns)
+9A1Z	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum (strain ATCC 700922 / JCM 11081 / NRC-1)	64091	248	Integrative		2022-09-01	yes			Photoinduced intermediate I' of bacteriorhodopsin at ~30 femtosecond with Schiff base nitrogen in a sharp U-turn
+9A21	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum (strain ATCC 700922 / JCM 11081 / NRC-1)	64091	248	Integrative		2022-09-01	yes			Photoinduced intermediate I of bacteriorhodopsin at ~400 femtosecond with an expanded retinal binding pocket
+9A22	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum (strain ATCC 700922 / JCM 11081 / NRC-1)	64091	248	Integrative		2022-09-01	yes			Photoinduced intermediate J' of bacteriorhodopsin from 0.5 to 2 picosecond immediately after photoisomerization
+9A23	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum (strain ATCC 700922 / JCM 11081 / NRC-1)	64091	248	Integrative		2022-09-01	yes			Photoinduced intermediate J of bacteriorhodopsin from 1 to 30 picosecond with a contracted retinal binding pocket
+9A26	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum (strain ATCC 700922 / JCM 11081 / NRC-1)	64091	248	Integrative		2023-11-20	yes			Photoinduced intermediate K of bacteriorhodopsin from 3 picosecond to 2 microsecond with a lifetime of more than five decades
+9A27	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum (strain ATCC 700922 / JCM 11081 / NRC-1)	64091	248	Integrative		2023-11-20	yes			Photoinduced intermediate L of bacteriorhodopsin from 1 to 100 microsecond with a flattened 13-cis retinal
+9A28	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum (strain ATCC 700922 / JCM 11081 / NRC-1)	64091	248	Integrative		2023-11-20	yes			Photoinduced intermediate M1 of bacteriorhodopsin from 10 to 1000 microsecond with a flooded cytoplasmic half channel
+9A29	1	A	P02945	BACTERIORHODOPSIN	Halobacterium salinarum (strain ATCC 700922 / JCM 11081 / NRC-1)	64091	248	Integrative		2023-11-20	yes			Photoinduced intermediate M2 of bacteriorhodopsin from 0.5 to 5 millisecond
+3T45	1	A,B,C	P02945	Bacteriorhodopsin (GROUND STATE)	Halobacterium salinarum NRC-1	64091	225	X-ray	3.01	2011-12-21	yes			Crystal structure of bacteriorhodopsin mutant A215T, a phototaxis signaling mutant at 3.0 A resolution
+3UTV	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	2.06	2012-05-09	yes			Crystal structure of bacteriorhodopsin mutant Y57F
+3UTW	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	2.40	2012-05-09	yes			Crystal structure of bacteriorhodopsin mutant P50A/Y57F
+3UTX	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	2.47	2012-05-09	yes			Crystal structure of bacteriorhodopsin mutant T46A
+3UTY	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	2.37	2012-05-09	yes			Crystal structure of bacteriorhodopsin mutant P50A/T46A
+3VHZ	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	2.30	2012-06-13	yes			Crystal structure of the trans isomer of the L93A mutant of bacteriorhodopsin
+3VI0	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	2.30	2012-06-13	yes			Crystal structure of the O intermediate of the L93A mutant of bacteriorhodopsin
+4FPD	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	2.65	2013-02-27	yes			Deprotonation of D96 in bacteriorhodopsin opens the proton uptake pathway
+4MD1	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	1.73	2014-10-08	yes			Orange species of bacteriorhodopsin from Halobacterium salinarum
+4MD2	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	1.73	2014-10-08	yes			Ground state of bacteriorhodopsin from Halobacterium salinarum
+4OV0	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	2.00	2014-10-01	yes			Structure of Bacteriorhdopsin Transferred from Amphipol A8-35 to a Lipidic Mesophase
+4X31	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	229	X-ray	2.40	2015-02-18	yes			Room temperature structure of bacteriorhodopsin from lipidic cubic phase obtained with serial millisecond crystallography using synchrotron radiation
+4X32	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	228	X-ray	1.90	2015-02-18	yes			Bacteriorhodopsin ground state structure collected in cryo conditions from crystals obtained in LCP with PEG as a precipitant.
+5B6V	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.00	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: resting state structure
+5B6W	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 16 ns after photoexcitation
+5B6X	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 760 ns after photoexcitation
+5B6Y	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 36.2 us after photoexcitation
+5B6Z	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 1.725 ms us after photoexcitation
+5H2H	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 40 ns after photoexcitation
+5H2I	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 110 ns after photoexcitation
+5H2J	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 290 ns after photoexcitation
+5H2K	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 2 us after photoexcitation
+5H2L	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 5.25 us after photoexcitation
+5H2M	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 13.8 us after photoexcitation
+5H2N	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 95.2 us after photoexcitation
+5H2O	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 250 us after photoexcitation
+5H2P	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	2.10	2016-12-21	yes			A three dimensional movie of structural changes in bacteriorhodopsin: structure obtained 657 us after photoexcitation
+5J7A	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	227	X-ray	2.30	2016-08-31	yes			Bacteriorhodopsin ground state structure obtained with Serial Femtosecond Crystallography
+5VN7	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	2.70	2017-07-12	no			Structure of bacteriorhodopsin from crystals grown at 20 deg Celcius using GlyNCOC15+4 as an LCP host lipid
+5VN9	1	A,B	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	2.59	2017-07-12	no			Structure of bacteriorhodopsin from crystals grown at 4 deg C using GlyNCOC15+4 as an LCP host lipid
+5ZIL	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	229	X-ray	1.29	2018-10-10	yes			Crystal structure of bacteriorhodopsin at 1.29 A resolution
+5ZIM	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	228	X-ray	1.25	2018-10-10	yes			Crystal structure of bacteriorhodopsin at 1.25 A resolution
+5ZIN	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	228	X-ray	1.27	2018-10-10	yes			Crystal structure of bacteriorhodopsin at 1.27 A resolution
+6G7H	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	248	X-ray	1.50	2018-06-27	yes			Retinal isomerization in bacteriorhodopsin revealed by a femtosecond X-ray laser: resting state structure
+6G7I	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	1.90	2018-06-27	yes			Retinal isomerization in bacteriorhodopsin revealed by a femtosecond X-ray laser: 49-406 fs state structure
+6G7J	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	1.90	2018-06-27	yes			Retinal isomerization in bacteriorhodopsin revealed by a femtosecond X-ray laser: 457-646 fs state structure
+6G7K	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	1.90	2018-06-27	yes			Retinal isomerization in bacteriorhodopsin revealed by a femtosecond X-ray laser: 10 ps state structure
+6G7L	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	262	X-ray	1.90	2018-06-27	yes			Retinal isomerization in bacteriorhodopsin revealed by a femtosecond X-ray laser: 8.3 ms state structure
+6GA1	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.70	2019-04-24	yes			Bacteriorhodopsin, dark state, cell 1
+6GA2	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			Bacteriorhodopsin, dark state, cell 2
+6GA3	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	2.10	2019-04-24	yes			Bacteriorhodopsin, 33 ms state, ensemble refinement
+6GA4	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			Bacteriorhodopsin, 1 ps state, real-space refined against 15% extrapolated map
+6GA5	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.90	2019-04-24	yes			Bacteriorhodopsin, 3 ps state, REAL-SPACE REFINEMED AGAINST 10% EXTRAPOLATED MAP
+6GA6	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			Bacteriorhodopsin, 10 ps state, real-space refined against 10% extrapolated map
+6GA7	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	234	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 240FS STATE, REAL-SPACE REFINED AGAINST 10% EXTRAPOLATED MAP
+6GA8	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 330 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GA9	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 390 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAA	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 430 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAB	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 460 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAC	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 490 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAD	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 530 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAE	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 560 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAF	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 590 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAG	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 630 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAH	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 680 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6GAI	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	249	X-ray	1.80	2019-04-24	yes			BACTERIORHODOPSIN, 740 FS STATE, REAL-SPACE REFINED AGAINST 15% EXTRAPOLATED STRUCTURE FACTORS
+6RMK	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	231	X-ray	1.80	2019-06-05	yes			Bacteriorhodopsin, dark state, cell 2, refined using the same protocol as sub-ps time delays
+6RNJ	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	229	X-ray	2.60	2019-07-17	yes			TR-SMX closed state structure (0-5ms) of bacteriorhodopsin
+6RPH	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	240	X-ray	2.60	2019-07-17	yes			TR-SMX open state structure (10-15ms) of bacteriorhodopsin
+6RQO	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	223	X-ray	2.00	2019-07-17	yes			Steady-state-SMX activated state structure of bacteriorhodopsin
+6RQP	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	229	X-ray	1.80	2019-07-17	yes			Steady-state-SMX dark state structure of bacteriorhodopsin
+7Q35	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	269	X-ray	2.00	2022-04-27	yes			Crystal structure of the mutant bacteriorhodopsin pressurized with krypton
+7Q38	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	269	X-ray	1.65	2022-04-27	yes			Crystal structure of the mutant bacteriorhodopsin pressurized with argon
+7XJC	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	230	X-ray	1.33	2023-03-01	yes			Crystal structure of bacteriorhodopsin in the ground and K states after green laser irradiation
+7XJD	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	230	X-ray	1.33	2023-03-22	yes			Crystal structure of bacteriorhodopsin in the ground state by red laser irradiation
+7XJE	1	A	P02945	Bacteriorhodopsin	Halobacterium salinarum NRC-1	64091	230	X-ray	1.33	2023-03-01	yes			Crystal structure of bacteriorhodopsin in the K state refined against the extrapolated dataset
+2JAF	1	A	B0R2U4	Halorhodopsin	Halobacterium salinarum R1	478009	274	X-ray	1.70	2006-12-14	yes			Ground state of halorhodopsin T203V
+2JAG	1	A	B0R2U4	Halorhodopsin	Halobacterium salinarum R1	478009	274	X-ray	1.93	2006-12-14	yes			L1-intermediate of halorhodopsin T203V
+4Y9H	1	A	B0R5N9	Bacteriorhodopsin	Halobacterium salinarum R1	478009	226	X-ray	1.43	2016-02-17	yes			The 1.43 angstrom crystal structure of bacteriorhodopsin crystallized from bicelles
+1S8J	1	A	P02945	Bacteriorhodopsin precursor	Halobacterium sp.	2243	249	X-ray	2.30	2004-06-08	yes			Nitrate-bound D85S mutant of bacteriorhodopsin
+1S8L	1	A	P02945	Bacteriorhodopsin precursor	Halobacterium sp.	2243	249	X-ray	2.30	2004-06-08	yes			Anion-free form of the D85S mutant of bacteriorhodopsin from crystals grown in the presence of halide
+1VJM	1	A	P02945	Bacteriorhodopsin	Halobacterium sp.	2243	249	X-ray	2.30	2004-04-06	yes			Deformation of helix C in the low-temperature L-intermediate of bacteriorhodopsin
+1VGO	1	A,B	P29563	Archaerhodopsin 2	Halobacterium sp. AUS-2	29285	253	X-ray	2.50	2005-10-04	yes			Crystal Structure of Archaerhodopsin-2
+4WAV	1	A,B	G0LFX8	Bacteriorhodopsin-I	Haloquadratum walsbyi C23	768065	262	X-ray	2.80	2015-09-23	yes			Crystal Structure of Haloquadratum walsbyi bacteriorhodopsin mutant D93N
+4QI1	1	A,B,C	Q18DH8	Bacteriorhodopsin-I	Haloquadratum walsbyi DSM 16790	362976	262	X-ray	1.85	2015-07-29	yes			Crystal structure of H. walsbyi bacteriorhodopsin
+4QID	1	A,B	Q18DH8	Bacteriorhodopsin-I	Haloquadratum walsbyi DSM 16790	362976	262	X-ray	2.57	2015-07-29	yes			Crystal structure of Haloquadratum walsbyi bacteriorhodopsin
+5ITC	1	A,B,C	Q18DH8	Bacteriorhodopsin-I	Haloquadratum walsbyi DSM 16790	362976	268	X-ray	2.00	2017-01-25	yes			2.2-Angstrom in meso crystal structure of Haloquadratum Walsbyi Bacteriorhodopsin (HwBR) from Styrene Maleic Acid (SMA) Polymer Nanodiscs
+5ITE	1	A,B,C	Q18DH8	Bacteriorhodopsin-I	Haloquadratum walsbyi DSM 16790	362976	268	X-ray	2.18	2017-01-25	yes			2.2-Angstrom in meso crystal structure of Haloquadratum Walsbyi Bacteriorhodopsin (HwBR) from Octylglucoside (OG) Detergent Micelles
+5KKH	1	A,B,C	Q18DH8	Bacteriorhodopsin-I	Haloquadratum walsbyi DSM 16790	362976	268	X-ray	2.12	2017-02-15	yes			2.1-Angstrom In situ Mylar structure of bacteriorhodopsin from Haloquadratum walsbyi (HwBR) at 100 K
+8W7R	1	A,B	Q18DH8	Bacteriorhodopsin-I	Haloquadratum walsbyi DSM 16790	362976	262	X-ray	2.50	2024-10-02	yes			H. walsbyi bacteriorhodopsin mutant - W94F
+8XHW	1	A,B,C,D	Q18DH5	Bacteriorhodopsin-II-like protein	Haloquadratum walsbyi DSM 16790	362976	246	X-ray	2.94	2024-12-18	yes			Haloquadratum walsbyi middle rhodopsin mutant - D84N
+9JWS	1	A,B	Q18DH5	Bacteriorhodopsin-II-like protein	Haloquadratum walsbyi DSM 16790	362976	252	X-ray	2.50	2025-05-21	yes			Haloquadratum walsbyi middle rhodopsin
+1UAZ	1	A,B	P69051	archaerhodopsin-1	Halorubrum ezzemoulense	337243	254	X-ray	3.40	2003-04-15	yes			Crystal structure of archaerhodopsin-1
+6GUX	1	A	P96787	Archaerhodopsin-3	Halorubrum sodomense	35743	241	X-ray	1.30	2019-10-09	yes			Dark-adapted structure of Archaerhodopsin-3 at 100K
+6GUY	1	A	P96787	Archaerhodopsin-3	Halorubrum sodomense	35743	241	X-ray	2.20	2019-10-09	yes			Room temperature structure of Archaerhodopsin-3 via LCP extruder using synchrotron radiation
+6GUZ	1	A	P96787	Archaerhodopsin-3	Halorubrum sodomense	35743	241	X-ray	1.90	2019-10-09	yes			Ground state structure of Archaerhodopsin-3 obtained from LCP crystals using a thin-film sandwich at room temperature
+6S63	1	A	P96787	Archaerhodopsin-3	Halorubrum sodomense	35743	241	X-ray	1.85	2020-07-22	yes			Dark-adapted structure of Archaerhodopsin-3 obtained from LCP crystals using a thin-film sandwich at room temperature
+6S6C	1	A	P96787	Archaerhodopsin-3	Halorubrum sodomense	35743	241	X-ray	1.07	2020-07-22	yes			Ground state structure of Archaerhodopsin-3 at 100K
+7ZY3	1	A	P96787	Archaerhodopsin-3	Halorubrum sodomense	35743	252	X-ray	1.80	2023-06-14	yes			Room temperature structure of Archaerhodopsin-3 obtained 110 ns after photoexcitation
+8GI8	1	A		Kalium Channelrhodopsin 1	Hyphochytrium catenoides	42384	265	EM	2.88	2023-07-26	yes			Kalium channelrhodopsin 1 from Hyphochytrium catenoides (HcKCR1) embedded in peptidisc
+8GI9	1	A		Cation Channelrhodopsin	Hyphochytrium catenoides	42384	265	EM	2.84	2023-07-26	yes			Cation channelrhodopsin from Hyphochytrium catenoides (HcCCR) embedded in peptidisc
+8H86	1	A		HcKCR1	Hyphochytrium catenoides	42384	273	EM	2.56	2023-09-06	yes			Cryo-EM structure of the potassium-selective channelrhodopsin HcKCR1 in lipid nanodisc
+8H87	1	A		HcKCR2	Hyphochytrium catenoides	42384	300	EM	2.53	2023-09-06	yes			Cryo-EM structure of the potassium-selective channelrhodopsin HcKCR2 in lipid nanodisc
+8IFU	1	A,B,C		HcCCR	Hyphochytrium catenoides	42384	265	EM	2.37	2024-02-28	yes			HcCCR in NaCl
+8IU0	1	A		HcKCR1	Hyphochytrium catenoides	42384	273	EM	2.66	2023-09-06	yes			Cryo-EM structure of the potassium-selective channelrhodopsin HcKCR1 H225F mutant in lipid nanodisc
+8ZAO	1	A,B,C	A0ABF7PQ82	exoKCR1	Hyphochytrium catenoides	42384	259	EM	2.60	2024-09-04	yes			ExoKCR1 channelrhodopsin
+8ZAP	1	A,B,C	A0ABF7PQ84	C110T-class1	Hyphochytrium catenoides	42384	259	EM	2.60	2024-09-04	yes			ExoC110T class 1 channelrhodopsin
+8ZAQ	1	A,B,C	A0ABF7PQ84	C110T class2	Hyphochytrium catenoides	42384	259	EM	2.60	2024-09-04	yes			ExoC110T class 2 channelrhodopsin
+9CDC	1	A	A0ABF7PQA2	Kalium channelrhodopsin 1 C110A	Hyphochytrium catenoides	42384	265	EM	3.08	2025-02-19	yes			Kalium channelrhodopsin 1 C110A mutant from Hyphochytrium catenoides, Dark State
+9CDD	1	A	A0ABF7PQA2	Kalium Channelrhodopsin 1	Hyphochytrium catenoides	42384	265	EM	3.05	2025-02-19	yes			Kalium channelrhodopsin 1 C110A mutant from Hyphochytrium catenoides, Laser-Flash-Illuminated
+9CDE	1	A		Kalium Channelrhodopsin 1 C110A - Continuous Illumination State	Hyphochytrium catenoides	42384	265	EM	3.44	2025-02-19	yes			Kalium channelrhodopsin 1 C110A mutant from Hyphochytrium catenoides, Continuous Illumination State
+8JH0	1	A,B	S2D3K4	Xanthorhodopsin	Indibacter alkaliphilus	579922	287	X-ray	2.79	2023-11-01	yes			Crystal structure of the light-driven sodium pump IaNaR
+9J7W	1	A,C	A0A1Y1HT90	KnChR	Klebsormidium nitens	105231	265	EM	2.69	2025-07-02	yes			Channel Rhodospin from Klebsormidium nitens (KnChR)
+6K6I	1	A	A0A6P3CW41	Cyanobacterial chloride importer	Mastigocladopsis repens	221287	232	X-ray	1.90	2020-06-03	yes			The crystal structure of light-driven cyanobacterial chloride importer from Mastigocladopsis repens
+6K6J	1	A	A0A6P3CW41	Cyanobacterial chloride importer	Mastigocladopsis repens	221287	232	X-ray	2.50	2020-06-03	yes			The crystal structure of light-driven cyanobacterial chloride importer from Mastigocladopsis repens with Bromide ion
+6K6K	1	A	A0A6P3CW42	Cyanobacterial chloride importer	Mastigocladopsis repens	221287	232	X-ray	2.20	2020-06-03	yes			The crystal structure of light-driven cyanobacterial chloride importer (N63A/P118A) Mastigocladopsis repens
+6WP8	1	A	A0A7M4DUE4	Proton-pumping rhodopsin chloride pump	Mastigocladopsis repens	221287	240	X-ray	2.50	2020-07-29	yes			Proton-pumping mutant of Mastigocladopsis repens rhodopsin chloride pump
+6XL3	1	A,B	A0A7M4DUE9	Mastigocladopsis repens rhodopsin chloride pump	Mastigocladopsis repens	221287	240	X-ray	2.33	2020-07-29	yes			Mastigocladopsis repens rhodopsin chloride pump
+1GU8	1	A	P42196	SENSORY RHODOPSIN II	Natronomonas pharaonis	2257	239	X-ray	2.27	2002-04-12	yes			SENSORY RHODOPSIN II
+1GUE	1	A	P42196	SENSORY RHODOPSIN II	Natronomonas pharaonis	2257	239	X-ray	2.27	2002-04-12	yes			SENSORY RHODOPSIN II
+1H2S	1	A	P42196	SENSORY RHODOPSIN II	Natronomonas pharaonis	2257	225	X-ray	1.93	2002-10-10	yes			Molecular basis of transmenbrane signalling by sensory rhodopsin II-transducer complex
+1H68	1	A	P42196	SENSORY RHODOPSIN II	Natronomonas pharaonis	2257	239	X-ray	2.10	2001-08-28	yes			sensory rhodopsin II
+1JGJ	1	A	P42196	SENSORY RHODOPSIN II	Natronomonas pharaonis	2257	217	X-ray	2.40	2001-07-18	yes			CRYSTAL STRUCTURE OF SENSORY RHODOPSIN II AT 2.4 ANGSTROMS: INSIGHTS INTO COLOR TUNING AND TRANSDUCER INTERACTION
+2F93	1	A	P42196	Sensory rhodopsin II	Natronomonas pharaonis	2257	248	X-ray	2.00	2006-03-07	yes			K Intermediate Structure of Sensory Rhodopsin II/Transducer Complex in Combination with the Ground State Structure
+2F95	1	A	P42196	Sensory rhodopsin II	Natronomonas pharaonis	2257	248	X-ray	2.20	2006-03-07	yes			M intermediate structure of sensory rhodopsin II/transducer complex in combination with the ground state structure
+2KSY	1	A	P42196	Sensory rhodopsin II	Natronomonas pharaonis	2257	247	NMR		2010-06-02	yes			Solution nmr structure of sensory rhodopsin II
+3QAP	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	239	X-ray	1.90	2011-09-14	yes			Crystal structure of Natronomonas pharaonis sensory rhodopsin II in the ground state
+3QDC	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	239	X-ray	2.50	2011-09-14	yes			Crystal structure of Natronomonas pharaonis sensory rhodopsin II in the active state
+4GYC	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	245	X-ray	2.05	2013-05-08	yes			Structure of the SRII(D75N mutant)/HtrII Complex in I212121 space group ("U" shape)
+4QRY	1	A,B,C,E,F,G	P15647	Halorhodopsin	Natronomonas pharaonis	2257	291	X-ray	2.20	2015-06-17	yes			the ground state and the N intermediate of pharaonis halorhodopsin in complex with bromide ion
+5JJE	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	248	X-ray	1.90	2017-02-15	yes			Structure of the SRII/HtrII Complex in I212121 space group ("U" shape)
+5JJF	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	248	X-ray	1.90	2017-02-15	yes			Structure of the SRII/HtrII Complex in I212121 space group ("U" shape) - M state
+5JJJ	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	248	X-ray	2.50	2017-02-15	yes			Structure of the SRII/HtrII Complex in P64 space group ("U" shape)
+5JJN	1	A,C	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	248	X-ray	2.25	2017-02-15	yes			Structure of the SRII/HtrII(G83F) Complex in P212121 space group ("V" shape)
+7ZCM	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	225	X-ray	2.85	2023-11-29	yes			Dark state structure of Sensory Rhodopsin II in complex with HtrII solved by room temperature serial synchrotron crystallography
+8PWG	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	249	X-ray	1.94	2025-02-05	yes			Light structure of sensory rhodopsin-II solved by serial millisecond crystallography 90-120 milliseconds time-bin
+8PWI	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	249	X-ray	1.96	2025-02-05	yes			Light structure of sensory rhodopsin-II solved by serial millisecond crystallography 60-90 milliseconds time-bin
+8PWJ	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	249	X-ray	2.14	2025-02-05	yes			Light structure of sensory rhodopsin-II solved by serial millisecond crystallography. 30-60 milliseconds time-bin
+8PWP	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	249	X-ray	2.08	2025-02-05	yes			Light structure of sensory rhodopsin-II solved by serial millisecond crystallography 0-30 milliseconds time-bin
+8PWQ	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	249	X-ray	1.95	2025-02-05	yes			Light structure of sensory rhodopsin-II solved by serial millisecond crystallography 120-150 milliseconds time-bin
+9H1W	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	249	X-ray	2.20	2025-04-30	yes			Grouped 150-240 ms dark structure of sensory rhodopsin-II solved by serial millisecond crystallography
+9H1X	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	249	X-ray	1.85	2025-04-30	yes			Continuously illuminated structure of Sensory Rhodopsin II solved by serial millisecond crystallography
+9H20	1	A	P42196	Sensory rhodopsin-2	Natronomonas pharaonis	2257	249	X-ray	2.20	2025-04-30	yes			Continuous dark state structure of Sensory Rhodopsin II solved by serial millisecond crystallography
+8H79	1	A	A0AAJ6N6B2	cyanorhodopsin-II (CyR-II) P7104R	Nodosilinea nodulosa PCC 7104	118166	256	X-ray	2.07	2023-10-25	yes			The crystal structure of cyanorhodopsin-II (CyR-II) P7104R from Nodosilinea nodulosa PCC 7104
+5ZTL	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus	930802	275	X-ray	1.85	2018-12-05	yes			Non-cryogenic structure of light-driven chloride pump having an NTQ motif
+5B2N	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	279	X-ray	1.58	2016-07-13	yes			Crystal structure of the light-driven chloride ion-pumping rhodopsin, ClP, from Nonlabens marinus
+5FJG	1	A	W8VZW3	CHLORIDE PUMPING RHODOPSIN	Nonlabens marinus S1-08	1454201	275	X-ray	2.00	2016-11-23	no			The crystal structure of light-driven chloride pump ClR in pH 4.5.
+5G28	1	A	W8VZW3	CHLORIDE PUMPING RHODOPSIN	Nonlabens marinus S1-08	1454201	275	X-ray	1.57	2016-10-19	yes			The crystal structure of light-driven chloride pump ClR at pH 6.0.
+5G2A	1	A	W8VZW3	CHLORIDE PUMPING RHODOPSIN	Nonlabens marinus S1-08	1454201	275	X-ray	2.17	2016-10-19	yes			The crystal structure of light-driven chloride pump ClR at pH 6.0 with Bromide ion.
+5G2C	1	A	W8VZW3	CHLORIDE PUMPING RHODOPSIN	Nonlabens marinus S1-08	1454201	275	X-ray	2.31	2016-10-19	yes			The crystal structure of light-driven chloride pump ClR (T102D) mutant at pH 4.5.
+5G2D	1	A	W8VZW3	CHLORIDE PUMP RHODOPSIN	Nonlabens marinus S1-08	1454201	275	X-ray	1.80	2016-10-19	yes			The crystal structure of light-driven chloride pump ClR (T102N) mutant at pH 4.5.
+5G54	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	275	X-ray	2.00	2016-10-19	yes			The crystal structure of light-driven chloride pump ClR at pH 4.5
+5ZTK	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	275	X-ray	1.75	2018-12-05	yes			Synchrotron structure of light-driven chloride pump having an NTQ motif
+6AB9	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.75	2019-07-31	yes			The crystal structure of the relaxed state of Nonlabens marinus Rhodopsin 3
+6ABA	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2019-07-31	yes			The crystal structure of the photoactivated state of Nonlabens marinus Rhodopsin 3
+6JY6	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2020-03-04	yes			Structure of dark-state marine bacterial chloride importer, NM-R3, with Pulse laser (ND-1%) at 95K.
+6JY7	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2020-03-04	yes			Structure of light-state marine bacterial chloride importer, NM-R3, with Pulse laser (ND-1%) at 95K.
+6JY8	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.90	2020-03-04	yes			Structure of dark-state marine bacterial chloride importer, NM-R3, with CW laser (ND-3%) at 95K.
+6JY9	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.90	2020-03-04	yes			Structure of light-state marine bacterial chloride importer, NM-R3, with CW laser (ND-3%) at 95K.
+6JYA	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2020-03-04	yes			Structure of dark-state marine bacterial chloride importer, NM-R3, with CW laser (ND-10%) at 95K.
+6JYB	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2020-03-04	yes			Structure of light-state marine bacterial chloride importer, NM-R3, with CW laser (ND-10%) at 95K.
+6JYC	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.89	2020-03-04	yes			Structure of dark-state marine bacterial chloride importer, NM-R3, with CW laser (ND-30%) at 95K.
+6JYD	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.01	2020-03-04	yes			Structure of light-state marine bacterial chloride importer, NM-R3, with CW laser (ND-30%) at 95K.
+6JYE	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.90	2020-03-04	yes			Structure of dark-state marine bacterial chloride importer, NM-R3, with Pulse laser (ND-1%) at 140K.
+6JYF	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.00	2020-03-04	yes			Structure of light-state marine bacterial chloride importer, NM-R3, with Pulse laser (ND-1%) at 140K.
+7CRI	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	264	X-ray	1.85	2020-09-30	yes			1 ps Structure of Chloride ion pumping rhodopsin (ClR) with NTQ motif
+7CRJ	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	264	X-ray	1.65	2020-09-16	yes			Dark State Structure of Chloride ion pumping rhodopsin (ClR) with NTQ motif
+7CRK	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	264	X-ray	1.85	2021-04-14	yes			2ps Structure of Chloride ion pumping rhodopsin (ClR) with NTQ motif
+7CRL	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	264	X-ray	1.85	2021-04-14	yes			Structure of Chloride ion pumping rhodopsin (ClR) with NTQ motif 50 ps after light activation
+7CRS	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	264	X-ray	1.85	2021-04-14	yes			Structure of Chloride ion pumping rhodopsin (ClR) with NTQ motif 100 ps after light activation (0.90mJ/mm2)
+7CRT	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	264	X-ray	1.85	2021-04-14	yes			Structure of Chloride ion pumping rhodopsin (ClR) with NTQ motif 100 ps after light activation (0.17mJ/mm2)
+7CRX	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	264	X-ray	1.85	2021-04-14	yes			Structure of Chloride ion pumping rhodopsin (ClR) with NTQ motif 100 ps after light activation (2.63mJ/mm2)
+7CRY	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	264	X-ray	1.85	2021-04-14	yes			Structure of Chloride ion pumping rhodopsin (ClR) with NTQ motif 100 ps after light activation (6.49 mJ/mm2)
+7O8F	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.45	2022-02-09	yes			NmHR dark state structure determined by serial femtosecond crystallography
+7O8G	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.90	2022-02-09	yes			NmHR light state structure at 10 ps after photoexcitation determined by serial femtosecond crystallography (with extrapolated, dark and light dataset)
+7O8H	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2022-02-09	yes			NmHR light state structure at 10 ns after photoexcitation determined by serial femtosecond crystallography (with extrapolated, dark and light dataset)
+7O8I	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2022-02-09	yes			NmHR light state structure at 1 us after photoexcitation determined by serial femtosecond crystallography (with extrapolated, dark and light dataset)
+7O8J	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2022-02-09	yes			NmHR light state structure at 20 us after photoexcitation determined by serial femtosecond crystallography (with extrapolated, dark and light dataset)
+7O8K	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.90	2022-02-09	yes			NmHR light state structure at 300 us after photoexcitation determined by serial femtosecond crystallography (with extrapolated, dark and light dataset)
+7O8L	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2022-02-09	yes			NmHR dark state structure determined by serial millisecond crystallography
+7O8M	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.20	2022-02-09	yes			NmHR light state structure at 2.5 ms (0 - 5 ms) after photoexcitation determined by serial millisecond crystallography
+7O8N	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.10	2022-02-09	yes			NmHR light state structure at 7.5 ms (5 - 10 ms) after photoexcitation determined by serial millisecond crystallography
+7O8O	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.20	2022-02-09	yes			NmHR light state structure at 12.5 ms (10 - 15 ms) after photoexcitation determined by serial millisecond crystallography
+7O8P	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.40	2022-02-09	yes			NmHR light state structure at 17.5 ms (15 - 20 ms) after photoexcitation determined by serial millisecond crystallography
+7O8Q	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.60	2022-02-09	yes			NmHR light state structure at 22.5 ms (20 - 25 ms) after photoexcitation determined by serial millisecond crystallography
+7O8R	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.70	2022-02-09	yes			NmHR light state structure at 27.5 ms (25 - 30 ms) after photoexcitation determined by serial millisecond crystallography
+7O8S	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.50	2022-02-09	yes			NmHR light state structure at 32.5 ms (30 - 35 ms) after photoexcitation determined by serial millisecond crystallography
+7O8T	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.50	2022-02-09	yes			NmHR light state structure at 37.5 ms (35 - 40 ms) after photoexcitation determined by serial millisecond crystallography
+7O8U	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.50	2022-02-09	yes			NmHR light state structure at 45 ms (40 - 50 ms) after photoexcitation determined by serial millisecond crystallography
+7O8V	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	2.50	2022-02-09	yes			NmHR light state structure at 55 ms (50 - 60 ms) after photoexcitation determined by serial millisecond crystallography
+7O8Y	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.75	2022-02-09	yes			Anomalous bromide substructure of NmHR under dark state conditions determined at 13.7 keV with serial crystallography
+7O8Z	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	296	X-ray	1.80	2022-02-09	yes			Anomalous bromide substructure of NmHR under continuous illumination determined at 13.7 keV with serial crystallography
+7VGT	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	279	X-ray	2.10	2022-02-16	yes			Time-resolved serial femtosecond crystallography structure of light-driven chloride ion-pumping rhodopsin, NM-R3: resting state structure with bromide ion
+7VGU	1	A	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	279	X-ray	2.10	2022-02-16	yes			Time-resolved serial femtosecond crystallography structure of light-driven chloride ion-pumping rhodopsin, NM-R3 : structure obtained 1 msec after photoexcitation with bromide ion
+7VGV	1	A,B,C	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	279	X-ray	2.30	2022-02-16	yes			Anion free form of light-driven chloride ion-pumping rhodopsin, NM-R3, structure determined by serial femtosecond crystallography at SACLA
+9JOX	1	A,B,C,D,E	W8VZW3	Chloride pumping rhodopsin	Nonlabens marinus S1-08	1454201	279	EM	2.50	2025-07-30	yes			Cryo-EM structure of the light-driven chloride ion-pumping rhodopsin, NM-R3
+9MEM	1	A	A0ACD6B968	Bacteriorhodopsin	Nostoc sp.	1180	235	NMR		2025-04-16	yes			Anabaena Sensory Rhodopsin Structure Determination from Paramagnetic Relaxation Enhancement and NMR Restraints
+1XIO	1	A	A0ACD6B968	ANABAENA SENSORY RHODOPSIN	Nostoc sp. PCC 7120 = FACHB-418	103690	261	X-ray	2.00	2004-10-05	yes			Anabaena sensory rhodopsin
+2M3G	1	A,B,C	A0ACD6B968	Anabaena Sensory Rhodopsin	Nostoc sp. PCC 7120 = FACHB-418	103690	235	NMR		2013-08-21	yes			Structure of Anabaena Sensory Rhodopsin Determined by Solid State NMR Spectroscopy
+4TL3	1	A,B	A0ACD6B968	Anabaena sensory rhodopsin	Nostoc sp. PCC 7120 = FACHB-418	103690	226	X-ray	2.30	2014-07-16	yes			Mechanistic insights from the crystal structure of an inward proton-transporting Anabaena sensory rhodopsin mutant
+5UK6	1	A,B,C	A0ACD6B968	Bacteriorhodopsin	Nostoc sp. PCC 7120 = FACHB-418	103690	235	NMR		2017-05-31	no			Structure of Anabaena Sensory Rhodopsin Determined by Solid State NMR Spectroscopy and DEER
+6SQG	2	E	F2Y2Z0	viral rhodopsin OLPVRII	Organic Lake phycodnavirus	938083	219	X-ray	1.90	2019-11-06	yes			Crystal structure of viral rhodopsin OLPVRII
+6SQG	1	A,B,C,D	F2Y2Z0	viral rhodopsin OLPVRII	Organic Lake phycodnavirus	938083	211	X-ray	1.90	2019-11-06	yes			Crystal structure of viral rhodopsin OLPVRII
+7AKW	1	A,B	F2Y337	chimera of viral rhodopsins OLPVR1 and OLPVRII	Organic Lake phycodnavirus	938083	223	X-ray	1.96	2020-11-25	yes			Crystal structure of the viral rhodopsins chimera O1O2
+7AKX	1	A,B	F2Y337	viral rhodopsin OLPVR1	Organic Lake phycodnavirus	938083	231	X-ray	1.60	2020-11-25	no			Crystal structure of the viral rhodopsin OLPVR1 in P1 space group
+7AKY	1	A	F2Y337	viral rhodopsin OLPVR1	Organic Lake phycodnavirus	938083	231	X-ray	1.40	2020-11-25	no			Crystal structure of the viral rhodopsin OLPVR1 in P21212 space group
+9IN7	1	A	F2Y337	Viral rhodopsin OLPVR1	Organic Lake phycodnavirus	938083	231	X-ray	1.13	2025-03-12	yes			True-atomic resolution crystal structure of the closed state of the viral channelrhodopsin OLPVR1
+9IN8	1	A	F2Y337	Viral rhodopsin OLPVR1	Organic Lake phycodnavirus	938083	231	X-ray	1.34	2025-03-12	yes			True-atomic resolution crystal structure of the open state of the viral channelrhodopsin OLPVR1
+9IN9	1	A	F2Y337	Viral rhodopsin OLPVR1	Organic Lake phycodnavirus	938083	231	X-ray	1.41	2025-03-12	yes			Structure of the viral channelrhodopsin OLPVR1 at low pH obtained by soaking
+9SOD	1	A		rhodopsin, N~6~-[(2Z,4E,6E,8E)-3,7-DIMETHYL-9-(2,6,6-TRIMETHYLCYCLOHEX-1-EN-1-YL)NONA-2,4,6,8-TETRAENYL]LYSINE, rhodopsin	Organic Lake phycodnavirus	938083	231	X-ray	1.45	2026-09-23	yes			Atomic resolution structure of viral channelrhodopsin OLPVR1 in a complex with calcium ion bound at the surface
+9SOE	1	A	F2Y337	rhodopsin	Organic Lake phycodnavirus	938083	231	X-ray	2.10	2026-09-23	yes			Crystal structure of viral channelrhodopsin OLPVR1 in a complex with barium ion bound at the surface
+9SOF	1	A	F2Y337	rhodopsin	Organic Lake phycodnavirus	938083	231	X-ray	1.41	2026-09-23	yes			Atomic resolution structure of viral channelrhodopsin OLPVR1 in a complex with calcium ion bound inside the channel
+9SOG	1	A		rhodopsin, N~6~-[(2Z,4E,6E,8E)-3,7-DIMETHYL-9-(2,6,6-TRIMETHYLCYCLOHEX-1-EN-1-YL)NONA-2,4,6,8-TETRAENYL]LYSINE, rhodopsin	Organic Lake phycodnavirus	938083	231	X-ray	1.52	2026-09-23	yes			Atomic resolution structure of viral channelrhodopsin OLPVR1 in a calcium-blocked state
+6JO0	1	A	A0AC59EXE7	VirRDTS	Phaeocystis globosa virus 12T	755273	232	X-ray	1.65	2019-10-02	yes			Crystal structure of the DTS-motif rhodopsin from Phaeocystis globosa virus 12T
+7E4G	1	A,B,C		schizorhodopsin 4	Promethearchaeati archaeon	2591838	210	X-ray	2.10	2021-02-24	yes			Crystal structure of schizorhodopsin 4
+7W74	1	A,B	A0A8X6EH36	Bacteriorhodopsin-like protein	Pseudomonas putida	303	238	X-ray	2.84	2022-02-23	yes			Crystal structure of DTG rhodopsin from Pseudomonas putida
+9HFK	1	A,B,C,D,E	C0K2L3	Bacteriorhodopsin	Rhodoluna lacicola	529884	272	EM	2.84	2026-03-18	yes			Cryo-EM structure of the freshwater actinorhodopsin, Rhodoluna lacicola (RlActR)
+7SFJ	1	A,B,C		ChRmine	Rhodomonas lens	354590	318	EM	2.74	2021-12-01	yes			ChRmine in MSP1E3D1 lipid nanodisc
+7SFK	1	A,B,C		ChRmine	Rhodomonas lens	354590	318	EM	2.74	2021-12-01	yes			ChRmine in MSP1E3D1 lipid nanodisc
+7W9W	1	A		ChRmine	Rhodomonas lens	354590	312	EM	2.02	2022-02-02	yes			2.02 angstrom cryo-EM structure of the pump-like channelrhodopsin ChRmine
+6KFQ	1	A	Q1AUE6	Rhodopsin	Rubrobacter xylanophilus DSM 9941	266117	239	X-ray	1.84	2020-04-08	yes			Crystal structure of thermophilic rhodopsin from Rubrobacter xylanophilus
+8XX8	1	A,B,C,D,E,F	A0A5B2VFD4	Rhodopsin	Salinarimonas soli	1638099	263	X-ray	2.63	2024-10-16	yes			Structure of Glycilhalorhodopsin from Salinarimonas soli
+5VYD	1	A,B	F2TZN0	Phosphodiesterase	Salpingoeca rosetta	946362	318	X-ray	2.30	2017-10-18	no			Crystal structure of phosphodiesterase domain of RhoPDE fusion protein from the Choanoflagellate Salpingoeca rosetta
+7CJ3	1	A,B	F2TZN0	Phosphodiesterase	Salpingoeca rosetta	946362	291	X-ray	2.60	2020-11-25	yes			Crystal structure of the transmembrane domain of Salpingoeca rosetta rhodopsin phosphodiesterase
+7D7P	1	A	F2TZN0	Phosphodiesterase	Salpingoeca rosetta	946362	365	X-ray	2.10	2020-11-18	no			Crystal structure of the phosphodiesterase domain of Salpingoeca rosetta rhodopsin phosphodiesterase
+7D7Q	1	A,B	F2TZN0	Phosphodiesterase	Salpingoeca rosetta	946362	353	X-ray	3.50	2020-11-18	yes			Crystal structure of the transmembrane domain and linker region of Salpingoeca rosetta rhodopsin phosphodiesterase
+8R0P	1	A,B,C,D,E	A0AC62AE26	microbial rhodopsin CryoR2	Subtercola endophyticus	2895559	327	EM	2.44	2025-05-14	yes			Cryo-EM structure of the microbial rhodopsin CryoR2 at pH 8.0 in detergent
+8R96	1	A,B,C,D,E	A0ABF7PQ03	cryorhodopsin	Subtercola endophyticus	2895559	327	X-ray	2.46	2024-12-11	yes			Crystal structure of the cryorhodopsin CryoR2 at pH 4.6, type A crystals
+8R97	1	A,B,C,D,E,F,G,H,I,K	A0ABF7PQ05	cryorhodopsin CryoR2	Subtercola sp.	1926291	327	X-ray	3.00	2024-12-11	yes			Crystal structure of the cryorhodopsin CryoR2 at pH 4.6, type B crystals, non-illuminated state
+8R98	1	A,B,C,D,E,F,G,H,I,K	A0ABF7PQ05	cryorhodopsin CryoR2	Subtercola sp.	1926291	327	X-ray	3.00	2024-12-11	yes			Crystal structure of the cryorhodopsin CryoR2 at pH 4.6, type B crystals, illuminated state
+6IS6	1	A	A0A151EDA9	heliorhodopsin	Thermoplasmatales archaeon SG8-52-1	1803816	259	X-ray	2.40	2019-09-25	yes			Crystal structure of Thermoplasmatales archaeon heliorhodopsin
+7CLJ	1	A	A0A151EDA9	heliorhodopsin	Thermoplasmatales archaeon SG8-52-1	1803816	259	X-ray	2.60	2020-09-02	yes			Crystal structure of Thermoplasmatales archaeon heliorhodopsin E108D mutant
+7U55	1	A	A0A151EDA9	Heliorhodopsin	Thermoplasmatales archaeon SG8-52-1	1803816	259	X-ray	1.97	2022-09-07	yes			Crystal structure of Thermoplasmatales archaeon heliorhodopsin at pH 4.5
+6LM1	1	A,B,C	A0A218QMM7	Rhodopsin	Tolypothrix sp. NIES-4075	2005459	259	X-ray	1.90	2020-10-21	yes			The crystal structure of cyanorhodopsin (CyR) N4075R from cyanobacteria Tolypothrix sp. NIES-4075
+4KLY	1	A,B,C,D,E	Q9AFF7	Blue-light absorbing proteorhodopsin	gamma proteobacterium 'Hot 75m4	245185	259	X-ray	2.70	2013-06-05	yes			Crystal structure of a blue-light absorbing proteorhodopsin mutant D97N from HOT75
+4KNF	1	A,B,C,D,E	Q9AFF7	Blue-light absorbing proteorhodopsin	gamma proteobacterium 'Hot 75m4	245185	261	X-ray	2.60	2013-06-05	yes			Crystal structure of a blue-light absorbing proteorhodopsin double-mutant D97N/Q105L from HOT75
+9I3T	3	L		BAG2 Anti-BRIL Fab Light Chain	synthetic construct	32630	215	EM	3.70	2026-06-24	yes			Dark-state structure of human medium-wave-sensitive cone opsin (OPN1MW)
+9I3T	2	H		BAG2 Anti-BRIL Fab Heavy Chain	synthetic construct	32630	231	EM	3.70	2026-06-24	yes			Dark-state structure of human medium-wave-sensitive cone opsin (OPN1MW)
+9IBW	3	H		Heavy chain BRIL Fab SRP2070	synthetic construct	32630	222	EM	3.22	2026-06-24	yes			Dark-state structure of human short-wave-sensitive opsin (OPN1SW)
+9IBW	2	L		Light chain BRIL Fab SRP2070	synthetic construct	32630	215	EM	3.22	2026-06-24	yes			Dark-state structure of human short-wave-sensitive opsin (OPN1SW)
+9KME	1	A,B,C,D		soluble bacteriorhodopsin	synthetic construct	32630	237	X-ray	1.76	2025-06-04	yes			Crystal structure of soluble bacteriorhodopsin NeuroBR_A
+9QP4	3	H		Heavy chain BRIL Fab SRP2070	synthetic construct	32630	222	EM	3.06	2026-06-24	yes			Pre-active dark-state structure of human short-wave-sensitive opsin (OPN1SW)
+9QP4	2	L		Light chain BRIL Fab SRP2070	synthetic construct	32630	215	EM	3.06	2026-06-24	yes			Pre-active dark-state structure of human short-wave-sensitive opsin (OPN1SW)
+7B03	1	A,B,C,D,E	Q6J4G7	Proteorhodopsin	uncultured Gammaproteobacteria bacterium	86473	233	EM	2.93	2021-06-16	yes			Cryo-EM structure of the green-light absorbing proteorhodopsin
+8CNK	1	A,B,C,D,E	Q6J4G7	Green-light absorbing proteorhodopsin	uncultured Gammaproteobacteria bacterium	86473	239	EM	2.97	2024-07-03	no			Cryo-EM structure of retinal-free proteoopsin bound to decanoate
+8CQC	1	A,B,C,D,E	Q6J4G7	Green-light absorbing proteorhodopsin	uncultured Gammaproteobacteria bacterium	86473	256	EM	2.82	2024-07-03	yes			Cryo-EM structure of pentameric proteorhodopsin A18L mutant
+8CQD	1	A,B,C,D,E,F	Q6J4G7	Green-light absorbing proteorhodopsin	uncultured Gammaproteobacteria bacterium	86473	256	EM	3.54	2024-07-03	yes			Cryo-EM structure of hexameric proteorhodopsin A18L mutant
+4JQ6	1	A,B,C	A7ULX7	Proteorhodopsin	uncultured bacterium	77133	235	X-ray	2.31	2013-05-08	yes			Crystal structure of blue light-absorbing proteorhodopsin from Med12 at 2.3 Angstrom
+2L6X	1	A	Q9F7P4	Green-light absorbing proteorhodopsin	uncultured marine gamma proteobacterium EBAC31A08	133804	243	NMR		2011-11-09	yes			Solution NMR Structure of Proteorhodopsin.
+9OR2	1	AA1		Antarctic Rhodopsin	unidentified	32644	223	X-ray	2.07	2025-11-26	yes			Antarctic Rhodopsin crystallized in bicelles at pH 4.0
+9ORK	1	AA1		Antarctic Rhodopsin	unidentified	32644	223	X-ray	2.59	2025-11-26	yes			Antarctic Rhodopsin crystallized in LCP at pH 8.5
+9OT0	1	A		Antarctic Rhodopsin	unidentified	32644	223	X-ray	2.07	2025-11-26	yes			Antarctic Rhodopsin crystallized in LCP at pH 4.6

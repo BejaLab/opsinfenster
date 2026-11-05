@@ -1,0 +1,49 @@
+# Experimental carotenoid-rhodopsin compatibility.
+#
+# Source: Das et al. (2025) JACS Au 5:3070-3081, doi:10.1021/jacsau.4c01243
+# (Zotero 867W5JYM). 12 carotenoids assayed against Kin4B8 by absorption and CD
+# spectroscopy, with energy-transfer efficiency from fluorescence excitation;
+# a subset also against KR1.
+#
+# These are measured outcomes, not predictions. They are what section 7 scores
+# the docking against: a backend that ranks lactucaxanthin above zeaxanthin for
+# Kin4B8 is wrong regardless of its affinity numbers.
+#
+# binds: yes | no        -- CD signal on complex formation
+# eet:   efficiency of carotenoid -> retinal excitation energy transfer
+#        (error +-5%); "none" means bound but spectroscopically silent.
+
+rules:
+  # The structural determinants Das et al. conclude from the series.
+  - 3-hydroxy group on the beta-ionone ring is required for efficient binding
+  - 4-keto carotenoids bind, but transfer poorly
+  - a 4-hydroxy group abolishes binding (reduction of the 4-keto group)
+  - an epsilon-ionone ring in place of beta-ionone abolishes binding, because
+    the ring double bond is not conjugated to the polyene chain
+  - a planar ring-chain conformation abolishes binding; the twisted 6-s-cis
+    conformation is required
+  - asymmetric carotenoids act through ring A, so one competent ring suffices
+    (lutein binds, lactucaxanthin does not)
+
+carotenoids:
+  zeaxanthin:        {groups: [3-OH, 3'-OH],        kin4b8: {binds: yes, eet: "~50%"},  note: "most effective class"}
+  lutein:            {groups: [3-OH, 3'-OH, eps],   kin4b8: {binds: yes, eet: "~50%"},  note: "one epsilon ring is tolerated; ring A carries the interaction"}
+  nostoxanthin:      {groups: [2,3,2',3'-tetra-OH], kin4b8: {binds: yes, eet: "~zeaxanthin"}, note: "native antenna of Sphingomonas glacialis AAP5 XR"}
+  beta-carotene:     {groups: [],                   kin4b8: {binds: no,  eet: none},    note: "no 3-OH -- direct control for zeaxanthin"}
+  astaxanthin:       {groups: [3-OH, 4-keto],       kin4b8: {binds: yes, eet: "~20%"},  kr1: {binds: yes, eet: yes}}
+  canthaxanthin:     {groups: [4-keto],             kin4b8: {binds: yes, eet: poor},    kr1: {binds: no,  eet: none}}
+  salinixanthin:     {groups: [4-keto],             kin4b8: {binds: yes, eet: none},    note: "native antenna of SrXR, yet silent in Kin4B8 -- compatibility is protein-specific"}
+  canthaxanthin_red: {groups: [4-OH],               kin4b8: {binds: no,  eet: none},    note: "4-keto reduced to hydroxy"}
+  astaxanthin_red:   {groups: [3-OH, 4-OH],         kin4b8: {binds: no,  eet: none},    note: "binding disrupted despite a 3-OH"}
+  rhodoxanthin:      {groups: [3-keto],             kin4b8: {binds: no,  eet: none},    note: "planar ring-polyene conformation"}
+  rhodoxanthin_red:  {groups: [3-OH],               kin4b8: {binds: no,  eet: none},    note: "3-OH is not sufficient if the conformation is wrong"}
+  lactucaxanthin:    {groups: [3-OH, 3'-OH, 2x eps], kin4b8: {binds: no, eet: none},    note: "two epsilon rings"}
+
+# The prior pipeline's docking panel, against the above.
+panel_check:
+  in_panel_and_measured: [LUT, ZEA, BCR, AXT, ECHI, CANTHA, MYXOL, NOSTO]
+  in_panel_not_measured: [FUCO]      # fucoxanthin: Heimdall QM/MM only
+  measured_not_in_panel: [salinixanthin, lactucaxanthin, rhodoxanthin]
+  # lactucaxanthin and reduced canthaxanthin are the most useful additions:
+  # they are true experimental NEGATIVES with a carotenoid shape, which the
+  # panel currently lacks entirely.
