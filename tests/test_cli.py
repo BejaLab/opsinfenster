@@ -3,6 +3,7 @@ import pytest
 from conftest import needs_usalign, obabel_exe, smina_exe
 from typer.testing import CliRunner
 
+from opsinfenster import resources
 from opsinfenster.cli import app
 
 runner = CliRunner()
@@ -25,9 +26,9 @@ def test_doctor_runs():
 
 
 def test_unimplemented_commands_say_so(frame, tmp_path):
-    r = runner.invoke(app, ["check", str(frame / "8I2Z_A_protein.pdb"), "-o", str(tmp_path)])
+    r = runner.invoke(app, ["calibrate", "-o", str(tmp_path)])
     assert r.exit_code == 3
-    assert "milestone 3" in r.output
+    assert "milestone 5" in r.output
 
 
 def test_bad_config_exit_code(tmp_path, frame):
@@ -67,3 +68,42 @@ def test_dock_reports_every_class_it_reached(frame, tmp_path):
     assert classes["delta"].iloc[0] == 0.0           # the leader trails nobody
     assert (classes["delta"].iloc[1:] > 0).all()
     assert (out / "poses.tsv.gz").is_file()
+
+
+@needs_usalign
+def test_check_reports_the_gate_and_does_not_dock(frame, tmp_path):
+    """One open structure, one closed: the gate decides, and nothing is docked."""
+    hsbr = resources.af3_models("af3_opsinfenster_refs")["HsBR"]
+    r = runner.invoke(app, ["check", str(frame / "8I2Z_A_protein.pdb"), str(hsbr),
+                            "-o", str(tmp_path)])
+    assert r.exit_code == 0, r.output
+    df = pd.read_csv(tmp_path / "checks.tsv", sep="\t").set_index("query")
+    assert bool(df.loc["8I2Z_A_protein", "gate_passed"]) is True
+    assert bool(df.loc["query_model", "gate_passed"]) is False
+    assert "no fenestration" in df.loc["query_model", "gate"]
+    assert df.loc["8I2Z_A_protein", "xr156"] == "G"
+    assert not (tmp_path / "poses.tsv.gz").exists()
+    assert "milestone 3" in r.output          # it says what it did not check
+
+
+@pytest.mark.slow
+@needs_docking
+@needs_usalign
+def test_run_docks_what_passes_the_gate_and_skips_the_rest(frame, tmp_path):
+    cfgfile = tmp_path / "small.yaml"
+    cfgfile.write_text("ensemble: {n_confs: 12, keep: 2}\ndocking: {exhaustiveness: 4,"
+                       " num_modes: 6}\n")
+    hsbr = resources.af3_models("af3_opsinfenster_refs")["HsBR"]
+    out = tmp_path / "out"
+    r = runner.invoke(app, ["run", str(frame / "8I2Z_A_protein.pdb"), str(hsbr),
+                            "-o", str(out), "-c", str(cfgfile), "-L", "ZEA", "-j", "4"])
+    assert r.exit_code == 0, r.output
+    calls = pd.read_csv(out / "calls.tsv", sep="\t").set_index("query")
+    assert bool(calls.loc["8I2Z_A_protein", "docked"]) is True
+    assert bool(calls.loc["query_model", "docked"]) is False
+    assert "no fenestration" in calls.loc["query_model", "skipped"]
+    assert "PR/XR" in calls.loc["8I2Z_A_protein", "plausible"]
+    # nothing of the skipped structure was docked
+    poses = pd.read_csv(out / "poses.tsv.gz", sep="\t")
+    assert set(poses["query"]) == {"8I2Z_A_protein"}
+    assert not (out / "docking" / "query_model").exists()

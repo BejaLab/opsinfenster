@@ -79,6 +79,9 @@ def validate(cfg: dict[str, Any]) -> None:
         lo, hi = ens["envelope"][k]
         if not lo < hi:
             raise ConfigError(f"ensemble.envelope.{k} must be [low, high] with low < high")
+    fen = cfg["fenestration"]
+    if float(fen["window"]) <= 0 or float(fen["step"]) <= 0:
+        raise ConfigError("fenestration.window and .step must be > 0")
     if float(cfg["selection"]["min_margin"]) < 0:
         raise ConfigError("selection.min_margin must be >= 0")
     for name, cid in cfg["ligands"].items():

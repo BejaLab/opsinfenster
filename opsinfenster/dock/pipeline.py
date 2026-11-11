@@ -1,46 +1,47 @@
-"""The docking run: receptors, ensembles, smina, and the per-class report.
+"""The run: prepare, check, gate, dock, report (PLAN.md sections 5 and 6).
 
-This is `opsinfenster dock` (PLAN.md section 3): what happens to structures that have
-already passed the checks. In order, per run:
+Three commands share these stages, and differ only in which they run:
 
-1. **Receptors.** Each input is reduced to one chain in the XR frame, retinal removed
-   (``dock.prep``). Retinal is dropped rather than transplanted so that inputs with and
-   without it are treated identically; the anchor that orients the carotenoid is read
-   from the reference frame, never from the query (PLAN.md section 5 step 4).
-2. **Ensembles.** One conformer ensemble per carotenoid (``dock.confs``), generated once
-   and docked into every receptor, each conformer written as a PDBQT whose conjugated
-   chain is rigid.
-3. **Docking.** smina, one run per (receptor, carotenoid, conformer), into the one shared
-   box of the reference frame.
-4. **Orientation.** Every pose is scored against every reference of both classes and
-   assigned to a class, or to none (``dock.poses``, ``dock.select``).
-5. **The report.** Per query: which orientation classes the groove reached at all, how
-   each one scores, and whether the gap between them clears the noise floor
-   (``select.class_report`` / ``select.call_summary``).
+| | prepare | check | gate | dock |
+|---|---|---|---|---|
+| `opsinfenster check` | yes | yes | reported | no |
+| `opsinfenster dock`  | yes | no  | no       | yes, everything given |
+| `opsinfenster run`   | yes | yes | enforced | yes, what passed |
 
-**What this command does not do.** The gate of PLAN.md section 5 step 6 -- no
-fenestration, TM5 or TM6 incomplete -- belongs to `check`, which is not written yet, so
-`dock` docks whatever it is given. It is the caller's business whether that structure
-should have been docked.
+1. **Prepare.** Each input is reduced to one chain in the XR frame, keeping retinal
+   (``docking.keep_retinal``; measured 2026-11-09 to matter). The anchor that orients a
+   carotenoid is read from the reference frame, never from the query.
+2. **Check.** Per-TM completeness, the fenestration bottleneck, the residue at XR 156
+   and the retinal lysine (``opsinfenster.checks``). Milestone 3 -- clade, TM3 motif,
+   critical positions -- is not here yet and is reported as not run.
+3. **Gate.** Only three conditions skip docking: no fenestration, TM5 incomplete, TM6
+   incomplete. Everything else flags. `run` enforces it; `check` reports what it would
+   have decided; `dock` does not consult it, because by its contract the checks already
+   happened.
+4. **Dock.** One conformer ensemble per carotenoid (``dock.confs``), generated once and
+   docked into every receptor that passed, by smina, into the one shared box.
+5. **Report.** Which orientation classes the groove reached, how each scores, and
+   whether the gap clears the noise floor (``dock.select``).
 
-**Nothing is silently reused.** Docking is the expensive step and the obvious temptation
-is to skip any output file that already exists, but a stale file is indistinguishable
-from a fresh one and the ensemble parameters that produced it are not in its name. So a
-rerun regenerates everything unless ``resume=True``, and a resume refuses to continue
-into a directory whose recorded parameters differ from the current ones.
+**What is reused and what is not.** Receptors and checks are cheap and deterministic, so
+they are always recomputed; ``--resume`` reuses only the expensive parts, the conformer
+ensembles and the docked poses. A resume into a directory whose recorded parameters
+differ from the current ones is refused: a stale ``.sdf`` is indistinguishable from a
+fresh one, and we have been caught by exactly that.
 """
 
 from __future__ import annotations
 
 import json
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
+import gemmi
 import numpy as np
 import pandas as pd
 
-from opsinfenster import io, resources
+from opsinfenster import align, checks, fenestration, io, resources
 from opsinfenster.dock import confs, poses, prep, run, select
 from opsinfenster.dock.box import Box
 
@@ -48,6 +49,36 @@ RUN_RECORD = "run.json"
 # Config sections that decide what the files in an output directory mean. A resume
 # into a directory recorded with different values is refused rather than mixed.
 PINNED = ("ensemble", "docking", "backbone", "anchor", "selection", "ligands")
+
+
+@dataclass
+class FrameData:
+    """Everything read once from the bundled reference frame."""
+
+    frame: gemmi.Structure
+    box: Box
+    references: list[poses.Reference]
+    backbone: poses.Backbone
+    anchor: np.ndarray
+    spec: confs.ChainSpec
+    routes: list[fenestration.Route]
+    spans: dict[str, tuple[int, int]]
+
+    @classmethod
+    def load(cls, cfg: dict) -> FrameData:
+        d = resources.frame_dir()
+        frame = io.read_structure(d / "XR_3DDL_numbering.pdb")
+        backbone = poses.Backbone.from_config(cfg["backbone"])
+        anchor = np.asarray(cfg["anchor"]["xyz"], dtype=float)
+        spec = confs.ChainSpec.from_config(cfg)
+        fen = cfg["fenestration"]
+        centre = fenestration.frame_position(frame, int(fen["position"]))
+        return cls(frame, Box.from_manifest(d / "manifest.json")[0],
+                   poses.load_references(d / "manifest.json", backbone, anchor),
+                   backbone, anchor, spec,
+                   fenestration.routes(d / "manifest.json", spec, centre,
+                                       float(fen["window"]), float(fen["step"])),
+                   checks.load_spans(resources.data_path("xr_tm_spans.tsv")))
 
 
 @dataclass
@@ -65,12 +96,22 @@ class Ensemble:
 
 
 @dataclass
-class QueryResult:
+class Query:
+    """One input structure, carrying whatever the stages that ran have found."""
+
     name: str
+    path: Path
     receptor: prep.Receptor
-    poses: pd.DataFrame        # one row per pose, every ligand pooled
-    report: pd.DataFrame       # one row per orientation class reached
-    summary: dict              # select.call_summary
+    alignment: align.Alignment
+    checks: checks.Checks | None = None
+    poses: pd.DataFrame = field(default_factory=pd.DataFrame)
+    report: pd.DataFrame = field(default_factory=pd.DataFrame)
+    summary: dict | None = None
+    skipped: str | None = None        # why docking did not run, if it did not
+
+    @property
+    def docked(self) -> bool:
+        return self.summary is not None
 
 
 def _record(out: Path, cfg: dict, resume: bool) -> None:
@@ -87,6 +128,44 @@ def _record(out: Path, cfg: dict, resume: bool) -> None:
         return
     out.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rec, indent=1, sort_keys=True))
+
+
+def query_names(inputs: Iterable[Path]) -> list[str]:
+    """One name per input: the file stem, made unique if two inputs share it."""
+    names, seen = [], {}
+    for p in inputs:
+        stem = Path(p).stem
+        seen[stem] = seen.get(stem, 0) + 1
+        names.append(stem if seen[stem] == 1 else f"{stem}__{seen[stem]}")
+    return names
+
+
+def prepare(inputs: list[Path], out: Path, cfg: dict, data: FrameData, usalign: Path,
+            chain: str | None = None, log: Callable[[str], None] = print) -> list[Query]:
+    """One chain per input, in the XR frame. Always recomputed: it is cheap and exact."""
+    queries = []
+    for name, path in zip(query_names(inputs), inputs):
+        receptor, aln = prep.prepare(path, out / "receptors" / f"{name}.pdb", data.frame,
+                                     usalign, bool(cfg["docking"]["keep_retinal"]), chain)
+        queries.append(Query(name, Path(path), receptor, aln))
+        log(f"{name}: chain {receptor.chain}, TM-score to the XR frame "
+            f"{receptor.tm_to_frame:.3f}, retinal in the input: {receptor.retinal_in or 'none'}")
+    return queries
+
+
+def assess(queries: list[Query], cfg: dict, data: FrameData,
+           log: Callable[[str], None] = print) -> None:
+    """Fill in each query's checks, in place."""
+    for q in queries:
+        st = io.read_structure(q.receptor.path)
+        q.checks = checks.assess(q.name, st, q.receptor.chain, q.alignment,
+                                 q.receptor.retinal_in, data.frame, data.routes,
+                                 data.spans, cfg)
+        c = q.checks
+        log(f"{q.name}: bottleneck {c.fenestration.bottleneck:.2f} A "
+            f"(via {c.fenestration.route}), TM5-6 RMSD "
+            f"{'-' if c.tm56_rmsd is None else format(c.tm56_rmsd, '.2f')} A "
+            f"-> gate {c.gate.why()}")
 
 
 def build_ensembles(cfg: dict, out: Path, obabel: Path, ligands: dict[str, Path],
@@ -126,55 +205,43 @@ def build_ensembles(cfg: dict, out: Path, obabel: Path, ligands: dict[str, Path]
     return built
 
 
-def dock_query(name: str, receptor: Path, ensembles: dict[str, Ensemble], smina: Path,
-               box: Box, params: run.DockParams, refs: list[poses.Reference],
-               backbone: poses.Backbone, anchor: np.ndarray, max_rmsd: float, out: Path,
-               resume: bool = False,
-               log: Callable[[str], None] = print) -> pd.DataFrame:
+def dock_one(q: Query, ensembles: dict[str, Ensemble], smina: Path, data: FrameData,
+             params: run.DockParams, max_rmsd: float, out: Path, resume: bool,
+             log: Callable[[str], None]) -> pd.DataFrame:
     """Dock every conformer of every carotenoid into one receptor; return assigned poses."""
     pooled = []
     for lig, ens in ensembles.items():
         for j, pq in enumerate(ens.pdbqt):
             sdf = out / f"{lig}__c{j:02d}.sdf"
             if not (resume and sdf.is_file()):
-                run.dock(smina, receptor, pq, sdf, box, params, log=sdf.with_suffix(".log"))
+                run.dock(smina, q.receptor.path, pq, sdf, data.box, params,
+                         log=sdf.with_suffix(".log"))
             ms = poses.read_sdf(sdf)
             if not ms:
                 continue
-            scored = poses.score_poses(ms, refs, backbone, anchor, ligand=lig)
+            scored = poses.score_poses(ms, data.references, data.backbone, data.anchor,
+                                       ligand=lig)
             a = select.assign_orientations(scored, max_rmsd)
             a["conformer"] = j
             pooled.append(a)
-        log(f"  {name} + {lig}: done")
+        log(f"  {q.name} + {lig}: done")
     if not pooled:
         return pd.DataFrame()
     df = pd.concat(pooled, ignore_index=True)
-    df.insert(0, "query", name)
+    df.insert(0, "query", q.name)
     return df
 
 
-def query_names(inputs: Iterable[Path]) -> list[str]:
-    """One name per input: the file stem, made unique if two inputs share it."""
-    names, seen = [], {}
-    for p in inputs:
-        stem = Path(p).stem
-        seen[stem] = seen.get(stem, 0) + 1
-        names.append(stem if seen[stem] == 1 else f"{stem}__{seen[stem]}")
-    return names
-
-
-def dock_structures(inputs: list[Path], out: Path, cfg: dict, exes: dict[str, Path],
-                    jobs: int = 1, resume: bool = False, chain: str | None = None,
-                    ligands: list[str] | None = None,
-                    log: Callable[[str], None] = print) -> list[QueryResult]:
-    """The whole of `opsinfenster dock`. ``exes`` holds smina, obabel and usalign."""
+def dock_queries(queries: list[Query], out: Path, cfg: dict, data: FrameData,
+                 exes: dict[str, Path], jobs: int = 1, resume: bool = False,
+                 ligands: list[str] | None = None,
+                 log: Callable[[str], None] = print) -> None:
+    """Dock the queries not already skipped, and fill in their poses and report."""
     _record(out, cfg, resume)
-    frame_dir = resources.frame_dir()
-    frame = io.read_structure(frame_dir / "XR_3DDL_numbering.pdb")
-    box, _ = Box.from_manifest(frame_dir / "manifest.json")
-    backbone = poses.Backbone.from_config(cfg["backbone"])
-    anchor = np.asarray(cfg["anchor"]["xyz"], dtype=float)
-    refs = poses.load_references(frame_dir / "manifest.json", backbone, anchor)
+    todo = [q for q in queries if q.skipped is None]
+    if not todo:
+        log("nothing to dock: every structure was skipped by the gate")
+        return
     params = run.DockParams.from_config(cfg["docking"])
     if params.cpu is None:                       # -j is what smina gets, it threads itself
         params = run.DockParams(params.exhaustiveness, params.num_modes, params.seed, jobs)
@@ -185,7 +252,7 @@ def dock_structures(inputs: list[Path], out: Path, cfg: dict, exes: dict[str, Pa
     if missing:
         raise RuntimeError(f"not in the configured panel: {', '.join(sorted(missing))}")
     log(f"{len(panel)} carotenoids, {int(cfg['ensemble']['keep'])} conformers each, "
-        f"{len(inputs)} structures")
+        f"{len(todo)} structures to dock")
 
     log("ensembles:")
     ens = build_ensembles(cfg, out / "conformers", exes["obabel"], panel, resume, log)
@@ -194,50 +261,53 @@ def dock_structures(inputs: list[Path], out: Path, cfg: dict, exes: dict[str, Pa
     pd.concat([e.table() for e in ens.values()], ignore_index=True).to_csv(
         out / "conformers" / "ensembles.tsv", sep="\t", index=False)
 
-    results = []
-    for name, path in zip(query_names(inputs), inputs):
-        rec_path = out / "receptors" / f"{name}.pdb"
-        meta_path = rec_path.with_suffix(".json")
-        if resume and rec_path.is_file() and meta_path.is_file():
-            receptor = prep.Receptor(rec_path, **json.loads(meta_path.read_text()))
-        else:
-            receptor = prep.prepare(path, rec_path, frame, exes["usalign"],
-                                    keep_retinal=False, chain=chain)
-            meta_path.write_text(json.dumps(
-                {"retinal_in": receptor.retinal_in, "retinal_kept": receptor.retinal_kept,
-                 "tm_to_frame": receptor.tm_to_frame, "rmsd_to_frame": receptor.rmsd_to_frame,
-                 "n_removed_hetero": receptor.n_removed_hetero}))
-        log(f"{name}: TM-score to the XR frame {receptor.tm_to_frame:.3f}, "
-            f"retinal in the input: {receptor.retinal_in or 'none'}")
-        p = dock_query(name, receptor.path, ens, exes["smina"], box, params, refs, backbone,
-                       anchor, float(cfg["selection"]["max_orientation_rmsd"]),
-                       out / "docking" / name, resume, log)
-        report = select.class_report(p)
-        summary = select.call_summary(report, float(cfg["selection"]["min_margin"]))
-        results.append(QueryResult(name, receptor, p, report, summary))
-
-    write_outputs(results, out)
-    return results
+    for q in todo:
+        q.poses = dock_one(q, ens, exes["smina"], data, params,
+                           float(cfg["selection"]["max_orientation_rmsd"]),
+                           out / "docking" / q.name, resume, log)
+        q.report = select.class_report(q.poses)
+        q.summary = select.call_summary(q.report, float(cfg["selection"]["min_margin"]))
 
 
-def write_outputs(results: list[QueryResult], out: Path) -> None:
-    """``poses.tsv.gz`` (every pose), ``classes.tsv`` (per class) and ``calls.tsv``."""
+def apply_gate(queries: list[Query], log: Callable[[str], None] = print) -> None:
+    """Mark the queries the gate stops. They are reported, not dropped."""
+    for q in queries:
+        if q.checks is not None and not q.checks.gate.passed:
+            q.skipped = q.checks.gate.why()
+            log(f"{q.name}: docking skipped -- {q.skipped}")
+
+
+def write_outputs(queries: list[Query], out: Path) -> None:
+    """``checks.tsv``, ``poses.tsv.gz``, ``classes.tsv`` and ``calls.tsv``."""
     out.mkdir(parents=True, exist_ok=True)
-    frames = [r.poses for r in results if not r.poses.empty]
+    rows = [q.checks.row() for q in queries if q.checks is not None]
+    if rows:
+        pd.DataFrame(rows).to_csv(out / "checks.tsv", sep="\t", index=False)
+    frames = [q.poses for q in queries if not q.poses.empty]
     if frames:
         pd.concat(frames, ignore_index=True).to_csv(out / "poses.tsv.gz", sep="\t", index=False)
-    rows = []
-    for r in results:
-        rep = r.report.copy()
-        rep.insert(0, "query", r.name)
-        rows.append(rep)
-    if rows:
-        pd.concat(rows, ignore_index=True).to_csv(out / "classes.tsv", sep="\t", index=False)
-    pd.DataFrame([{"query": r.name,
-                   "plausible": ",".join(r.summary["plausible"]) or None,
-                   "top": r.summary["top"], "margin": r.summary["margin"],
-                   "separated": r.summary["separated"], "note": r.summary["note"],
-                   "retinal_in": r.receptor.retinal_in,
-                   "tm_to_frame": r.receptor.tm_to_frame,
-                   "rmsd_to_frame": r.receptor.rmsd_to_frame} for r in results]).to_csv(
-        out / "calls.tsv", sep="\t", index=False)
+    reports = []
+    for q in queries:
+        if q.report.empty:
+            continue
+        rep = q.report.copy()
+        rep.insert(0, "query", q.name)
+        reports.append(rep)
+    if reports:
+        pd.concat(reports, ignore_index=True).to_csv(out / "classes.tsv", sep="\t", index=False)
+    calls = []
+    for q in queries:
+        s = q.summary
+        calls.append({"query": q.name, "docked": q.docked,
+                      "skipped": q.skipped,
+                      "plausible": ",".join(s["plausible"]) if s and s["plausible"] else None,
+                      "top": s["top"] if s else None,
+                      "margin": s["margin"] if s else None,
+                      "separated": s["separated"] if s else None,
+                      "note": s["note"] if s else f"docking skipped: {q.skipped}",
+                      "bottleneck": (round(q.checks.fenestration.bottleneck, 2)
+                                     if q.checks else None),
+                      "retinal_in": q.receptor.retinal_in,
+                      "tm_to_frame": q.receptor.tm_to_frame,
+                      "rmsd_to_frame": q.receptor.rmsd_to_frame})
+    pd.DataFrame(calls).to_csv(out / "calls.tsv", sep="\t", index=False)

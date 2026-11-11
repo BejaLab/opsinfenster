@@ -100,11 +100,53 @@ docking:
   num_modes: 20
   seed: 123
   autobox_add: 2.0         # 2026-11-08, user; box from all known antennas
+  # Keep the input's retinal in the receptor. Measured 2026-11-09 and the opposite
+  # of what was expected: stripping it costs a median of 8 PR/XR poses per receptor
+  # and 6 points of binder pass rate (PLAN.md section 7, section 11). A query that
+  # carries none is docked without it and flagged -- transplanting one from the
+  # nearest reference is section 5 step 4 and is not implemented.
+  keep_retinal: true
   cpu: null                 # null: let smina use every core
+
+# Fenestration detection (PLAN.md section 5 step 5). A probe is traced along the
+# reference antennas' own routes through the groove, which are fixed in the XR frame,
+# and the bottleneck is the widest probe that still passes over the opening itself.
+fenestration:
+  position: 156             # XR numbering (= BR 138): where the fenestration is
+  window: 9.0               # A around that residue's CA -- the opening, not the groove
+  step: 0.4                 # A, how finely each reference route is sampled
+  # Below this TM-score to the XR frame the routes may simply miss the query's groove,
+  # so a "closed" call is flagged as possibly the superposition. 0.85 from the
+  # observed split (2026-11-11): of the 19 opener constructs the 7 that read open have
+  # TM >= 0.908 and the 12 that do not have TM <= 0.852.
+  flag_frame_tm: 0.85
 
 # Docking gate (PLAN.md section 5 step 6): only these three skip docking.
 gate:
   require_fenestration: true
+  # A, the smallest bottleneck that counts as fenestrated. Measured 2026-11-11 on
+  # every bundled structure whose answer is known (scripts/measure_fenestration.py):
+  # the nine crystal complexes holding an antenna give 1.59-2.41, AlphaFold 3 models
+  # of the twelve known binders 1.16-1.95, and the 25 known to be closed -0.88 to
+  # 0.03. 1.0 sits in that gap, nearer the binders because a model packs its side
+  # chains without a ligand and reads tighter than its own crystal. Section 7
+  # calibrates it.
+  min_bottleneck: 1.0
+  # A, CA RMSD to the XR frame over TM5 and TM6 pooled, as superposed. Above this the
+  # two helices that form the fenestration are not where the frame puts them, so
+  # neither the bottleneck (routes fixed in the frame) nor the orientation call
+  # (reference ligands fixed in the frame) means anything, and the structure is
+  # skipped with that reason rather than called closed.
+  #
+  # 2.6 is forced by the data, not chosen for elegance: known binders reach 2.52
+  # (NM-R1), and crystal complexes with a bound antenna reach 2.16 (HeimdallR1) and
+  # 2.11 (9JOW, the only NQ reference). Every lower value rejects structures the
+  # method demonstrably reads correctly -- 2.5 loses 1 of 21 binders, 2.2 loses 3,
+  # 2.0 loses 10, 1.5 loses 14. So this is the point past which the measurement has
+  # never been shown to work, not a separation between binders and non-binders;
+  # TM5-6 RMSD does not separate those (binders 0.00-2.52, closed 0.99-2.88) and is
+  # not meant to.
+  max_tm56_rmsd: 2.6
   # Fraction of the XR span of each helix with an aligned counterpart (section 5
   # step 2). Below the threshold the helix counts as incomplete and docking is
   # skipped. 0.9 for both (2026-11-08, user).

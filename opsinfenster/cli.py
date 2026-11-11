@@ -19,7 +19,15 @@ ConfigOpt = Annotated[Path | None, typer.Option(
 Inputs = Annotated[list[Path], typer.Argument(exists=True, dir_okay=False,
                                               help="Structures (PDB/mmCIF).")]
 OutOpt = Annotated[Path, typer.Option("--out", "-o", help="Output directory.")]
-JobsOpt = Annotated[int, typer.Option("--jobs", "-j", min=1, help="Parallel workers.")]
+JobsOpt = Annotated[int, typer.Option("--jobs", "-j", min=1,
+                                      help="Cores handed to smina as --cpu.")]
+LigandOpt = Annotated[list[str] | None, typer.Option(
+    "--ligand", "-L", help="Dock only these carotenoids (default: the whole panel).")]
+ChainOpt = Annotated[str | None, typer.Option(
+    "--chain", help="Chain to use (default: the first protein chain).")]
+ResumeOpt = Annotated[bool, typer.Option(
+    "--resume", help="Reuse the conformers and docked poses already in OUT. Refused if "
+                     "OUT was built with other parameters.")]
 
 
 def _load_config(path: Path | None) -> dict:
@@ -50,22 +58,111 @@ def main(version: Annotated[bool, typer.Option("--version", callback=_version,
 
 
 @app.command()
-def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1) -> None:
-    """The full pipeline: checks, fenestration, docking, report."""
-    _load_config(config)
-    _not_yet("run", 6, "the report ties every step together")
+def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1,
+        ligand: LigandOpt = None, chain: ChainOpt = None,
+        resume: ResumeOpt = False) -> None:
+    """Checks, then the gate, then docking of whatever passed it.
+
+    The gate stops three things and nothing else (PLAN.md section 5 step 6): no
+    fenestration, TM5 incomplete, TM6 incomplete. A structure it stops is reported with
+    the reason, in `checks.tsv` and in `calls.tsv`, not dropped. Everything else --
+    a low TM-score to the frame, a missing retinal lysine, an input without retinal --
+    is a flag, and that structure is docked.
+
+    `report.xlsx` (PLAN.md section 8, milestone 6) is not written yet: this command
+    stops at the per-class report and the TSVs.
+    """
+    cfg = _load_config(config)
+    try:
+        queries = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=True)
+    except (RuntimeError, ValueError) as exc:
+        typer.secho(f"run failed: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from exc
+    for q in queries:
+        _print_checks(q)
+        if q.skipped is None:
+            _print_report(q)
+    n = sum(q.docked for q in queries)
+    typer.echo(f"\n{n} of {len(queries)} structures docked, "
+               f"{len(queries) - n} skipped by the gate")
+    _wrote(out, queries)
+    typer.secho("not run (milestone 3): clade call, TM3 motif, critical positions; "
+                "report.xlsx is milestone 6", fg=typer.colors.YELLOW)
+
+
+def _print_checks(q) -> None:
+    """One query: what the structure is, what the gate decided and why."""
+    c = q.checks
+    typer.secho(f"\n{q.name}", bold=True)
+    typer.echo(f"    chain {c.chain}, TM-score to the XR frame {c.tm_to_frame:.3f} "
+               f"(RMSD {c.rmsd_to_frame:.2f} A), retinal in the input: {c.retinal_in or 'none'}")
+    typer.echo("    TM completeness  "
+               + "  ".join(f"{k} {v:.2f}" for k, v in sorted(c.completeness.items())))
+    typer.echo("    CA RMSD to frame "
+               + "  ".join(f"{k} {'-' if v is None else format(v, '.2f')}"
+                           for k, v in sorted(c.helix_rmsd.items()))
+               + (f"   TM5-6 pooled {c.tm56_rmsd:.2f} A" if c.tm56_rmsd is not None else ""))
+    typer.echo(f"    fenestration     bottleneck {c.fenestration.bottleneck:5.2f} A "
+               f"along {c.fenestration.route}")
+    typer.echo(f"    XR 156 {c.xr156 or '-'}{c.xr156_query_number or ''}, "
+               f"retinal lysine (XR 240) {c.retinal_lysine or 'not aligned'}")
+    for f in c.flags:
+        typer.secho(f"    flag: {f}", fg=typer.colors.YELLOW)
+    if c.gate.passed:
+        typer.secho("    -> gate passed, docking would run", fg=typer.colors.GREEN)
+    else:
+        typer.secho(f"    -> docking skipped: {c.gate.why()}", fg=typer.colors.YELLOW)
+
+
+def _prepared(inputs, out, cfg, chain, log, needs=("smina", "obabel", "usalign")):
+    """Tools, frame data and one prepared receptor per input.
+
+    ``needs`` is what the command actually uses: `check` superposes and measures, so it
+    asks for US-align alone and runs on a machine with no docking software at all.
+    """
+    from opsinfenster import tools
+    from opsinfenster.dock import pipeline
+
+    found = tools.probe(cfg["tools"])
+    exes = {k: tools.require(found, k) for k in needs}
+    data = pipeline.FrameData.load(cfg)
+    return exes, data, pipeline.prepare(list(inputs), out, cfg, data, exes["usalign"],
+                                        chain, log)
 
 
 @app.command()
-def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1) -> None:
-    """Checks only (numbering, clade, TMs, lysine, motif, fenestration), no docking."""
-    _load_config(config)
-    _not_yet("check", 3, "numbering, clade call and structural checks")
+def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1,
+          chain: ChainOpt = None) -> None:
+    """Checks only, no docking: TM completeness, fenestration and what the gate decides.
+
+    Milestone 3 -- the clade call, the TM3 motif and the critical positions -- is not
+    implemented, and this command does not pretend otherwise: it reports the checks that
+    the superposition into the XR frame supports today.
+    """
+    from opsinfenster.dock import pipeline
+
+    cfg = _load_config(config)
+    try:
+        _, data, queries = _prepared(inputs, out, cfg, chain, typer.echo, ("usalign",))
+        pipeline.assess(queries, cfg, data, lambda _: None)
+    except (RuntimeError, ValueError) as exc:
+        typer.secho(f"check failed: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from exc
+    for q in queries:
+        _print_checks(q)
+    pipeline.write_outputs(queries, out)
+    n = sum(q.checks.gate.passed for q in queries)
+    typer.echo(f"\n{n} of {len(queries)} would be docked; wrote {out}/checks.tsv")
+    typer.secho("not run (milestone 3): clade call, TM3 motif, critical positions",
+                fg=typer.colors.YELLOW)
 
 
 def _print_report(result) -> None:
     """One query: every orientation class it reached, best first, then the verdict."""
     typer.secho(f"\n{result.name}", bold=True)
+    if result.skipped:
+        typer.secho(f"    docking skipped: {result.skipped}", fg=typer.colors.YELLOW)
+        return
     if result.report.empty:
         typer.echo("    no pose matched any reference orientation")
         return
@@ -78,43 +175,47 @@ def _print_report(result) -> None:
                 fg=typer.colors.GREEN if s["separated"] else typer.colors.YELLOW)
 
 
+def _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate: bool):
+    """`dock` and `run` differ only in whether the gate may stop a structure."""
+    from opsinfenster.dock import pipeline
+
+    exes, data, queries = _prepared(inputs, out, cfg, chain, typer.echo)
+    if gate:
+        pipeline.assess(queries, cfg, data, typer.echo)
+        pipeline.apply_gate(queries, typer.echo)
+    pipeline.dock_queries(queries, out, cfg, data, exes, jobs=jobs, resume=resume,
+                          ligands=list(ligand) if ligand else None, log=typer.echo)
+    pipeline.write_outputs(queries, out)
+    return queries
+
+
+def _wrote(out: Path, queries) -> None:
+    files = ["poses.tsv.gz", "classes.tsv", "calls.tsv"]
+    if any(q.checks is not None for q in queries):
+        files.insert(0, "checks.tsv")
+    typer.echo(f"\nwrote {', '.join(f'{out}/{f}' for f in files)}")
+
+
 @app.command()
 def dock(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1,
-         ligand: Annotated[list[str] | None, typer.Option(
-             "--ligand", "-L", help="Dock only these carotenoids (default: the whole panel).")]
-         = None,
-         chain: Annotated[str | None, typer.Option(
-             "--chain", help="Chain to dock into (default: the first protein chain).")] = None,
-         resume: Annotated[bool, typer.Option(
-             "--resume", help="Reuse conformers, receptors and poses already in OUT. "
-                              "Refused if OUT was built with other parameters.")] = False
-         ) -> None:
+         ligand: LigandOpt = None, chain: ChainOpt = None,
+         resume: ResumeOpt = False) -> None:
     """Docking only, on structures that already passed the checks.
 
     Reports, per structure, which orientation classes its groove reached and how each
-    one scores -- not a single winner (PLAN.md section 6). The gate of section 5 belongs
-    to `check`: this command docks whatever it is given.
+    one scores -- not a single winner (PLAN.md section 6). It does **not** run the gate:
+    by this command's contract the checks already happened, and `opsinfenster run` is
+    the one that checks, gates and docks in succession.
     """
-    from opsinfenster import tools
-    from opsinfenster.dock import pipeline
-
     cfg = _load_config(config)
-    found = tools.probe(cfg["tools"])
     try:
-        exes = {k: tools.require(found, k) for k in ("smina", "obabel", "usalign")}
-    except RuntimeError as exc:
-        typer.secho(str(exc), fg=typer.colors.RED, err=True)
-        raise typer.Exit(4) from exc
-    try:
-        results = pipeline.dock_structures(
-            list(inputs), out, cfg, exes, jobs=jobs, resume=resume, chain=chain,
-            ligands=list(ligand) if ligand else None, log=typer.echo)
-    except RuntimeError as exc:
+        queries = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=False)
+    except (RuntimeError, ValueError) as exc:
         typer.secho(f"docking failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc
-    for r in results:
-        _print_report(r)
-    typer.echo(f"\nwrote {out}/poses.tsv.gz, {out}/classes.tsv, {out}/calls.tsv")
+    for q in queries:
+        _print_report(q)
+    _wrote(out, queries)
 
 
 @app.command()

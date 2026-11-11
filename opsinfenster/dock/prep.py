@@ -31,6 +31,7 @@ LYS_ATOMS = {"N", "CA", "C", "O", "OXT", "CB", "CG", "CD", "CE", "NZ"}
 @dataclass
 class Receptor:
     path: Path
+    chain: str                  # the chain that was kept
     retinal_in: str | None      # how the input carried retinal: RET, LYR or None
     retinal_kept: bool
     tm_to_frame: float
@@ -99,7 +100,15 @@ def strip(st: gemmi.Structure, chain: str, keep_retinal: bool) -> tuple[gemmi.St
 
 
 def prepare(path: Path, out: Path, frame: gemmi.Structure, usalign_exe: Path | str,
-            keep_retinal: bool, chain: str | None = None) -> Receptor:
+            keep_retinal: bool, chain: str | None = None
+            ) -> tuple[Receptor, align.Alignment]:
+    """One chain in the XR frame, and the alignment that put it there.
+
+    The alignment comes back because the superposition is also what the checks of
+    PLAN.md section 5 are read off -- per-TM completeness, the residue at XR 156, the
+    retinal lysine. Running US-align twice for the same structure would be the only
+    alternative.
+    """
     st = io.read_structure(path)
     chain = io.pick_chain(st, chain)
     retinal_in = io.retinal_state(st, chain)
@@ -108,5 +117,5 @@ def prepare(path: Path, out: Path, frame: gemmi.Structure, usalign_exe: Path | s
     moved = align.superpose(stripped, aln)
     out.parent.mkdir(parents=True, exist_ok=True)
     moved.write_pdb(str(out))
-    return Receptor(out, retinal_in, keep_retinal and retinal_in is not None,
-                    aln.tm_ref, aln.rmsd, removed)
+    return Receptor(out, chain, retinal_in, keep_retinal and retinal_in is not None,
+                    aln.tm_ref, aln.rmsd, removed), aln
