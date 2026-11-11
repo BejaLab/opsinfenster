@@ -1,0 +1,3 @@
+query	residues	chains	msa_depth	templates	modifications	ranking_score	ptm	iptm	fraction_disordered	has_clash	best_sample	model
+BPR_4KNF	251	A:protein(251)	A:4916	A:4	A:LYR233	0.930	0.880		0.100	0.000	seed-10_sample-1	predict/BPR_4KNF/seed-10_sample-1/query_model.cif
+GPR_8CQC	249	A:protein(249)	A:4903	A:4	A:LYR231	0.910	0.860		0.090	0.000	seed-7_sample-4	predict/GPR_8CQC/seed-7_sample-4/query_model.cif

@@ -14,7 +14,7 @@ Kopejtka 2022) is UniProt A0A4P6X9T5, the atlas's AAP5-XR. GenBank GHH23836.1
 differs from it by a single residue and TPG52660.1 by ten, so the characterized
 record is used here and the GenBank entries are not.
 
-Usage: python scripts/build_binder_targets.py [--out data/af3/antenna_binders.fasta]
+Usage: python scripts/build_binder_targets.py [--out opsinfenster/data/af3/antenna_binders.fasta]
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ GROUP BY p.record_id, d.classification_family, h.residue, d.start_pos,
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path,
-                    default=Path("data/af3/antenna_binders.fasta"))
+                    default=Path("opsinfenster/data/af3/antenna_binders.fasta"))
     args = ap.parse_args()
 
     ids = ", ".join(f"'{x}'" for x in TARGETS)

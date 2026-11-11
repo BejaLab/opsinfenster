@@ -17,7 +17,7 @@ actually have F (8RSO, 4KNF, 9R23, 8CQC), because the position sits in a loop.
 
 Every substitution is verified against the sequence before it is written.
 
-Usage: python scripts/build_negative_variants.py [--out data/af3]
+Usage: python scripts/build_negative_variants.py [--out opsinfenster/data/af3]
 """
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def atlas(sql: str) -> list[list[str]]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", type=Path, default=Path("data/af3"))
+    ap.add_argument("--out", type=Path, default=Path("opsinfenster/data/af3"))
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 

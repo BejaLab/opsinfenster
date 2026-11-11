@@ -1,0 +1,30 @@
+# Curated reference collection for opsinfenster (PLAN.md section 4).
+# Hand-picked from opsinfenster/data/pdb_candidates.tsv (482 chains); this file is the one
+# that ships in opsinfenster/data/ and that US-align runs against.
+#
+# clade        PR-XR | halo | other      -- "halo" and "other" are out-group anchors
+# binder       yes | no | unknown        -- experimentally established, not predicted
+# fenestrated  computed by the pipeline (section 5 step 5), left as "?" here
+# role         frame | orientation-ref | positive | negative | outgroup
+#
+# source "PDB:xxxx" = deposited entry; "FILE:..." = supplied coordinates.
+name	source	chain	protein	organism	clade	family	binder	carotenoid	fenestrated	role	notes
+SrXR	PDB:3DDL	A	xanthorhodopsin	Salinibacter ruber	PR-XR	XR	yes	salinixanthin	?	frame	1.9 A. THE reference frame for everything: numbering, box, fenestration, snapshots.
+Kin4B8	PDB:8I2Z	A	xanthorhodopsin	uncultured Bdellovibrionales	PR-XR	XR	yes	zeaxanthin	?	orientation-ref	2.3 A cryo-EM. PR/XR orientation reference. Das et al. mutagenesis target.
+Kin4B8_apo	PDB:7YTB	A	Kin4B8	uncultured Bdellovibrionales	PR-XR	XR	yes	-	?	excluded	3.0 A X-ray, poor; superseded by 8I2Z. Kept here only so the choice is recorded.
+psXR	PDB:9WFA	A	psXR	Antarctic Pseudanabaenaceae	PR-XR	XR	yes	lutein	?	positive	2.64 A cryo-EM. PDB records the organism as Gloeobacter violaceus; 67% id to GR, so that annotation looks wrong.
+GR	PDB:6NWD	A	Gloeobacter rhodopsin	Gloeobacter violaceus	PR-XR	XR	yes	echinenone	?	positive	2.0 A. Binds echinenone experimentally, but NO antenna-bound structure exists. Apo positive.
+NM-R1_zea	PDB:9JOU	A	proteorhodopsin	Nonlabens marinus S1-08	PR-XR	PR	yes	zeaxanthin	?	positive	2.46 A cryo-EM, Fujiwara 2025.
+NM-R1_myx	PDB:9JOV	A	proteorhodopsin	Nonlabens marinus S1-08	PR-XR	PR	yes	myxol	?	positive	2.27 A cryo-EM, Fujiwara 2025. Same protein as 9JOU, different antenna.
+NM-R3_myx	PDB:9JOW	A	chloride pump NM-R3	Nonlabens marinus S1-08	PR-XR	NTQ	yes	myxol	?	orientation-ref	2.48 A cryo-EM. THE NQ-type orientation reference -- the one genuinely distinct geometry.
+NM-R3_apo	PDB:9JOX	A	chloride pump NM-R3	Nonlabens marinus S1-08	PR-XR	NTQ	yes	-	?	positive	2.5 A cryo-EM, apo form from the same paper. Pairs with 9JOW.
+NM-R3_xray	PDB:5B2N	A	chloride pump NM-R3	Nonlabens marinus S1-08	PR-XR	NTQ	yes	-	?	positive	1.58 A, Hosaka 2016. Best-resolution NM-R3; 50 further X-ray entries exist and are NOT all kept.
+HeimdallR1	PDB:9JTQ	A	heimdallarchaeial rhodopsin	Candidatus Heimdallarchaeota	PR-XR	HeimdallR	yes	-	?	positive	2.0 A crystal, apo (RET/NO3/OLC only). Tzlil 2025.
+HeimdallR1_fuco	FILE:Fucoxanthin_HeimdallR1_fixed.pdb	A	heimdallarchaeial rhodopsin	Candidatus Heimdallarchaeota	PR-XR	HeimdallR	yes	fucoxanthin	?	positive	QM/MM model, Tzlil 2025. Not deposited anywhere; supplied by the user.
+HeimdallR1_lut	FILE:Lutein_HeimdallR1_fixed.pdb	A	heimdallarchaeial rhodopsin	Candidatus Heimdallarchaeota	PR-XR	HeimdallR	yes	lutein	?	positive	QM/MM model, Tzlil 2025. Not deposited anywhere; supplied by the user.
+DeNaR	PDB:3X3B	A	sodium pumping rhodopsin KR2	Dokdonia eikasta	PR-XR	NaR	?	-	?	unknown	RECLASSIFIED 2026-11-09 (user): NOT a negative. Bertsova 2016 studied Dokdonia sp. PRO95 NaR, a different protein, and found no co-purified antenna -- absence of a native antenna, not inability to bind; no reconstitution has been tried. G at XR156 (G171; atlas BR138 and US-align agree) and Fujiwara 2025 finds antennas across marine Bacteroidota families. Treat as untested; the docking passes it (see PLAN.md section 7).
+ASR	PDB:1XIO	A	Anabaena sensory rhodopsin	Nostoc sp. PCC 7120	other	ASR	unknown	-	?	outgroup	Cyanobacterial, outside PR-XR. Out-group.
+BR	PDB:1C3W	A	bacteriorhodopsin	Halobacterium salinarum	halo	BR	no	-	?	outgroup	1.55 A. 180 BR entries exist; one represents them as an out-group.
+HR	PDB:1E12	A	halorhodopsin	Halobacterium salinarum	halo	HR	no	-	?	outgroup	Out-group.
+ARII_bru	PDB:2EI4	A	archaerhodopsin-2	Halobacterium sp. AUS-2	halo	AR	yes	bacterioruberin	?	non-analogue	Binds a carotenoid, but at the TRIMER INTERFACE, not a TM5/TM6 fenestration. Should land far from the antenna cloud in section 9.
+NpHR_bru	PDB:3A7K	A	halorhodopsin	Natronomonas pharaonis	halo	HR	yes	bacterioruberin	?	non-analogue	As above. 15 bacterioruberin entries exist; two represent them.

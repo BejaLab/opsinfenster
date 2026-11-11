@@ -1,0 +1,123 @@
+# opsinfenster default configuration.
+#
+# A user config (`--config my.yaml`) is merged over this file key by key. Keys
+# that do not exist here are an error, so a typo cannot silently fall back to a
+# default. Sections marked "open" may be replaced or extended freely.
+
+# Docking panel: PubChem CIDs (open section). The prior work's nine, unchanged
+# (PLAN.md section 4). No negative ligands, by decision (2026-11-08).
+# ECHI is 5281236 -- echinenone, C40H54O. The prior work's workflow/config.yaml
+# had 281236, which is a phenylphosphonic diamide.
+ligands:
+  LUT: 5281243      # lutein
+  ZEA: 5280899      # zeaxanthin
+  MYXOL: 16061290   # myxol
+  BCR: 5280489      # beta-carotene
+  AXT: 5281224      # astaxanthin
+  NOSTO: 16061239   # nostoxanthin
+  FUCO: 5281239     # fucoxanthin
+  ECHI: 5281236     # echinenone
+  CANTHA: 5281227   # canthaxanthin
+
+# Carotenoid backbone: one beta/epsilon ring (C1-C6 with its methyls) and the
+# polyene chain to C6'. Bonds are "~" so ring type and bond orders do not
+# matter. The second ring is left out on purpose: the match whose C1 lies
+# nearest the anchor is taken as ring A, which resolves the end-to-end symmetry.
+backbone:
+  smarts: "C~1(~C)(~C)~C~C~C~C(~C)~C~1~C~C~C(~C)~C~C~C~C(~C)~C~C~C~C~C(~C)~C~C~C~C(~C)~C~C~C"
+  atom_names: ["C1", "C16", "C17", "C2", "C3", "C4", "C5", "C18", "C6", "C7", "C8", "C9",
+               "C19", "C10", "C11", "C12", "C13", "C20", "C14", "C15", "C15'", "C14'",
+               "C13'", "C20'", "C12'", "C11'", "C10'", "C9'", "C19'", "C8'", "C7'", "C6'"]
+  # The prior work's find_best.atoms: the chain next to ring A. Kept for the prior
+  # selection tiers only -- it does NOT separate the orientation classes. Measured on
+  # the reference ligands (2026-11-08): core RMSD within PR/XR 0.6-1.0 A, PR/XR vs NQ
+  # 2.9-3.3 A, i.e. under the prior 3.2 A cutoff. The classes differ at the far end
+  # (C15'-C6': 12-16 A apart), so the orientation call uses the whole backbone.
+  core_atoms: ["C7", "C8", "C9", "C19", "C10", "C11", "C12", "C13", "C20", "C14", "C15"]
+
+# The anchor that decides which end of a carotenoid is ring A: retinal C18 of
+# deposited 3DDL chain A, i.e. in the XR frame itself. Read from the reference,
+# never from the query, so a query without retinal is scored the same way
+# (PLAN.md section 5 step 4).
+anchor:
+  source: "3DDL chain A, RET 1301, atom C18"
+  xyz: [48.368, -1.510, 51.160]
+
+# Pose selection. These are the prior work's cutoffs (25th percentiles under
+# gnina) and are STARTING POINTS ONLY: section 7 recalibrates them under smina,
+# and calibration.yaml will refuse to apply thresholds derived under other
+# docking parameters.
+selection:
+  # Orientation call (PLAN.md section 6): RMSD over ALL backbone atoms to the
+  # nearest reference of a class. Starting value from the eight reference ligands
+  # themselves: the largest within-class distance is 3.85 A (9JOU vs HeimdallR1+lutein),
+  # the smallest between-class distance 7.86 A (8I2Z vs 9JOW); 3.9 A is just under
+  # half of the latter, so no pose can sit within the cutoff of both classes.
+  max_orientation_rmsd: 3.9
+  # Smallest affinity gap between two orientation classes that is evidence rather
+  # than noise (PLAN.md section 6). Measured on the 12 native pairs (2026-11-10):
+  # where the WRONG class won it won by up to 1.49 kcal/mol, and where the right
+  # class won it won by as little as 0.20, so the two overlap completely below 1.5
+  # and a smaller gap is reported as "both plausible, not separated". An observed
+  # floor, not a calibrated error model; section 7 revisits it.
+  min_margin: 1.5
+  # The prior work's two tiers, for reproducing it only.
+  max_core_rmsd: 3.20       # A, RMSD over backbone.core_atoms
+  max_anchor_dist: 4.79     # A, ring-A C1 to the anchor. NB every native reference
+                            # carotenoid sits at 7.0-8.1 A from the 3DDL anchor, so
+                            # this tier rejects all of them as measured here.
+
+# Conformer ensemble (PLAN.md section 6). The conjugated chain is docked rigid,
+# so the chain's own conformations come from docking an ensemble instead. Only
+# conformers inside `envelope` -- the shape range measured on the eight real antenna
+# complexes -- are eligible, and `keep` of them are picked spread over that range.
+ensemble:
+  n_confs: 300              # ETKDG embeddings; each is relaxed twice (free and restrained)
+  keep: 20                  # conformers docked per ligand per receptor
+  seed: 61453
+  # The conjugated main chain, in order, as a subset of backbone.atom_names: the
+  # torsions frozen in the PDBQT ROOT and the atoms the envelope is measured on.
+  # The methyls are left out -- they are substituents, not the chain.
+  chain_atoms: ["C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15",
+                "C15'", "C14'", "C13'", "C12'", "C11'", "C10'", "C9'", "C8'", "C7'", "C6'"]
+  # Measured 2026-11-09 on the eight real complexes with the same estimator used on
+  # the conformers: bend 2.3-34.7 deg, torsion p90 1.9-26.8, 1-2 torsions beyond 30,
+  # in-plane spread 0.50-0.94 A, out-of-plane 0.22-0.60. The values below are that
+  # range with a small margin; they reject none of the nine native geometries.
+  envelope:
+    max_broken: 2           # main-chain torsions beyond 30 deg from planar
+    max_p90: 28.0           # deg. NB 25.0 rejected HeimdallR1+fucoxanthin (26.8) --
+                            # the filter must not exclude a native geometry.
+    bend: [0.0, 36.0]       # deg, end to end
+    in_plane: [0.45, 1.00]  # A, spread on the second principal axis
+    out_plane: [0.18, 0.65] # A, spread on the third
+    torsion_window: 5.0     # deg a restrained main-chain torsion may leave its embedding
+
+# smina, a subprocess (PLAN.md section 6). autobox_add follows smina's own
+# convention: added on ALL SIX sides, so box size = ligand extent + 2 * autobox_add.
+docking:
+  exhaustiveness: 16
+  num_modes: 20
+  seed: 123
+  autobox_add: 2.0         # 2026-11-08, user; box from all known antennas
+  cpu: null                 # null: let smina use every core
+
+# Docking gate (PLAN.md section 5 step 6): only these three skip docking.
+gate:
+  require_fenestration: true
+  # Fraction of the XR span of each helix with an aligned counterpart (section 5
+  # step 2). Below the threshold the helix counts as incomplete and docking is
+  # skipped. 0.9 for both (2026-11-08, user).
+  min_tm5_completeness: 0.9
+  min_tm6_completeness: 0.9
+
+# External programs. null means: discover (see `opsinfenster doctor`).
+tools:
+  usalign: null
+  smina: null
+  obabel: null              # ships with smina's prefix; writes the ligand PDBQT
+  diamond: null
+  fpocket: null
+
+run:
+  jobs: 1

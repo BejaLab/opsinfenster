@@ -13,7 +13,7 @@ pipeline's real call is the fenestration bottleneck plus the docking score, and
 the numbers here will not carry over unchanged.
 
 Usage:
-  python scripts/measure_ensemble_spread.py MODELS_DIR -o data/af3/ensemble_spread.tsv
+  python scripts/measure_ensemble_spread.py MODELS_DIR -o opsinfenster/data/af3/ensemble_spread.tsv
 
 MODELS_DIR holds one directory per query, each with one directory per
 seed-sample, each containing query_model.cif -- i.e. the layout of
@@ -56,7 +56,7 @@ def retinal_sasa(path: Path) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("models", type=Path)
-    ap.add_argument("-o", "--out", type=Path, default=Path("data/af3/ensemble_spread.tsv"))
+    ap.add_argument("-o", "--out", type=Path, default=Path("opsinfenster/data/af3/ensemble_spread.tsv"))
     ap.add_argument("--per-model", type=Path, default=None,
                     help="also write every individual model's value here")
     args = ap.parse_args()

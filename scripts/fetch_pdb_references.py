@@ -3,7 +3,7 @@
 
 This is the "once" in PLAN.md section 4: it queries the RCSB search and data
 APIs, filters to microbial rhodopsin chains, and writes a candidate table that
-a maintainer then curates by hand into data/reference_structures.tsv.
+a maintainer then curates by hand into opsinfenster/data/reference_structures.tsv.
 
 It is NOT run at analysis time. opsinfenster has no network dependency.
 
@@ -250,7 +250,7 @@ COLUMNS = [
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cache", type=Path, default=Path("cache/pdb"))
-    ap.add_argument("--out", type=Path, default=Path("data/pdb_candidates.tsv"))
+    ap.add_argument("--out", type=Path, default=Path("opsinfenster/data/pdb_candidates.tsv"))
     ap.add_argument("--refresh", action="store_true", help="ignore cached metadata")
     args = ap.parse_args()
 

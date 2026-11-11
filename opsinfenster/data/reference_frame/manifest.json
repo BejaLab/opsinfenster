@@ -1,0 +1,129 @@
+{
+  "frame": "3DDL chain A (deposited coordinates)",
+  "anchor": "8I2Z.A",
+  "anchor_rmsd_to_3DDL_A": 0.775,
+  "references": {
+    "HeimdallR1_Luteo": {
+      "orientation_class": "PR/XR",
+      "carotenoid_ccd": "LUT",
+      "carotenoid": "lutein",
+      "atoms": 42,
+      "ligand_sdf": "HeimdallR1_Luteo_LUT.sdf",
+      "source": "Lutein_HeimdallR1_fixed.pdb",
+      "overlay_rmsd_to_HeimdallR1_Fuco": 0.005
+    },
+    "HeimdallR1_Fuco_src": {
+      "orientation_class": "PR/XR",
+      "carotenoid_ccd": "A86",
+      "carotenoid": "fucoxanthin",
+      "atoms": 48,
+      "ligand_sdf": "HeimdallR1_Fuco_src_A86.sdf",
+      "source": "Fucoxanthin_HeimdallR1_fixed.pdb",
+      "overlay_rmsd_to_HeimdallR1_Fuco": 0.0
+    },
+    "8I2Z.A": {
+      "orientation_class": "PR/XR",
+      "carotenoid_ccd": "K3I",
+      "carotenoid": "zeaxanthin",
+      "atoms": 42,
+      "ligand_sdf": "8I2Z_A_K3I.sdf"
+    },
+    "9JOW.A": {
+      "orientation_class": "NQ",
+      "carotenoid_ccd": "A1L4O",
+      "carotenoid": "myxol",
+      "atoms": 43,
+      "ligand_sdf": "9JOW_A_A1L4O.sdf"
+    },
+    "HeimdallR1_Fuco": {
+      "orientation_class": "PR/XR",
+      "carotenoid_ccd": "A86",
+      "carotenoid": "fucoxanthin",
+      "atoms": 48,
+      "ligand_sdf": "HeimdallR1_Fuco_A86.sdf",
+      "duplicate_of": "HeimdallR1_Fuco_src"
+    },
+    "3DDL.A": {
+      "orientation_class": "PR/XR",
+      "carotenoid_ccd": "SXN",
+      "carotenoid": "salinixanthin",
+      "source": "PDB:3DDL chain A",
+      "usalign_to_3DDL_A": "identity (the frame itself)",
+      "atoms": 70,
+      "ligand_sdf": "3DDL_A_SXN.sdf",
+      "ligand_chain": "A",
+      "ligand_seqnum": 1401
+    },
+    "9JOU.A": {
+      "orientation_class": "PR/XR",
+      "carotenoid_ccd": "K3I",
+      "carotenoid": "zeaxanthin",
+      "source": "PDB:9JOU chain A",
+      "usalign_to_3DDL_A": {
+        "tm_ref": 0.78218,
+        "rmsd": 2.48,
+        "n_aligned": 220
+      },
+      "atoms": 42,
+      "ligand_sdf": "9JOU_A_K3I.sdf",
+      "ligand_chain": "A",
+      "ligand_seqnum": 306
+    },
+    "9JOV.A": {
+      "orientation_class": "PR/XR",
+      "carotenoid_ccd": "A1L4O",
+      "carotenoid": "myxol",
+      "source": "PDB:9JOV chain A",
+      "usalign_to_3DDL_A": {
+        "tm_ref": 0.78683,
+        "rmsd": 2.31,
+        "n_aligned": 219
+      },
+      "atoms": 43,
+      "ligand_sdf": "9JOV_A_A1L4O.sdf",
+      "ligand_chain": "A",
+      "ligand_seqnum": 307
+    },
+    "9WFA.A": {
+      "orientation_class": "PR/XR",
+      "carotenoid_ccd": "LUT",
+      "carotenoid": "lutein",
+      "source": "PDB:9WFA chain A",
+      "usalign_to_3DDL_A": {
+        "tm_ref": 0.92819,
+        "rmsd": 1.32,
+        "n_aligned": 244
+      },
+      "atoms": 42,
+      "ligand_sdf": "9WFA_A_LUT.sdf",
+      "ligand_chain": "A",
+      "ligand_seqnum": 302
+    }
+  },
+  "box": {
+    "convention": "smina: size = extent + 2 * autobox_add (padding on all six sides)",
+    "built_from": [
+      "3DDL.A",
+      "8I2Z.A",
+      "9JOU.A",
+      "9JOV.A",
+      "9JOW.A",
+      "9WFA.A",
+      "HeimdallR1_Fuco_src",
+      "HeimdallR1_Luteo"
+    ],
+    "autobox_add": 2.0,
+    "center": [
+      39.921,
+      7.923,
+      57.876
+    ],
+    "size": [
+      19.148,
+      34.041,
+      34.467
+    ],
+    "n_atoms": 372,
+    "smina_flags": "--center_x 39.921 --center_y 7.923 --center_z 57.876 --size_x 19.148 --size_y 34.041 --size_z 34.467"
+  }
+}

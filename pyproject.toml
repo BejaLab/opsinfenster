@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opsinfenster"
+version = "0.1.0.dev0"
+description = "Carotenoid-antenna binding potential of PR-XR-clade rhodopsins: fenestration, docking, orientation."
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+# Tier 0 of PLAN.md section 12: everything with PyPI wheels. The external
+# programs (USalign, smina, diamond, fpocket, PyMOL) are probed at run time by
+# `opsinfenster doctor`, never imported at module level.
+dependencies = [
+    "numpy>=2",
+    "pandas>=2.2",
+    "scipy",
+    "pyyaml",
+    "typer>=0.12",
+    "gemmi>=0.7",
+    "rdkit",
+    "biopython",
+    "xlsxwriter",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+opsinfenster = "opsinfenster.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["opsinfenster*"]
+
+[tool.setuptools]
+# The allowlist below is the whole of the shipped data (PLAN.md section 12): the
+# curated tables, the XR reference frame, the AlphaFold 3 inputs and method
+# record, and the best model per query with its summary confidences. NOT shipped,
+# although they sit in the same tree: the final/ job JSONs with MSAs and templates
+# (220 MB), the PAE files, and the superseded 1-seed run -- those go to a release asset.
+include-package-data = false
+
+[tool.setuptools.package-data]
+opsinfenster = [
+    "default_config.yaml",
+    "data/*.tsv",
+    "data/*.yaml",
+    "data/reference_frame/*",
+    "data/ligands/*",
+    "data/af3/README.md",
+    "data/af3/*.fasta",
+    "data/af3/*.tsv",
+    "data/af3/provenance/*",
+    "data/af3/af3_opsinfenster/report.tsv",
+    "data/af3/af3_opsinfenster/best/*/query_model.cif",
+    "data/af3/af3_opsinfenster/best/*/query_summary_confidences.json",
+    "data/af3/af3_opsinfenster_refs/report.tsv",
+    "data/af3/af3_opsinfenster_refs/best/*/query_model.cif",
+    "data/af3/af3_opsinfenster_refs/best/*/query_summary_confidences.json",
+    "data/af3/af3_opsinfenster_constructs/report.tsv",
+    "data/af3/af3_opsinfenster_constructs/best/*/query_model.cif",
+    "data/af3/af3_opsinfenster_constructs/best/*/query_summary_confidences.json",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: runs an external program for longer than a few seconds",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = ["prior-work", "env", "env-smina", "cache"]

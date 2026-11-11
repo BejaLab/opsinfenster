@@ -80,7 +80,6 @@ def main() -> None:
     ap.add_argument("--positions", type=int, nargs="+", default=[156])
     args = ap.parse_args()
 
-    aa3 = {v: k for k, v in gemmi.ResidueInfo.__dict__.items()} if False else None
     with tempfile.TemporaryDirectory() as td:
         tdp = Path(td)
         ref_pdb = tdp / "xr.pdb"
@@ -111,7 +110,7 @@ def main() -> None:
                     ri += 1
 
             out = subprocess.run(["USalign", str(q_pdb), str(ref_pdb)],
-                                 capture_output=True, text=True).stdout
+                                 capture_output=True, text=True, check=True).stdout
             tm = re.search(r"TM-score=\s*([\d.]+).*Structure_2", out)
             rms = re.search(r"RMSD=\s*([\d.]+)", out)
             sid = re.search(r"Seq_ID=n_identical/n_aligned=\s*([\d.]+)", out)

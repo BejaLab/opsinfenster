@@ -1,0 +1,12 @@
+# Docking panel (PLAN.md section 4): PubChem 3D conformers, record_type=3d, fetched 2026-11-08.
+# Used as given: all hydrogens present, every double bond E. smina takes the SDF directly.
+name	cid	formula	heavy_atoms	file
+LUT	5281243	C40H56O2	42	LUT.sdf
+ZEA	5280899	C40H56O2	42	ZEA.sdf
+MYXOL	16061290	C40H56O3	43	MYXOL.sdf
+BCR	5280489	C40H56	40	BCR.sdf
+AXT	5281224	C40H52O4	44	AXT.sdf
+NOSTO	16061239	C40H56O4	44	NOSTO.sdf
+FUCO	5281239	C42H58O6	48	FUCO.sdf
+ECHI	5281236	C40H54O	41	ECHI.sdf
+CANTHA	5281227	C40H52O2	42	CANTHA.sdf

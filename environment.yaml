@@ -23,6 +23,11 @@ dependencies:
   # docking: smina is NOT here -- see environment-smina.yaml and the note below
   # structural alignment: numbering (query -> XR) and similarity, one step
   - usalign=20241201
+  # clade call: search against the bundled atlas representative set (PLAN.md 4).
+  # 2.2.8 is the version the Rhodopsin Atlas search itself runs (atlas_search.py),
+  # so the set is built and searched with one DIAMOND. Added 2026-11-08 to the
+  # existing prefix: the solver installed it alone and moved no other pin.
+  - diamond=2.2.8
   # pockets; electrostatics deferred (PLAN.md section 9: needs a membrane slab)
   - fpocket=4.2.3
   - pdb2pqr=3.8.0
@@ -116,13 +121,13 @@ dependencies:
 # - foldseek   built to search millions of structures; the reference collection
 #              is tens to low hundreds of chains, so all-against-one US-align is
 #              cheaper and gives the TM-score/RMSD the report wants anyway.
-# - mmseqs2    the atlas is no longer queried at run time, and sequence identity
-#              now comes from the structural alignment itself.
+# - mmseqs2    the atlas is no longer queried at run time; the clade call uses
+#              DIAMOND (above) against a bundled representative set instead.
 # - hmmer      only ever needed by opsintools' opsinmap3d/opsinmaphmm.
 # - mafft      no MSA step remains.
 # - AlphaFold3 -- for building the reference and calibration-variant models
 #   (PLAN.md section 7), through the alphafold3 skill on the lab GPU server. A
-#   build-time dependency only: its models are cached in data/, so a normal
+#   build-time dependency only: its models are cached in opsinfenster/data/, so a normal
 #   `opsinfenster run` never calls it.
 #
 # To create and activate:
