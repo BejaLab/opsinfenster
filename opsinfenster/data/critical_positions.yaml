@@ -12,7 +12,7 @@
 # below was derived structurally (2026-11-05), not by arithmetic:
 #
 #   scripts/map_to_xr.py cache/structures/8I2Z.cif:A \
-#       --xr data/reference_frame/XR_3DDL_numbering.pdb --positions ...
+#       --xr opsinfenster/data/reference_frame/XR_3DDL_numbering.pdb --positions ...
 #
 # US-align, 8I2Z.A on the repaired 3DDL.A: TM-score 0.946, RMSD 1.57 A,
 # 58.2% identity. The correspondence is a constant +3 over this whole stretch
@@ -93,7 +93,7 @@ tm6_signature:
 provenance:
   method: US-align (opsintools-style structural mapping), not sequence alignment
   query: 8I2Z chain A (Kin4B8-zeaxanthin, 2.3 A cryo-EM)
-  reference: data/reference_frame/XR_3DDL_numbering.pdb (3DDL.A with 212 grafted from B)
+  reference: opsinfenster/data/reference_frame/XR_3DDL_numbering.pdb (3DDL.A with 212 grafted from B)
   tm_score: 0.946
   rmsd_angstrom: 1.57
   sequence_identity: 0.582

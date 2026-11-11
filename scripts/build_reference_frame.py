@@ -25,7 +25,7 @@ genuinely distinct arrangement (user decision, 2026-11-04):
 All five carotenoids still contribute to the shared docking box; only the
 orientation labels collapse.
 
-Usage: python scripts/build_reference_frame.py [--pse ...] [--out data/reference_frame]
+Usage: python scripts/build_reference_frame.py [--pse ...] [--out opsinfenster/data/reference_frame]
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--pse", type=Path, default=Path("prior-work/ligands_ref_box.pse"))
     ap.add_argument("--frame", type=Path, default=Path("cache/structures/3DDL.cif"))
-    ap.add_argument("--out", type=Path, default=Path("data/reference_frame"))
+    ap.add_argument("--out", type=Path, default=Path("opsinfenster/data/reference_frame"))
     ap.add_argument("--autobox-add", type=float, default=5.0)
     ap.add_argument("--heimdall-dir", type=Path, default=HEIMDALL_DIR)
     args = ap.parse_args()

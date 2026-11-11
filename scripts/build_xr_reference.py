@@ -27,7 +27,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cif", type=Path, default=Path("cache/structures/3DDL.cif"))
     ap.add_argument("--out", type=Path,
-                    default=Path("data/reference_frame/XR_3DDL_numbering.pdb"))
+                    default=Path("opsinfenster/data/reference_frame/XR_3DDL_numbering.pdb"))
     ap.add_argument("--frame-chain", default="A")
     ap.add_argument("--donor-chain", default="B")
     args = ap.parse_args()
@@ -44,7 +44,6 @@ def main() -> None:
 
     have = {r.seqid.num for r in frame if r.find_atom("CA", "*")}
     donor_have = {r.seqid.num: r for r in donor if r.find_atom("CA", "*")}
-    missing = sorted(set(donor_have) - have)
 
     # superpose donor onto frame on their shared CA atoms
     shared = sorted(have & set(donor_have))

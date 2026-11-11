@@ -13,7 +13,9 @@
 # AlphaFold 3 development archive: the input JSONs carry the MSAs (138 MB) and
 # the other 49 models per query live on the GPU server. Both go to a release
 # asset, not into git -- see PLAN.md section 12. The 37 best models DO ship.
-/data/af3/af3_opsinfenster/final/
+/opsinfenster/data/af3/af3_opsinfenster/final/
+/opsinfenster/data/af3/af3_opsinfenster_refs/final/
+/opsinfenster/data/af3/af3_opsinfenster_constructs/final/
 
 __pycache__/
 *.pyc
@@ -27,4 +29,13 @@ query_confidences.json
 # Superseded: a 1-seed run of the five binders from 2026-11-04, kept on disk for
 # reference. Today's 10-seed run (af3_opsinfenster/) covers the same queries with
 # equal or better ranking scores and is the canonical one.
-/data/af3/af3_antenna_binders/
+/opsinfenster/data/af3/af3_antenna_binders/
+
+# packaging and test byproducts
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# experiment outputs (receptors, poses); summaries are copied out deliberately
+/analysis/

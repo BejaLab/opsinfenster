@@ -1,6 +1,6 @@
 # Curated reference collection for opsinfenster (PLAN.md section 4).
-# Hand-picked from data/pdb_candidates.tsv (482 chains); this file is the one
-# that ships in data/ and that US-align runs against.
+# Hand-picked from opsinfenster/data/pdb_candidates.tsv (482 chains); this file is the one
+# that ships in opsinfenster/data/ and that US-align runs against.
 #
 # clade        PR-XR | halo | other      -- "halo" and "other" are out-group anchors
 # binder       yes | no | unknown        -- experimentally established, not predicted
@@ -22,9 +22,9 @@ NM-R3_xray	PDB:5B2N	A	chloride pump NM-R3	Nonlabens marinus S1-08	PR-XR	NTQ	yes	
 HeimdallR1	PDB:9JTQ	A	heimdallarchaeial rhodopsin	Candidatus Heimdallarchaeota	PR-XR	HeimdallR	yes	-	?	positive	2.0 A crystal, apo (RET/NO3/OLC only). Tzlil 2025.
 HeimdallR1_fuco	FILE:Fucoxanthin_HeimdallR1_fixed.pdb	A	heimdallarchaeial rhodopsin	Candidatus Heimdallarchaeota	PR-XR	HeimdallR	yes	fucoxanthin	?	positive	QM/MM model, Tzlil 2025. Not deposited anywhere; supplied by the user.
 HeimdallR1_lut	FILE:Lutein_HeimdallR1_fixed.pdb	A	heimdallarchaeial rhodopsin	Candidatus Heimdallarchaeota	PR-XR	HeimdallR	yes	lutein	?	positive	QM/MM model, Tzlil 2025. Not deposited anywhere; supplied by the user.
-DeNaR	PDB:3X3B	A	sodium pumping rhodopsin KR2	Dokdonia eikasta	PR-XR	NaR	no	-	?	negative	Bertsova 2016: Dokdonia NaR does NOT carry a carotenoid antenna. The explicit experimental non-binder.
-ASR	PDB:1XIO	A	Anabaena sensory rhodopsin	Nostoc sp. PCC 7120	other	ASR	unknown	-	?	outgroup	Cyanobacterial, outside PR-XR. Clade-call anchor.
-BR	PDB:1C3W	A	bacteriorhodopsin	Halobacterium salinarum	halo	BR	no	-	?	outgroup	1.55 A. 180 BR entries exist; this one represents them for the clade-call threshold.
-HR	PDB:1E12	A	halorhodopsin	Halobacterium salinarum	halo	HR	no	-	?	outgroup	Clade-call anchor.
+DeNaR	PDB:3X3B	A	sodium pumping rhodopsin KR2	Dokdonia eikasta	PR-XR	NaR	?	-	?	unknown	RECLASSIFIED 2026-11-09 (user): NOT a negative. Bertsova 2016 studied Dokdonia sp. PRO95 NaR, a different protein, and found no co-purified antenna -- absence of a native antenna, not inability to bind; no reconstitution has been tried. G at XR156 (G171; atlas BR138 and US-align agree) and Fujiwara 2025 finds antennas across marine Bacteroidota families. Treat as untested; the docking passes it (see PLAN.md section 7).
+ASR	PDB:1XIO	A	Anabaena sensory rhodopsin	Nostoc sp. PCC 7120	other	ASR	unknown	-	?	outgroup	Cyanobacterial, outside PR-XR. Out-group.
+BR	PDB:1C3W	A	bacteriorhodopsin	Halobacterium salinarum	halo	BR	no	-	?	outgroup	1.55 A. 180 BR entries exist; one represents them as an out-group.
+HR	PDB:1E12	A	halorhodopsin	Halobacterium salinarum	halo	HR	no	-	?	outgroup	Out-group.
 ARII_bru	PDB:2EI4	A	archaerhodopsin-2	Halobacterium sp. AUS-2	halo	AR	yes	bacterioruberin	?	non-analogue	Binds a carotenoid, but at the TRIMER INTERFACE, not a TM5/TM6 fenestration. Should land far from the antenna cloud in section 9.
 NpHR_bru	PDB:3A7K	A	halorhodopsin	Natronomonas pharaonis	halo	HR	yes	bacterioruberin	?	non-analogue	As above. 15 bacterioruberin entries exist; two represent them.

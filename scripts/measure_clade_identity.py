@@ -67,7 +67,8 @@ def chain_pdb(cif: Path, chain: str, out: Path) -> str:
 
 
 def usalign(a: Path, b: Path) -> tuple[float, float, float, int]:
-    out = subprocess.run(["USalign", str(a), str(b)], capture_output=True, text=True).stdout
+    out = subprocess.run(["USalign", str(a), str(b)],
+                         capture_output=True, text=True, check=True).stdout
     tm = [float(x) for x in re.findall(r"TM-score=\s*([\d.]+)", out)]
     get = lambda p: (m.group(1) if (m := re.search(p, out)) else "nan")
     return (max(tm) if tm else float("nan"), float(get(r"RMSD=\s*([\d.]+)")),
@@ -102,7 +103,7 @@ def seq_identity(a: str, b: str) -> tuple[float, float, float]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--structures", type=Path, default=Path("cache/structures"))
-    ap.add_argument("-o", "--out", type=Path, default=Path("data/clade_identity.tsv"))
+    ap.add_argument("-o", "--out", type=Path, default=Path("opsinfenster/data/clade_identity.tsv"))
     args = ap.parse_args()
 
     td = Path(tempfile.mkdtemp())

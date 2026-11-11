@@ -1,0 +1,21 @@
+query	residues	chains	msa_depth	templates	modifications	ranking_score	ptm	iptm	fraction_disordered	has_clash	best_sample	model
+ASR	261	A:protein(261)	A:4990	A:4	A:LYR210	0.910	0.890		0.040	0.000	seed-2_sample-2	predict/ASR/seed-2_sample-2/query_model.cif
+DeNaR	280	A:protein(280)	A:4978	A:4	A:LYR255	0.950	0.940		0.020	0.000	seed-2_sample-0	predict/DeNaR/seed-2_sample-0/query_model.cif
+ESR_WT	252	A:protein(252)	A:4694	A:4	A:LYR225	0.930	0.920		0.020	0.000	seed-10_sample-1	predict/ESR_WT/seed-10_sample-1/query_model.cif
+ESR_Y147G	252	A:protein(252)	A:4735	A:4	A:LYR225	0.920	0.920		0.020	0.000	seed-8_sample-3	predict/ESR_Y147G/seed-8_sample-3/query_model.cif
+GR	298	A:protein(298)	A:4985	A:4	A:LYR257	0.910	0.850		0.110	0.000	seed-4_sample-2	predict/GR/seed-4_sample-2/query_model.cif
+HeimdallR1	246	A:protein(246)	A:4786	A:4	A:LYR231	0.920	0.920		0.000	0.000	seed-1_sample-0	predict/HeimdallR1/seed-1_sample-0/query_model.cif
+HsBR	262	A:protein(262)	A:4865	A:4	A:LYR229	0.940	0.870		0.120	0.000	seed-4_sample-4	predict/HsBR/seed-4_sample-4/query_model.cif
+HsHR	274	A:protein(274)	A:4951	A:4	A:LYR242	0.940	0.890		0.100	0.000	seed-5_sample-3	predict/HsHR/seed-5_sample-3/query_model.cif
+Kin4B8_G153F	256	A:protein(256)	A:4960	A:4	A:LYR233	0.940	0.940		0.000	0.000	seed-4_sample-0	predict/Kin4B8_G153F/seed-4_sample-0/query_model.cif
+Kin4B8_WT	256	A:protein(256)	A:4958	A:4	A:LYR233	0.940	0.940		0.000	0.000	seed-2_sample-1	predict/Kin4B8_WT/seed-2_sample-1/query_model.cif
+MACR_F129G	220	A:protein(220)	A:4772	A:4	A:LYR200	0.950	0.950		0.000	0.000	seed-1_sample-0	predict/MACR_F129G/seed-1_sample-0/query_model.cif
+MACR_WT	220	A:protein(220)	A:4732	A:4	A:LYR200	0.910	0.910		0.000	0.000	seed-3_sample-2	predict/MACR_WT/seed-3_sample-2/query_model.cif
+NM-R1	246	A:protein(246)	A:4959	A:4	A:LYR223	0.940	0.910		0.060	0.000	seed-4_sample-2	predict/NM-R1/seed-4_sample-2/query_model.cif
+NM-R3	272	A:protein(272)	A:4985	A:4	A:LYR235	0.960	0.940		0.030	0.000	seed-4_sample-4	predict/NM-R3/seed-4_sample-4/query_model.cif
+NpHR	291	A:protein(291)	A:4934	A:4	A:LYR256	0.940	0.880		0.120	0.000	seed-1_sample-0	predict/NpHR/seed-1_sample-0/query_model.cif
+PsPR_F140G	235	A:protein(235)	A:4661	A:4	A:LYR217	0.920	0.920		0.000	0.000	seed-1_sample-0	predict/PsPR_F140G/seed-1_sample-0/query_model.cif
+PsPR_WT	235	A:protein(235)	A:4664	A:4	A:LYR217	0.930	0.930		0.000	0.000	seed-1_sample-0	predict/PsPR_WT/seed-1_sample-0/query_model.cif
+SrXR	273	A:protein(273)	A:4973	A:4	A:LYR240	0.950	0.930		0.040	0.000	seed-2_sample-1	predict/SrXR/seed-2_sample-1/query_model.cif
+aR2	259	A:protein(259)	A:4854	A:4	A:LYR227	0.920	0.880		0.080	0.000	seed-8_sample-3	predict/aR2/seed-8_sample-3/query_model.cif
+psXR	285	A:protein(285)	A:4987	A:4	A:LYR251	0.910	0.870		0.080	0.000	seed-1_sample-0	predict/psXR/seed-1_sample-0/query_model.cif

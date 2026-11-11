@@ -1,0 +1,69 @@
+import pandas as pd
+import pytest
+from conftest import needs_usalign, obabel_exe, smina_exe
+from typer.testing import CliRunner
+
+from opsinfenster.cli import app
+
+runner = CliRunner()
+
+needs_docking = pytest.mark.skipif(smina_exe() is None or obabel_exe() is None,
+                                   reason="smina or obabel not found")
+
+
+def test_help_lists_commands():
+    r = runner.invoke(app, ["--help"])
+    assert r.exit_code == 0
+    for c in ("run", "check", "dock", "calibrate", "build-refs", "fengeom", "doctor"):
+        assert c in r.output
+
+
+def test_doctor_runs():
+    r = runner.invoke(app, ["doctor"])
+    assert r.exit_code == 0, r.output
+    assert "smina" in r.output and "USalign" in r.output
+
+
+def test_unimplemented_commands_say_so(frame, tmp_path):
+    r = runner.invoke(app, ["check", str(frame / "8I2Z_A_protein.pdb"), "-o", str(tmp_path)])
+    assert r.exit_code == 3
+    assert "milestone 3" in r.output
+
+
+def test_bad_config_exit_code(tmp_path, frame):
+    c = tmp_path / "c.yaml"
+    c.write_text("docking: {exhaustivness: 2}\n")
+    r = runner.invoke(app, ["check", str(frame / "8I2Z_A_protein.pdb"), "-o", str(tmp_path),
+                            "-c", str(c)])
+    assert r.exit_code == 2
+    assert "exhaustivness" in r.output
+
+
+@needs_docking
+@needs_usalign
+def test_dock_rejects_a_ligand_outside_the_panel(frame, tmp_path):
+    r = runner.invoke(app, ["dock", str(frame / "8I2Z_A_protein.pdb"), "-o", str(tmp_path),
+                            "-L", "RETINAL"])
+    assert r.exit_code == 1
+    assert "RETINAL" in r.output
+
+
+@pytest.mark.slow
+@needs_docking
+@needs_usalign
+def test_dock_reports_every_class_it_reached(frame, tmp_path):
+    """The whole command on one structure: ensemble, smina, orientation, per-class report."""
+    cfgfile = tmp_path / "small.yaml"
+    cfgfile.write_text("ensemble: {n_confs: 12, keep: 2}\ndocking: {exhaustiveness: 4,"
+                       " num_modes: 6}\n")
+    out = tmp_path / "out"
+    r = runner.invoke(app, ["dock", str(frame / "8I2Z_A_protein.pdb"), "-o", str(out),
+                            "-c", str(cfgfile), "-L", "ZEA", "-j", "4"])
+    assert r.exit_code == 0, r.output
+    calls = pd.read_csv(out / "calls.tsv", sep="\t")
+    assert list(calls["query"]) == ["8I2Z_A_protein"]
+    assert "PR/XR" in calls["plausible"].iloc[0]
+    classes = pd.read_csv(out / "classes.tsv", sep="\t")
+    assert classes["delta"].iloc[0] == 0.0           # the leader trails nobody
+    assert (classes["delta"].iloc[1:] > 0).all()
+    assert (out / "poses.tsv.gz").is_file()
