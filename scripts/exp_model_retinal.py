@@ -123,7 +123,7 @@ def main() -> None:
             if meta_p.is_file():
                 meta = json.loads(meta_p.read_text())
             else:
-                r = prep.prepare(s["path"], path, frame, usalign, keep, s["chain"])
+                r, _ = prep.prepare(s["path"], path, frame, usalign, keep, s["chain"])
                 meta = dict(retinal_in=r.retinal_in, retinal_kept=r.retinal_kept,
                             tm_to_frame=r.tm_to_frame, rmsd_to_frame=r.rmsd_to_frame,
                             removed_hetero=r.n_removed_hetero)
