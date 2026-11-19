@@ -16,6 +16,7 @@ dependencies = [
     "numpy>=2",
     "pandas>=2.2",
     "scipy",
+    "contourpy",
     "pyyaml",
     "typer>=0.12",
     "gemmi>=0.7",

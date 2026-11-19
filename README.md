@@ -22,9 +22,10 @@ Honest version, as of 2026-11-11:
 | `opsinfenster dock` | **works** — ensembles, smina, orientation classes, per-class report |
 | `opsinfenster run` | **works** — check, gate, then dock whatever passed |
 | `opsinfenster doctor` | **works** — which external tools were found and what each enables |
+| `opsinfenster fengeom` | **works, exploratory** — the cross-section of each open fenestration, its area and outline, and a PCA of the outlines fitted on the inputs (no bundled reference map yet) |
 | clade call, TM3 motif, critical positions | not implemented (milestone 3) |
 | retinal pocket detection | not implemented (milestone 4) |
-| `calibrate`, `build-refs`, `fengeom`, `report.xlsx` | not implemented (milestones 5–7) |
+| `calibrate`, `build-refs`, `report.xlsx` | not implemented (milestones 5–6) |
 
 Commands that are not implemented say so and exit 3; they never pretend to have run.
 `check` and `run` print what they did **not** check, for the same reason.

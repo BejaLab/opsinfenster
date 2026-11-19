@@ -35,6 +35,7 @@ dependencies:
   # ordination and figures
   - scikit-learn=1.9.1
   - matplotlib=3.11.2
+  - contourpy=1.4.0        # the section outline (opsinfenster/section.py); came with matplotlib
   # report
   - xlsxwriter=3.2.9
   # dev
