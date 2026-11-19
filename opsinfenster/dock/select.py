@@ -52,18 +52,42 @@ def best_per_pose(scores: pd.DataFrame, metric: str = METRIC) -> pd.DataFrame:
     return scores.loc[idx].reset_index(drop=True)
 
 
+# Smallest |torsion| a pose may have anywhere between the two extreme chain methyls and
+# still be scored, in degrees from cis (180 is trans). A conjugated chain does not adopt
+# a cis configuration in its interior, and a pose that does is an artefact of the
+# conformer generator rather than a binding mode: the chain is rigid during docking, so
+# a twisted interior torsion comes in with the conformer and every pose from it inherits
+# the same break. 90 is the plain reading -- nothing on the cis side of perpendicular.
+# Measured on the nine reference carotenoids (2026-11-16) the interior torsions sit at
+# 157.0-178.3 deg, so this could be tightened as far as ~150 before it starts rejecting
+# real antenna geometry. The one reference it does reject is 9JOU's zeaxanthin, whose
+# deposited coordinates carry two torsions at exactly 0.0 deg and no bond orders at all.
+MIN_SPAN_TRANS = 90.0
+
+
 def assign_orientations(scores: pd.DataFrame, max_rmsd: float,
-                        metric: str = METRIC) -> pd.DataFrame:
-    """One row per pose: its assigned class (or None), nearest reference and RMSD."""
+                        metric: str = METRIC,
+                        min_span_trans: float | None = None) -> pd.DataFrame:
+    """One row per pose: its assigned class (or None), nearest reference and RMSD.
+
+    A pose whose interior chain geometry fails ``min_span_trans`` is left unassigned,
+    the same way one that matches no reference within ``max_rmsd`` is: the row stays,
+    carrying the measurement that rejected it, and ``class_report`` ignores it.
+    """
     near = best_per_pose(scores, metric)
     rows = []
     for (lig, pose), g in near.groupby(["ligand", "pose"], sort=False):
         g = g.sort_values(metric)
         top = g.iloc[0]
         assigned = top["orientation_class"] if top[metric] <= max_rmsd else None
+        span = top.get("span_min_trans")
+        if min_span_trans is not None and span is not None and pd.notna(span) \
+                and span < min_span_trans:
+            assigned = None
         rows.append({"ligand": lig, "pose": pose, AFFINITY: top[AFFINITY],
                      "anchor_dist": top["anchor_dist"], "orientation": assigned,
-                     "reference": top["reference"], "rmsd": top[metric],
+                     "span_min_trans": span, "reference": top["reference"],
+                     "rmsd": top[metric],
                      **{f"rmsd[{c}]": r for c, r in zip(g["orientation_class"], g[metric])}})
     out = pd.DataFrame(rows)
     if not out.empty:  # keep "unassigned" as None, not NaN

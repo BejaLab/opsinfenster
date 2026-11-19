@@ -17,7 +17,8 @@ opener, which differ by one substitution, so a measure that reads the fenestrati
 move in the same direction in every pair.
 
 Every structure goes through the pipeline's own path (`dock.prep` -> US-align into the
-frame -> `fenestration.measure`), so the numbers are the ones the gate will see.
+frame -> `fenestration.measure` and `channel.measure`), so the numbers are the ones the
+gate will see. Both measures are recorded; `gate.fenestration_measure` picks one.
 
 Usage: python scripts/measure_fenestration.py [--out analysis/fenestration.tsv]
 """
@@ -30,7 +31,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from opsinfenster import checks, config, fenestration, io, resources, tools
+from opsinfenster import channel, checks, config, fenestration, io, resources, tools
 from opsinfenster.dock import confs, prep
 
 # What the literature says about each structure, and nothing inferred from the measure.
@@ -80,12 +81,16 @@ def main() -> None:
                                 keep_retinal=bool(cfg["docking"]["keep_retinal"]))
         st = io.read_structure(rec.path)
         f = fenestration.measure(st, routes, rec.chain)
+        ch = channel.measure(st, rec.chain, aln.mapping(), cfg["channel"])
         dev = checks.helix_deviations(st, rec.chain, frame, aln, spans)
         comp = checks.tm_completeness(aln, spans)
         tm56 = checks.helix_rmsd(dev)
         rows.append({"kind": kind, "name": name,
                      "label": "binder" if kind == "complex" else label(name),
                      "bottleneck": round(f.bottleneck, 2), "route": f.route,
+                     "channel_radius": ch.radius, "channel_offset": (
+                         None if ch.offset is None else round(ch.offset, 2)),
+                     "channel_lining": ch.lining,
                      "tm_to_frame": rec.tm_to_frame, "rmsd_to_frame": rec.rmsd_to_frame,
                      "tm5_rmsd": round(checks.rmsd(dev["TM5"]), 2),
                      "tm6_rmsd": round(checks.rmsd(dev["TM6"]), 2),
@@ -93,7 +98,8 @@ def main() -> None:
                      "tm5_completeness": round(comp["TM5"], 3),
                      "tm6_completeness": round(comp["TM6"], 3),
                      "retinal_in": rec.retinal_in})
-        print(f"{kind:8s} {name:16s} {f.bottleneck:6.2f}  TM {rec.tm_to_frame:.3f}  "
+        cr = "  none" if ch.radius is None else f"{ch.radius:6.2f}"
+        print(f"{kind:8s} {name:16s} {f.bottleneck:6.2f} channel {cr}  TM {rec.tm_to_frame:.3f}  "
               f"TM5-6 RMSD {tm56:.2f}", flush=True)
 
     df = pd.DataFrame(rows)
@@ -105,6 +111,12 @@ def main() -> None:
         print(f"  {lab:8s} n={len(g):3d}  bottleneck {g.bottleneck.min():6.2f} to "
               f"{g.bottleneck.max():6.2f}   TM5-6 RMSD {g.tm56_rmsd.min():.2f} to "
               f"{g.tm56_rmsd.max():.2f}")
+    print("\n  channel through the wall (opsinfenster.channel; no channel = none):")
+    for lab, g in df.groupby("label"):
+        has = g.channel_radius.notna()
+        print(f"  {lab:8s} channel in {int(has.sum()):3d}/{len(g):3d}"
+              + (f"  radius {g.channel_radius.min():5.2f} to {g.channel_radius.max():5.2f}"
+                 if has.any() else ""))
     opened = df[df.label == "opener"].set_index("name").bottleneck
     wt = df[df.label == "closed"].set_index("name").bottleneck
     print("\n  wild type -> opener, one substitution apart:")

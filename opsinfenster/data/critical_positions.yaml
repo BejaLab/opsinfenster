@@ -37,6 +37,25 @@ positions:
     evidence: "replacing it with a bulkier residue prevents zeaxanthin binding (Chazan 2023 mutagenesis, cited by Das)"
     weight: critical
 
+  - kin4b8: 157
+    xr: 160
+    xr_residue: Thr
+    role: "second residue of the opening, one helical turn along TM5 from 156"
+    evidence: >-
+      Measured here, not from the literature (2026-11-12). Over 70 structures it
+      separates the classes completely: the 21 antenna binders carry T x10, G x10,
+      A x1 and never M or C, while the 19 opener constructs, the 19 non-fenestrated
+      wild types and the 4 closed PR crystals carry M x32, C x6 and never T, G or A.
+      It is also what stops the openers that fail -- the bottleneck residue in 7 of
+      the 9 PR openers that stay shut, and already the bottleneck before the 156
+      substitution in three of them (ABL4, APR, Med12). The T/G split is by family:
+      XR-family binders carry T (SrXR, Kin4B8, psXR, GR, NM-R3, ActR-13023; AAP5-XR
+      has A), every PR antenna binder carries G (NM-R1, KR1, EinA29G6, TsPR, and
+      HeimdallR1). Checked non-blocking by `opsinfenster check`
+      (`fenestration.turn_position`); the double-opener constructs that test it are
+      `opsinfenster/data/af3/nonfenestrated_double.fasta`.
+    weight: critical
+
   - kin4b8: 204
     xr: 207
     xr_residue: Tyr

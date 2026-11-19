@@ -74,16 +74,28 @@ def test_dock_reports_every_class_it_reached(frame, tmp_path):
 def test_check_reports_the_gate_and_does_not_dock(frame, tmp_path):
     """One open structure, one closed: the gate decides, and nothing is docked."""
     hsbr = resources.af3_models("af3_opsinfenster_refs")["HsBR"]
+    small = tmp_path / "small.yaml"
+    small.write_text("snapshot: {size: 96}\n")
     r = runner.invoke(app, ["check", str(frame / "8I2Z_A_protein.pdb"), str(hsbr),
-                            "-o", str(tmp_path)])
+                            "-o", str(tmp_path), "-c", str(small)])
     assert r.exit_code == 0, r.output
     df = pd.read_csv(tmp_path / "checks.tsv", sep="\t").set_index("query")
+    # the AlphaFold 3 model is named for its directory, not query_model.cif
     assert bool(df.loc["8I2Z_A_protein", "gate_passed"]) is True
-    assert bool(df.loc["query_model", "gate_passed"]) is False
-    assert "no fenestration" in df.loc["query_model", "gate"]
+    assert bool(df.loc["HsBR", "gate_passed"]) is False
+    assert "no fenestration" in df.loc["HsBR", "gate"]
+    assert df.loc["HsBR", "bottleneck_residue"].startswith("W151.")
     assert df.loc["8I2Z_A_protein", "xr156"] == "G"
     assert not (tmp_path / "poses.tsv.gz").exists()
     assert "milestone 3" in r.output          # it says what it did not check
+    try:
+        from pymol import cmd  # noqa: F401
+    except ImportError:
+        return
+    shots = tmp_path / "snapshots"
+    assert {p.name for p in shots.glob("*.png")} == {
+        f"{q}_{v}.png" for q in ("8I2Z_A_protein", "HsBR") for v in ("face", "section")}
+    assert (shots / "views.json").is_file()
 
 
 @pytest.mark.slow
@@ -100,10 +112,10 @@ def test_run_docks_what_passes_the_gate_and_skips_the_rest(frame, tmp_path):
     assert r.exit_code == 0, r.output
     calls = pd.read_csv(out / "calls.tsv", sep="\t").set_index("query")
     assert bool(calls.loc["8I2Z_A_protein", "docked"]) is True
-    assert bool(calls.loc["query_model", "docked"]) is False
-    assert "no fenestration" in calls.loc["query_model", "skipped"]
+    assert bool(calls.loc["HsBR", "docked"]) is False
+    assert "no fenestration" in calls.loc["HsBR", "skipped"]
     assert "PR/XR" in calls.loc["8I2Z_A_protein", "plausible"]
     # nothing of the skipped structure was docked
     poses = pd.read_csv(out / "poses.tsv.gz", sep="\t")
     assert set(poses["query"]) == {"8I2Z_A_protein"}
-    assert not (out / "docking" / "query_model").exists()
+    assert not (out / "docking" / "HsBR").exists()
