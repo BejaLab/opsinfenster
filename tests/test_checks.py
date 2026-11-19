@@ -1,5 +1,7 @@
 """The structural checks and the gate: TM completeness, fenestration, what stops docking."""
 
+from pathlib import Path
+
 import gemmi
 import numpy as np
 import pytest
@@ -52,7 +54,7 @@ def test_a_retinal_lysine_contributes_its_lysine_and_not_its_retinal():
     kept = {at.name for at in lyr[0] if at.name in prep.LYS_ATOMS}
     assert "NZ" in kept and len(kept) < len(lyr[0])
 
-    xyz, _ = fenestration.protein_atoms(st)
+    xyz, _, label = fenestration.protein_atoms(st)
     heavy = sum(1 for ch in st[0] for res in ch for at in res
                 if at.element != gemmi.Element("H")
                 and (res.name == "LYR" or (gemmi.find_tabulated_residue(res.name)
@@ -62,6 +64,8 @@ def test_a_retinal_lysine_contributes_its_lysine_and_not_its_retinal():
     for at in lyr[0]:
         there = (round(at.pos.x, 3), round(at.pos.y, 3), round(at.pos.z, 3)) in pos
         assert there == (at.name in prep.LYS_ATOMS), at.name
+    assert len(label) == len(xyz)
+    assert any(ln.startswith("K") and ln.endswith(".NZ") for ln in label)
 
 
 def test_a_complex_is_not_closed_by_its_own_groove(frame, routes):
@@ -69,6 +73,19 @@ def test_a_complex_is_not_closed_by_its_own_groove(frame, routes):
     for pdb in sorted(frame.glob("*_protein.pdb")):
         st = io.read_structure(pdb)
         assert fenestration.measure(st, routes).bottleneck > 1.0, pdb.name
+
+
+@needs_usalign
+def test_the_blocking_residue_is_named(frame_st, routes, tmp_path):
+    """Bacteriorhodopsin is shut by the tryptophan at the fenestration position."""
+    rec, aln = prep.prepare(resources.af3_models(AF3)["HsBR"], tmp_path / "br.pdb",
+                            frame_st, usalign_exe(), keep_retinal=True)
+    f = fenestration.measure(io.read_structure(rec.path), routes, rec.chain)
+    assert f.bottleneck < 0
+    # XR 156 maps to W151 in HsBR (the checks read it off the same alignment)
+    assert f.blocked_by is not None
+    assert f.blocked_by.startswith("W151."), f.blocked_by
+    assert aln.mapping()[checks.FENESTRATION_POSITION].label() == "W151"
 
 
 @needs_usalign
@@ -99,9 +116,12 @@ def test_checks_read_the_fenestration_residue_and_the_lysine(frame, frame_st, ro
     assert c.retinal_lysine == "K233"
     assert c.completeness["TM5"] == 1.0 and c.completeness["TM6"] == 1.0
     assert c.gate.passed and c.gate.why() == "passed"
-    assert c.tm56_rmsd < cfg["gate"]["max_tm56_rmsd"]
+    assert c.tm56_rmsd < cfg["fenestration"]["flag_tm56_rmsd"]
     assert set(c.helix_rmsd) == set(spans)
     assert "query" in c.row() and c.row()["gate_passed"] is True
+    assert c.channel is not None and c.channel.frame.residues[:2] == ("G153", "T157")
+    assert c.row()["channel_radius"] == pytest.approx(2.00, abs=0.05)
+    assert c.row()["channel_plane"].startswith("G153,T157,")
     assert c.row()["rmsd[TM5]"] == pytest.approx(c.helix_rmsd["TM5"], abs=0.005)
 
 
@@ -112,36 +132,86 @@ def _fen(b):
 FULL = {f"TM{i}": 1.0 for i in range(1, 8)}
 
 
-def test_the_gate_stops_four_things_and_names_them(cfg):
-    g = cfg["gate"]
-    assert checks.gate(FULL, _fen(2.0), 1.0, g).passed
-    assert not checks.gate(FULL, _fen(0.5), 1.0, g).passed
-    assert "no fenestration" in checks.gate(FULL, _fen(0.5), 1.0, g).why()
-    assert "TM5 incomplete" in checks.gate({**FULL, "TM5": 0.5}, _fen(2.0), 1.0, g).why()
-    assert "TM6 incomplete" in checks.gate({**FULL, "TM6": 0.5}, _fen(2.0), 1.0, g).why()
-    assert "off the frame" in checks.gate(FULL, _fen(2.0), 9.0, g).why()
+def _route_gate(cfg):
+    """The gate reading the route bottleneck; the channel has tests of its own."""
+    return {**cfg["gate"], "fenestration_measure": "route"}
+
+
+def test_the_gate_stops_three_things_and_names_them(cfg):
+    g = _route_gate(cfg)
+    assert checks.gate(FULL, _fen(2.0), g).passed
+    assert not checks.gate(FULL, _fen(0.5), g).passed
+    assert "no fenestration" in checks.gate(FULL, _fen(0.5), g).why()
+    assert "TM5 incomplete" in checks.gate({**FULL, "TM5": 0.5}, _fen(2.0), g).why()
+    assert "TM6 incomplete" in checks.gate({**FULL, "TM6": 0.5}, _fen(2.0), g).why()
     # a gap outside TM5/TM6 is not the gate's business
-    assert checks.gate({**FULL, "TM1": 0.1, "TM4": 0.2}, _fen(2.0), 1.0, g).passed
-    both = checks.gate({**FULL, "TM5": 0.5}, _fen(0.5), 1.0, g)
+    assert checks.gate({**FULL, "TM1": 0.1, "TM4": 0.2}, _fen(2.0), g).passed
+    both = checks.gate({**FULL, "TM5": 0.5}, _fen(0.5), g)
     assert len(both.reasons) == 2
 
 
-def test_an_unreadable_structure_is_not_reported_as_closed(cfg):
-    """A groove measured in the wrong place is not evidence that the groove is shut."""
-    bad = checks.gate(FULL, _fen(-0.5), 9.0, cfg["gate"])
-    assert not bad.passed
-    assert "off the frame" in bad.why()
-    assert "no fenestration" not in bad.why()
+def test_tm56_distance_from_the_frame_does_not_stop_a_run(cfg):
+    """It tracks family, not readability: the frame is SrXR (PLAN.md section 5 step 6).
+
+    Until 2026-11-12 a TM5-TM6 RMSD over the limit skipped docking as *unreadable*. It
+    rejected proteorhodopsins as a family and every structure it rejected read correctly
+    as closed, so it is a flag now and a shut groove is reported as shut.
+    """
+    assert checks.gate(FULL, _fen(2.0), _route_gate(cfg)).passed
+    shut = checks.gate(FULL, _fen(-0.5), _route_gate(cfg))
+    assert not shut.passed
+    assert "no fenestration" in shut.why()
+    assert "off the frame" not in shut.why()
 
 
-def test_the_gate_keeps_the_binders_it_was_measured_on(cfg):
-    """2.6 A is the limit because real binders reach 2.52 (PLAN.md section 5 step 5)."""
+def test_xr160_separates_binders_from_everything_else(cfg):
+    """The second residue of the opening, one helical turn along TM5 (2026-11-12).
+
+    Over the structures measured so far the split is total: binders carry T, G or A
+    there and nothing else does. The check is non-blocking, so this guards the
+    threshold set, not a decision.
+    """
+    binder_res = set(cfg["fenestration"]["turn_binder_residues"])
+    assert binder_res == {"T", "G", "A"}
+    assert cfg["fenestration"]["turn_position"] == 160
+    assert not binder_res & {"M", "C"}      # what every non-binder measured carries
+
+
+@needs_usalign
+def test_the_xr160_check_flags_but_never_gates(cfg, frame, frame_st, routes, spans,
+                                               tmp_path):
+    """A groove that is open with the wrong residue at XR 160 is still docked.
+
+    Kin4B8 (8I2Z) is open and carries T160, so it passes unflagged. Telling the check
+    that T is *not* a binder residue makes the same structure flag while the gate still
+    lets it through -- which is the whole point of the check being non-blocking.
+    """
+    rec, aln = prep.prepare(frame / "8I2Z_A_protein.pdb", tmp_path / "k.pdb", frame_st,
+                            usalign_exe(), keep_retinal=True)
+    st = io.read_structure(rec.path)
+
+    ok = checks.assess("Kin4B8", st, rec.chain, aln, rec.retinal_in, frame_st,
+                       routes, spans, cfg)
+    assert (ok.turn_position, ok.turn_residue, ok.turn_query_number) == (160, "T", 157)
+    assert ok.gate.passed
+    assert not any("XR 160" in f for f in ok.flags)
+    assert ok.row()["xr160"] == "T" and ok.row()["xr160_query_number"] == 157
+
+    strict = {**cfg, "fenestration": {**cfg["fenestration"], "turn_binder_residues": ["G"]}}
+    flagged = checks.assess("Kin4B8", st, rec.chain, aln, rec.retinal_in, frame_st,
+                            routes, spans, strict)
+    assert any("XR 160 is T157" in f for f in flagged.flags)
+    assert flagged.gate.passed          # flagged, and docked anyway
+    assert flagged.gate.why() == "passed"
+
+
+def test_the_binders_clear_the_bottleneck_cutoff(cfg):
+    """Every known binder clears the one threshold that gates (PLAN.md section 5 step 5)."""
     import pandas as pd
 
     d = pd.read_csv(resources.data_path("fenestration_calibration.tsv"), sep="\t")
     binders = d[d.label == "binder"]
     assert len(binders) == 21
-    assert binders.tm56_rmsd.max() <= cfg["gate"]["max_tm56_rmsd"]
     assert (binders.bottleneck >= cfg["gate"]["min_bottleneck"]).all()
     closed = d[d.label == "closed"]
     assert (closed.bottleneck < cfg["gate"]["min_bottleneck"]).all()
@@ -149,7 +219,7 @@ def test_the_gate_keeps_the_binders_it_was_measured_on(cfg):
 
 def test_the_gate_can_be_turned_off(cfg):
     off = {**cfg["gate"], "require_fenestration": False}
-    assert checks.gate(FULL, _fen(-1.0), 1.0, off).passed
+    assert checks.gate(FULL, _fen(-1.0), off).passed
 
 
 def test_pooled_rmsd_is_pooled_and_not_an_average_of_averages():
@@ -185,3 +255,20 @@ def test_tm_completeness_counts_the_xr_span(spans):
 def test_protein_atoms_needs_something_to_measure():
     with pytest.raises(ValueError, match="no amino-acid atoms"):
         fenestration.protein_atoms(gemmi.Structure())
+
+
+def test_query_names_use_the_directory_for_alphafold_models():
+    """AF3 names every model query_model.cif and puts the identity in the directory."""
+    from opsinfenster.dock.pipeline import query_names
+
+    got = query_names([Path("run/q1_best/query_model.cif"),
+                       Path("run/q2_best/query_model.cif"),
+                       Path("other/8I2Z_A_protein.pdb")])
+    assert got == ["q1", "q2", "8I2Z_A_protein"]
+
+
+def test_query_names_never_merge_two_structures():
+    from opsinfenster.dock.pipeline import query_names
+
+    got = query_names([Path("a/m.cif"), Path("b/m.cif")])
+    assert got == ["m", "m__2"]

@@ -74,7 +74,7 @@ def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1
     """
     cfg = _load_config(config)
     try:
-        queries = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=True)
+        queries, data = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=True)
     except (RuntimeError, ValueError) as exc:
         typer.secho(f"run failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc
@@ -86,6 +86,7 @@ def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1
     typer.echo(f"\n{n} of {len(queries)} structures docked, "
                f"{len(queries) - n} skipped by the gate")
     _wrote(out, queries)
+    _snapshots(queries, cfg, data, out)
     typer.secho("not run (milestone 3): clade call, TM3 motif, critical positions; "
                 "report.xlsx is milestone 6", fg=typer.colors.YELLOW)
 
@@ -102,9 +103,19 @@ def _print_checks(q) -> None:
                + "  ".join(f"{k} {'-' if v is None else format(v, '.2f')}"
                            for k, v in sorted(c.helix_rmsd.items()))
                + (f"   TM5-6 pooled {c.tm56_rmsd:.2f} A" if c.tm56_rmsd is not None else ""))
-    typer.echo(f"    fenestration     bottleneck {c.fenestration.bottleneck:5.2f} A "
-               f"along {c.fenestration.route}")
+    typer.echo(f"    route probe      bottleneck {c.fenestration.bottleneck:5.2f} A "
+               f"along {c.fenestration.route}"
+               + (f", tightest at {c.fenestration.blocked_by}"
+                  if c.fenestration.blocked_by else ""))
+    ch = c.channel
+    typer.echo("    channel          "
+               + ("not measured" if ch is None else
+                  "none through the wall" if ch.radius is None else
+                  f"{ch.radius:5.2f} A, tightest {ch.offset:+.2f} A from the plane"
+                  f" at {ch.lining}")
+               + (f"  (plane of {', '.join(ch.frame.residues)})" if ch is not None else ""))
     typer.echo(f"    XR 156 {c.xr156 or '-'}{c.xr156_query_number or ''}, "
+               f"XR {c.turn_position} {c.turn_residue or '-'}{c.turn_query_number or ''}, "
                f"retinal lysine (XR 240) {c.retinal_lysine or 'not aligned'}")
     for f in c.flags:
         typer.secho(f"    flag: {f}", fg=typer.colors.YELLOW)
@@ -130,6 +141,21 @@ def _prepared(inputs, out, cfg, chain, log, needs=("smina", "obabel", "usalign")
                                         chain, log)
 
 
+def _snapshots(queries, cfg: dict, data, out: Path) -> None:
+    """Both fenestration views per query, if PyMOL is there and they are not switched off."""
+    if not cfg["snapshot"]["enabled"]:
+        return
+    try:
+        from pymol import cmd  # noqa: F401
+    except ImportError:
+        typer.secho("no snapshots: PyMOL is not installed", fg=typer.colors.YELLOW)
+        return
+    from opsinfenster import snapshot
+
+    snapshot.snapshot_queries(queries, data, cfg, out, lambda _: None)
+    typer.echo(f"wrote {out}/snapshots/ (<query>_face.png, <query>_section.png, views.json)")
+
+
 @app.command()
 def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1,
           chain: ChainOpt = None) -> None:
@@ -153,6 +179,7 @@ def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt =
     pipeline.write_outputs(queries, out)
     n = sum(q.checks.gate.passed for q in queries)
     typer.echo(f"\n{n} of {len(queries)} would be docked; wrote {out}/checks.tsv")
+    _snapshots(queries, cfg, data, out)
     typer.secho("not run (milestone 3): clade call, TM3 motif, critical positions",
                 fg=typer.colors.YELLOW)
 
@@ -186,7 +213,7 @@ def _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate: bool):
     pipeline.dock_queries(queries, out, cfg, data, exes, jobs=jobs, resume=resume,
                           ligands=list(ligand) if ligand else None, log=typer.echo)
     pipeline.write_outputs(queries, out)
-    return queries
+    return queries, data
 
 
 def _wrote(out: Path, queries) -> None:
@@ -209,7 +236,7 @@ def dock(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 
     """
     cfg = _load_config(config)
     try:
-        queries = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=False)
+        queries, _ = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=False)
     except (RuntimeError, ValueError) as exc:
         typer.secho(f"docking failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc

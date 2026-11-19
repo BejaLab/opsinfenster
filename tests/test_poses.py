@@ -126,3 +126,136 @@ def test_prior_tiers_keep_the_ligand_column():
     assert set(out.ligand) == {"ZEA"}                  # BCR passes neither tier
     assert out.tier.unique().tolist() == [1]
     assert out.iloc[0].core_rmsd == 1.0
+
+
+# --- interior chain geometry: no cis between the two extreme chain methyls ------------
+
+def test_span_torsions_cover_the_interior_only(references, backbone, anchor, frame):
+    """The stretch measured runs C9 to C9' and leaves the ring joints out of it.
+
+    The joints are where a real carotenoid legitimately turns -- 6-s-cis is the normal
+    ring conformation and the references sit at 37-83 deg there -- so including them
+    would reject the very geometries the envelope was calibrated on.
+    """
+    mol = poses.read_sdf(frame / "3DDL_A_SXN.sdf")[0]
+    match, _ = poses.backbone_match(mol, backbone.pattern(), anchor)
+    xyz = mol.GetConformer().GetPositions()[list(match)]
+    t = poses.span_torsions(xyz, backbone)
+    assert len(t) == 11                       # C9..C9' inclusive, all four atoms inside
+    assert np.abs(t).min() > 150.0            # salinixanthin is trans throughout it
+    # the ring joint C5-C6-C7-C8 is at 83 deg and is deliberately not in the span
+    names = [n for n in poses.MAIN_CHAIN if n in backbone.atom_names]
+    assert names[: names.index("C9")] == ["C5", "C6", "C7", "C8"]
+
+
+def test_a_cis_pose_is_left_unassigned():
+    """A pose with an interior cis bond is dropped however well it scores or fits."""
+    df = _scores()
+    df["span_min_trans"] = 175.0
+    cis = df["ligand"].eq("ZEA") & df["pose"].eq(1)
+    df.loc[cis, "span_min_trans"] = 60.0      # one torsion on the cis side
+
+    kept = select.assign_orientations(df, max_rmsd=3.9, min_span_trans=90.0)
+    got = {(r.ligand, r.pose): r.orientation for r in kept.itertuples()}
+    assert got == {("ZEA", 1): None, ("ZEA", 2): "NQ", ("BCR", 1): None}
+    # the row survives and carries the measurement that rejected it
+    row = kept[(kept.ligand == "ZEA") & (kept.pose == 1)].iloc[0]
+    assert row["span_min_trans"] == 60.0
+
+    # and without the cutoff nothing changes, so old runs re-score as before
+    before = select.assign_orientations(df, max_rmsd=3.9)
+    assert before[before.ligand.eq("ZEA") & before.pose.eq(1)].iloc[0]["orientation"] == "PR/XR"
+
+
+def test_poses_without_the_measurement_are_not_rejected():
+    """A table from a run predating the check has no column; it must still assign."""
+    a = select.assign_orientations(_scores(), max_rmsd=3.9, min_span_trans=90.0)
+    assert a[a.ligand.eq("ZEA") & a.pose.eq(1)].iloc[0]["orientation"] == "PR/XR"
+
+
+# --- flexible side chains -------------------------------------------------------------
+
+def test_flex_refuses_a_crystal_b_factor_column(tmp_path):
+    """A crystal's B-factors are not pLDDT and run the other way.
+
+    This gates the ``max_plddt`` route only -- without an AlphaFold confidences file
+    beside the input a low B-factor means a *well*-ordered atom, and releasing side
+    chains on that basis would be exactly backwards. The ``positions`` route reads no
+    B-factors and so is unaffected.
+    """
+    from opsinfenster.dock import flex
+    assert not flex.has_plddt(None)
+    assert not flex.has_plddt(tmp_path / "some_crystal.cif")
+    (tmp_path / "query_confidences.json").write_text("{}")
+    assert flex.has_plddt(tmp_path / "query_model.cif")
+
+
+def test_flex_smina_args_are_empty_when_nothing_is_released():
+    """A rigid receptor must produce no flag at all, not an empty --flexres."""
+    from opsinfenster.dock import flex
+    assert flex.smina_args([]) == []
+    r = flex.Flexible(214, "PHE", "A", "TM6", 198, 76.2, 7, 0.68, "plddt")
+    assert flex.smina_args([r]) == ["--flexres", "A:214"]
+    assert r.flexres() == "A:214"
+
+
+def test_flex_picks_the_psxr_side_chain_the_crystal_points_away(cfg):
+    """The case the feature exists for, end to end on real data.
+
+    psXR's AF3 model puts PHE214 at chi1 -71 with its ring 0.68 A into the lutein of
+    9WFA, where the crystal has the same residue at chi1 -177 and 3.55 A clear -- and
+    its CA moves only 0.13 A between the two, so the error is the rotamer alone and
+    ``--flexres`` is the right instrument. It aligns to XR 198, which is why that
+    position is in ``flex.positions``; the route is the position, not the pLDDT.
+    """
+    from pathlib import Path
+
+    from opsinfenster import resources, tools
+    from opsinfenster.dock import flex, pipeline, prep
+    rec = Path("analysis/exp_model_retinal/receptors/psXR__model__psXR__ret+.pdb")
+    src = resources.af3_models("af3_opsinfenster_refs").get("psXR")
+    if not rec.is_file() or src is None:
+        import pytest
+        pytest.skip("the psXR model/receptor pair is not in this checkout")
+    data = pipeline.FrameData.load(cfg)
+    usalign = tools.require(tools.probe(cfg["tools"]), "usalign")
+    import tempfile
+    td = Path(tempfile.mkdtemp())
+    _, aln = prep.prepare(src, td / "psXR.pdb", data.frame, usalign,
+                          keep_retinal=bool(cfg["docking"]["keep_retinal"]))
+    picked, why = flex.pick(rec, "A", aln, data.box, data.spans, cfg, source=src)
+    assert why is None, why
+    got = {r.num: r for r in picked}
+    assert 214 in got, f"PHE214 was not released: {sorted(got)}"
+    f = got[214]
+    assert (f.name, f.helix, f.xr) == ("PHE", "TM6", 198)
+    assert f.atoms_in_box > 0
+    assert "position" in f.why, f"released for the wrong reason: {f.why}"
+    assert all(r.helix in ("TM5", "TM6") for r in picked)
+    assert all(r.xr in cfg["flex"]["positions"] for r in picked), \
+        f"something outside flex.positions was released: {[(r.num, r.xr) for r in picked]}"
+
+
+def test_flex_plddt_route_is_off_by_default(cfg):
+    """pLDDT must not select anything unless explicitly switched back on.
+
+    Measured 2026-11-17 over the 20 double openers: of the 125 in-box side chains that
+    overlap a reference antenna, exactly one scores under 80, and pLDDT ranks against
+    intrusion depth at -0.18 -- the wrong sign. The knob stays, the default does not.
+    """
+    assert cfg["flex"]["max_plddt"] is None
+    assert cfg["flex"]["max_clearance"] is None
+    assert cfg["flex"]["positions"] == [153, 157, 198]
+
+
+def test_flex_releases_nothing_when_every_route_is_off(cfg):
+    """With no route enabled the answer is an empty list and a reason, never a guess."""
+    import copy
+    from pathlib import Path
+
+    from opsinfenster.dock import flex
+    c = copy.deepcopy(cfg)
+    c["flex"]["positions"] = []
+    picked, why = flex.pick(Path("nonexistent.pdb"), "A", None, None, {}, c)
+    assert picked == [] and why and "no flex route" in why
+    assert len(picked) <= int(cfg["flex"]["max_residues"])

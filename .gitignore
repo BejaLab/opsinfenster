@@ -16,6 +16,7 @@
 /opsinfenster/data/af3/af3_opsinfenster/final/
 /opsinfenster/data/af3/af3_opsinfenster_refs/final/
 /opsinfenster/data/af3/af3_opsinfenster_constructs/final/
+/opsinfenster/data/af3/af3_opsinfenster_double/final/
 
 __pycache__/
 *.pyc
@@ -39,3 +40,6 @@ build/
 
 # experiment outputs (receptors, poses); summaries are copied out deliberately
 /analysis/
+
+# test query set: not part of the package, and nothing in the package reads it.
+/queries/

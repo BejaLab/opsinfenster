@@ -42,7 +42,7 @@ import numpy as np
 import pandas as pd
 
 from opsinfenster import align, checks, fenestration, io, resources
-from opsinfenster.dock import confs, poses, prep, run, select
+from opsinfenster.dock import confs, flex, poses, prep, run, select
 from opsinfenster.dock.box import Box
 
 RUN_RECORD = "run.json"
@@ -130,11 +130,24 @@ def _record(out: Path, cfg: dict, resume: bool) -> None:
     path.write_text(json.dumps(rec, indent=1, sort_keys=True))
 
 
+# AlphaFold 3 writes every model to the same file name and puts the identity in the
+# directory (``<query>_best/query_model.cif``), as ``resources.af3_models`` already
+# assumes. Taking the stem there would name a whole run query_model, query_model__2, ...
+AF3_GENERIC = {"query_model", "model"}
+
+
 def query_names(inputs: Iterable[Path]) -> list[str]:
-    """One name per input: the file stem, made unique if two inputs share it."""
+    """One name per input: the file stem, or the directory when the stem says nothing.
+
+    Made unique if two inputs still land on the same name, so a run never silently
+    merges two structures into one row.
+    """
     names, seen = [], {}
     for p in inputs:
-        stem = Path(p).stem
+        p = Path(p)
+        stem = p.stem
+        if stem in AF3_GENERIC and p.parent.name:
+            stem = p.parent.name.removesuffix("_best")
         seen[stem] = seen.get(stem, 0) + 1
         names.append(stem if seen[stem] == 1 else f"{stem}__{seen[stem]}")
     return names
@@ -162,7 +175,9 @@ def assess(queries: list[Query], cfg: dict, data: FrameData,
                                  q.receptor.retinal_in, data.frame, data.routes,
                                  data.spans, cfg)
         c = q.checks
-        log(f"{q.name}: bottleneck {c.fenestration.bottleneck:.2f} A "
+        chan = ("-" if c.channel is None else "none" if c.channel.radius is None
+                else f"{c.channel.radius:.2f} A")
+        log(f"{q.name}: channel {chan}, route bottleneck {c.fenestration.bottleneck:.2f} A "
             f"(via {c.fenestration.route}), TM5-6 RMSD "
             f"{'-' if c.tm56_rmsd is None else format(c.tm56_rmsd, '.2f')} A "
             f"-> gate {c.gate.why()}")
@@ -206,22 +221,32 @@ def build_ensembles(cfg: dict, out: Path, obabel: Path, ligands: dict[str, Path]
 
 
 def dock_one(q: Query, ensembles: dict[str, Ensemble], smina: Path, data: FrameData,
-             params: run.DockParams, max_rmsd: float, out: Path, resume: bool,
-             log: Callable[[str], None]) -> pd.DataFrame:
+             params: run.DockParams, max_rmsd: float, min_span_trans: float | None,
+             out: Path, resume: bool,
+             log: Callable[[str], None], cfg: dict | None = None) -> pd.DataFrame:
     """Dock every conformer of every carotenoid into one receptor; return assigned poses."""
+    extra: list[str] = []
+    if cfg is not None:
+        antennae = (np.vstack([r.xyz for r in data.references]) if data.references else None)
+        picked, why = flex.pick(q.receptor.path, q.receptor.chain, q.alignment, data.box,
+                                data.spans, cfg, source=q.path, antennae=antennae)
+        extra = flex.smina_args(picked)
+        log(f"  {q.name}: " + (", ".join(
+            f"flexible {r.name}{r.num} (XR {r.xr}, {r.helix}, pLDDT {r.plddt:.0f}, {r.why})"
+            for r in picked) if picked else f"rigid -- {why}"))
     pooled = []
     for lig, ens in ensembles.items():
         for j, pq in enumerate(ens.pdbqt):
             sdf = out / f"{lig}__c{j:02d}.sdf"
             if not (resume and sdf.is_file()):
                 run.dock(smina, q.receptor.path, pq, sdf, data.box, params,
-                         log=sdf.with_suffix(".log"))
+                         log=sdf.with_suffix(".log"), extra=extra)
             ms = poses.read_sdf(sdf)
             if not ms:
                 continue
             scored = poses.score_poses(ms, data.references, data.backbone, data.anchor,
                                        ligand=lig)
-            a = select.assign_orientations(scored, max_rmsd)
+            a = select.assign_orientations(scored, max_rmsd, min_span_trans=min_span_trans)
             a["conformer"] = j
             pooled.append(a)
         log(f"  {q.name} + {lig}: done")
@@ -264,9 +289,15 @@ def dock_queries(queries: list[Query], out: Path, cfg: dict, data: FrameData,
     for q in todo:
         q.poses = dock_one(q, ens, exes["smina"], data, params,
                            float(cfg["selection"]["max_orientation_rmsd"]),
-                           out / "docking" / q.name, resume, log)
+                           _span_cut(cfg), out / "docking" / q.name, resume, log, cfg)
         q.report = select.class_report(q.poses)
         q.summary = select.call_summary(q.report, float(cfg["selection"]["min_margin"]))
+
+
+def _span_cut(cfg: dict) -> float | None:
+    """``selection.min_span_trans``, or None when a config predating it is in use."""
+    v = cfg["selection"].get("min_span_trans")
+    return None if v is None else float(v)
 
 
 def apply_gate(queries: list[Query], log: Callable[[str], None] = print) -> None:
@@ -305,6 +336,8 @@ def write_outputs(queries: list[Query], out: Path) -> None:
                       "margin": s["margin"] if s else None,
                       "separated": s["separated"] if s else None,
                       "note": s["note"] if s else f"docking skipped: {q.skipped}",
+                      "channel_radius": (q.checks.row()["channel_radius"]
+                                         if q.checks else None),
                       "bottleneck": (round(q.checks.fenestration.bottleneck, 2)
                                      if q.checks else None),
                       "retinal_in": q.receptor.retinal_in,

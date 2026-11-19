@@ -82,6 +82,27 @@ def validate(cfg: dict[str, Any]) -> None:
     fen = cfg["fenestration"]
     if float(fen["window"]) <= 0 or float(fen["step"]) <= 0:
         raise ConfigError("fenestration.window and .step must be > 0")
+    ch = cfg["channel"]
+    if len(ch["positions"]) != 3:
+        raise ConfigError("channel.positions must name three XR positions (a plane)")
+    if not float(ch["inner"]) < float(ch["wall"]) < float(ch["outer"]):
+        raise ConfigError("channel needs inner < wall < outer")
+    for k in ("near_axis", "half_width", "grid"):
+        if float(ch[k]) <= 0:
+            raise ConfigError(f"channel.{k} must be > 0")
+    if float(ch["near_axis"]) >= float(ch["half_width"]):
+        raise ConfigError("channel.near_axis must be smaller than channel.half_width")
+    if cfg["gate"]["fenestration_measure"] not in ("channel", "route"):
+        raise ConfigError("gate.fenestration_measure must be 'channel' or 'route'")
+    snap = cfg["snapshot"]
+    if int(snap["size"]) < 64 or float(snap["field"]) <= 0:
+        raise ConfigError("snapshot.size must be >= 64 and snapshot.field > 0")
+    if float(snap["section_depth"]) <= 0:
+        raise ConfigError("snapshot.section_depth must be > 0")
+    plane = snap["section_plane"]
+    if plane != "bottleneck" and (isinstance(plane, bool)
+                                  or not isinstance(plane, int | float)):
+        raise ConfigError("snapshot.section_plane must be 'bottleneck' or a number of A")
     if float(cfg["selection"]["min_margin"]) < 0:
         raise ConfigError("selection.min_margin must be >= 0")
     for name, cid in cfg["ligands"].items():

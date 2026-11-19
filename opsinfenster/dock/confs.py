@@ -42,7 +42,9 @@ from rdkit import Chem
 from rdkit.Chem import AllChem
 from rdkit.Chem import rdMolTransforms as T
 
-from opsinfenster.dock.poses import Backbone, backbone_match
+from opsinfenster.dock.poses import MAIN_CHAIN, SPAN, Backbone, backbone_match
+
+SPAN_LO, SPAN_HI = SPAN
 
 FREE, RESTRAINED = "mmff", "restrained"
 BROKEN = 30.0            # deg from planar; a torsion past this is "broken"
@@ -57,6 +59,11 @@ class Shape:
     in_plane: float      # A, spread along the second principal axis of the chain
     out_plane: float     # A, spread along the third
     n_broken: int        # main-chain torsions beyond BROKEN
+    # Smallest |torsion| between the two extreme chain methyls: 180 is trans, 0 is cis.
+    # The four axes above fold a torsion onto its distance from *planarity*, which makes
+    # 0 and 180 the same number, so a cis bond is perfectly planar to every one of them.
+    # NaN (the default, for a Shape deserialised from a run predating this) never fails.
+    span_min_trans: float = float("nan")
 
     def axes(self) -> np.ndarray:
         return np.array([self.bend, self.p90, self.in_plane, self.out_plane])
@@ -72,18 +79,29 @@ class Envelope:
     in_plane: tuple[float, float]
     out_plane: tuple[float, float]
     torsion_window: float
+    min_span_trans: float = 0.0
 
     @classmethod
     def from_config(cls, env: dict) -> Envelope:
         return cls(int(env["max_broken"]), float(env["max_p90"]),
                    tuple(env["bend"]), tuple(env["in_plane"]), tuple(env["out_plane"]),
-                   float(env["torsion_window"]))
+                   float(env["torsion_window"]),
+                   float(env.get("min_span_trans", 0.0)))
 
     def admits(self, s: Shape) -> bool:
+        """Does this shape belong in the ensemble?
+
+        ``max_broken`` counts interior torsions beyond ``BROKEN`` *from planar* and says
+        nothing about where they are or which side of planar they fall, so it allows a
+        conformer to spend its whole allowance on a cis bond in the middle of the chain
+        while the real antennas spend theirs at the ring joints. ``min_span_trans`` is
+        the condition that distinguishes them.
+        """
         return (s.n_broken <= self.max_broken and s.p90 <= self.max_p90
                 and self.bend[0] <= s.bend <= self.bend[1]
                 and self.in_plane[0] <= s.in_plane <= self.in_plane[1]
-                and self.out_plane[0] <= s.out_plane <= self.out_plane[1])
+                and self.out_plane[0] <= s.out_plane <= self.out_plane[1]
+                and not s.span_min_trans < self.min_span_trans)
 
     def widths(self) -> np.ndarray:
         """Window width per axis, so the four count equally in the selection metric."""
@@ -135,7 +153,8 @@ class ChainSpec:
         return out if len(out) == len(self.chain_atoms) else None
 
 
-def chain_shape(mol: Chem.Mol, idx: list[int], conf_id: int = -1) -> Shape:
+def chain_shape(mol: Chem.Mol, idx: list[int], conf_id: int = -1,
+                names: tuple[str, ...] = MAIN_CHAIN) -> Shape:
     """The shape of one conformer's main chain.
 
     The two spreads are the standard deviations along the second and third principal
@@ -152,8 +171,12 @@ def chain_shape(mol: Chem.Mol, idx: list[int], conf_id: int = -1) -> Shape:
     bend = np.degrees(np.arccos(np.clip(v1 @ v2 / np.linalg.norm(v1) / np.linalg.norm(v2), -1, 1)))
     cc = xyz - xyz.mean(0)
     proj = cc @ np.linalg.svd(cc, full_matrices=False)[2].T
+    span = [abs(t[i]) for i in range(len(t))
+            if names[i:i + 4] and SPAN_LO in names and SPAN_HI in names
+            and names.index(SPAN_LO) <= i and i + 3 <= names.index(SPAN_HI)]
     return Shape(float(bend), float(np.percentile(tw, 90)),
-                 float(proj[:, 1].std()), float(proj[:, 2].std()), int((tw > BROKEN).sum()))
+                 float(proj[:, 1].std()), float(proj[:, 2].std()), int((tw > BROKEN).sum()),
+                 float(min(span)) if span else float("nan"))
 
 
 def relax(mol: Chem.Mol, cids: list[int], spec: ChainSpec, window: float,
@@ -238,7 +261,7 @@ def generate(sdf: Path, spec: ChainSpec, envelope: Envelope, n_confs: int, keep:
         idx = spec.indices(pool, conf_id=cid)
         if idx is None:
             continue
-        s = chain_shape(pool, idx, conf_id=cid)
+        s = chain_shape(pool, idx, conf_id=cid, names=tuple(spec.chain_atoms))
         if envelope.admits(s):
             ok.append(Conformer(cid, protocol, s))
     if not ok:

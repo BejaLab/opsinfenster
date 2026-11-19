@@ -43,14 +43,13 @@ from dataclasses import dataclass
 import numpy as np
 from rdkit import Chem
 
+from opsinfenster.dock.poses import MAIN_CHAIN as poses_MAIN_CHAIN
 from opsinfenster.dock.poses import Backbone, backbone_match
 
 #: main-chain atoms in order, in carotenoid numbering; the methyls (C16-C20 and
-#: primed) are left out so that the smoothing follows the chain itself.
-MAIN_CHAIN: tuple[str, ...] = (
-    "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15",
-    "C15'", "C14'", "C13'", "C12'", "C11'", "C10'", "C9'", "C8'", "C7'", "C6'",
-)
+#: primed) are left out so that the smoothing follows the chain itself. Defined in
+#: ``poses`` so that the torsion check and the bow descriptor cannot drift apart.
+MAIN_CHAIN = poses_MAIN_CHAIN
 
 
 @dataclass(frozen=True)

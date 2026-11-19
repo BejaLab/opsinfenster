@@ -28,16 +28,43 @@ def _native_shapes(frame, spec):
         mol = poses.read_sdf(frame / entry["ligand_sdf"])[0]
         idx = spec.indices(mol)
         assert idx is not None, f"{name}: the backbone SMARTS does not match"
-        out[name] = confs.chain_shape(mol, idx)
+        out[name] = confs.chain_shape(mol, idx, names=tuple(spec.chain_atoms))
     return out
 
 
+#: The one reference the interior-cis rule excludes. 9JOU's deposited zeaxanthin is
+#: modelled with two cis double bonds in the primed half of the chain -- the torsion
+#: C13'-C12'-C11'-C10' is 0.34 deg where the other eight references sit at 157.0-178.3
+#: -- while its bond lengths (1.34-1.48 A) and angles (114-131 deg) are unremarkable,
+#: so the configuration is deliberate in that model rather than a broken file. Natural
+#: zeaxanthin is all-trans, and 9JOU.A is only rarely the nearest reference to a pose
+#: (0.2-0.7 % of assignments in the double-opener run), so excluding its shape from the
+#: conformer envelope costs nothing. It stays a scoring reference; this is a statement
+#: about what a *conformer* may look like, not about which references exist.
+CIS_REFERENCE = "9JOU.A"
+
+
 def test_the_envelope_rejects_no_native_geometry(frame, spec, envelope):
-    """The filter is calibrated on the real complexes, so it must admit all of them."""
+    """The filter is calibrated on the real complexes, so it must admit all of them.
+
+    All but one: see ``CIS_REFERENCE``. The exception is named rather than tolerated,
+    so that a second one cannot appear unnoticed.
+    """
     shapes = _native_shapes(frame, spec)
     assert len(shapes) == 9
     rejected = {n: s for n, s in shapes.items() if not envelope.admits(s)}
-    assert not rejected, f"the envelope excludes native geometries: {rejected}"
+    assert set(rejected) == {CIS_REFERENCE}, \
+        f"the envelope excludes native geometries: {rejected}"
+
+
+def test_the_interior_of_a_native_chain_is_trans(frame, spec):
+    """No cis configuration between the two extreme chain methyls -- the one condition
+    the four envelope axes cannot see, because they fold a torsion onto its distance
+    from planarity and a cis bond is perfectly planar by that measure."""
+    shapes = _native_shapes(frame, spec)
+    trans = {n: s.span_min_trans for n, s in shapes.items() if n != CIS_REFERENCE}
+    assert min(trans.values()) > 150.0, f"a reference chain kinks in its interior: {trans}"
+    assert shapes[CIS_REFERENCE].span_min_trans < 1.0
 
 
 def test_native_geometries_span_the_measured_range(frame, spec):

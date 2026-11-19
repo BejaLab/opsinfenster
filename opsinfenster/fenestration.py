@@ -43,9 +43,11 @@ fenestration and not something else.
 **It needs a well-superposed query.** The routes live in the XR frame, so a query that
 aligns poorly puts its groove somewhere the routes do not run. Of the nineteen opener
 constructs the seven that cross 1.0 all have TM-score >= 0.908 to the frame and the
-twelve that do not all have TM-score <= 0.852. ``checks`` gates on the targeted version
-of this -- the CA RMSD over TM5 and TM6 (``gate.max_tm56_rmsd``) -- and flags the global
-TM-score beside it.
+twelve that do not all have TM-score <= 0.852. ``checks`` flags both the global
+TM-score (``fenestration.flag_frame_tm``) and the targeted version -- the CA RMSD over
+TM5 and TM6 (``fenestration.flag_tm56_rmsd``). Neither stops a run: the TM5-TM6 distance
+was a gate condition until 2026-11-12 and turned out to track family rather than
+readability, since the frame is SrXR (PLAN.md section 5 step 6).
 
 **Superposing on TM5-TM6 instead would not fix it** (`scripts/exp_local_fit.py`,
 2026-11-11): it leaves the binders at 21/21 open with smaller margins, takes the opener
@@ -85,6 +87,7 @@ class Fenestration:
     route: str | None         # the reference route it passed along
     at: tuple[float, float, float] | None     # where the bottleneck sits, XR frame
     per_route: dict[str, float]
+    blocked_by: str | None = None             # the residue that forms the bottleneck
 
     def is_open(self, min_bottleneck: float) -> bool:
         return self.bottleneck >= min_bottleneck
@@ -129,8 +132,8 @@ def routes(manifest: Path, spec: ChainSpec, centre: np.ndarray, window: float,
     return out
 
 
-def protein_atoms(st: gemmi.Structure, chain: str | None = None) -> tuple[np.ndarray,
-                                                                         np.ndarray]:
+def protein_atoms(st: gemmi.Structure, chain: str | None = None
+                  ) -> tuple[np.ndarray, np.ndarray, list[str]]:
     """Heavy amino-acid atoms of the first model, with their van der Waals radii.
 
     Retinal and every other heteroatom are left out on purpose -- see the module
@@ -142,7 +145,7 @@ def protein_atoms(st: gemmi.Structure, chain: str | None = None) -> tuple[np.nda
     """
     if len(st) == 0:
         raise ValueError("no amino-acid atoms to measure against: the structure is empty")
-    xyz, rad = [], []
+    xyz, rad, label = [], [], []
     for ch in st[0]:
         if chain is not None and ch.name != chain:
             continue
@@ -151,6 +154,8 @@ def protein_atoms(st: gemmi.Structure, chain: str | None = None) -> tuple[np.nda
             info = gemmi.find_tabulated_residue(res.name)
             if not lyr and (info is None or not info.is_amino_acid()):
                 continue
+            one = (info.one_letter_code.upper() if info and info.one_letter_code.strip()
+                   else res.name)
             for at in res:
                 if at.element == gemmi.Element("H"):
                     continue
@@ -158,21 +163,30 @@ def protein_atoms(st: gemmi.Structure, chain: str | None = None) -> tuple[np.nda
                     continue
                 xyz.append([at.pos.x, at.pos.y, at.pos.z])
                 rad.append(at.element.vdw_r)
+                label.append(f"{one}{res.seqid.num}.{at.name}")
     if not xyz:
         raise ValueError("no amino-acid atoms to measure against")
-    return np.array(xyz), np.array(rad)
+    return np.array(xyz), np.array(rad), label
 
 
 def measure(st: gemmi.Structure, routes: list[Route], chain: str | None = None
             ) -> Fenestration:
-    """The query's bottleneck. ``st`` must already be in the XR frame."""
-    xyz, rad = protein_atoms(st, chain)
-    best, per = (-np.inf, None, None), {}
+    """The query's bottleneck, and the residue that forms it.
+
+    ``st`` must already be in the XR frame. ``blocked_by`` names the atom closest to the
+    narrowest point of the best route -- what a carotenoid would have to get past. On an
+    open groove it is simply the tightest contact, which is the same thing a bound
+    antenna makes; on a closed one it is what shut it, and that is often not the residue
+    at XR 156: a query can carry the glycine and still be blocked by a neighbour.
+    """
+    xyz, rad, label = protein_atoms(st, chain)
+    best, per = (-np.inf, None, None, None), {}
     for route in routes:
         d = np.linalg.norm(route.points[:, None, :] - xyz[None, :, :], axis=2) - rad[None, :]
         clear = d.min(axis=1)
         k = int(np.argmin(clear))
         per[route.name] = float(clear[k])
         if clear[k] > best[0]:
-            best = (float(clear[k]), route.name, tuple(float(x) for x in route.points[k]))
-    return Fenestration(best[0], best[1], best[2], per)
+            best = (float(clear[k]), route.name, tuple(float(x) for x in route.points[k]),
+                    label[int(np.argmin(d[k]))])
+    return Fenestration(best[0], best[1], best[2], per, best[3])
