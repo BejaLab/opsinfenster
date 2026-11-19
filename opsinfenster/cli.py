@@ -260,10 +260,65 @@ def build_refs(out: OutOpt = Path("data"), config: ConfigOpt = None) -> None:
 
 
 @app.command()
-def fengeom(inputs: Inputs, out: OutOpt, config: ConfigOpt = None) -> None:
-    """Exploratory fenestration geometry and ordination."""
-    _load_config(config)
-    _not_yet("fengeom", 7, "the exploratory geometry module")
+def fengeom(inputs: Inputs, out: OutOpt, config: ConfigOpt = None,
+            chain: ChainOpt = None) -> None:
+    """The shape of each fenestration, and a map of the shapes (PLAN.md section 9).
+
+    Per structure that passes the gate: the cross-section in the plane of its own CAs
+    at XR 156/160/204, with the exit appendix cut (`opsinfenster/section.py`), its area
+    and its outline. A map, not a test: nothing here says whether a structure binds.
+
+    The PCA is fitted on the structures given. PLAN.md section 9 asks for one fitted
+    once on bundled references and only projected thereafter; that reference set is not
+    built yet. Give it ligand-free structures only: a bound carotenoid leaves room no
+    query model has.
+    """
+    import pandas as pd
+
+    from opsinfenster import io, section
+    from opsinfenster.dock import pipeline
+
+    cfg = _load_config(config)
+    sec = cfg["section"]
+    try:
+        _, data, queries = _prepared(inputs, out, cfg, chain, typer.echo, ("usalign",))
+        pipeline.assess(queries, cfg, data, lambda _: None)
+    except (RuntimeError, ValueError) as exc:
+        typer.secho(f"fengeom failed: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from exc
+    rows, outlines = [], {}
+    for q in queries:
+        c = q.checks
+        row = {"query": q.name, "gate": c.gate.why(),
+               "channel_radius": c.row()["channel_radius"],
+               "section": None, "area": None, "removed_as_exit": None}
+        if c.gate.passed:
+            s = section.measure(io.read_structure(q.receptor.path), q.receptor.chain,
+                                q.alignment.mapping(), sec, c.channel.frame)
+            row.update(section=s.status,
+                       area=None if s.area is None else round(s.area, 2),
+                       removed_as_exit=None if s.removed is None else round(s.removed, 2))
+            if s.closed:
+                outlines[q.name] = s.outline
+        rows.append(row)
+        typer.echo(f"{q.name}: " + (f"{row['section']}, area {row['area']} A2"
+                                    + (f" ({row['removed_as_exit']} A2 cut as exit)"
+                                       if row["removed_as_exit"] else "")
+                                    if row["section"] else f"not measured: {row['gate']}"))
+    out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(out / "sections.tsv", sep="\t", index=False)
+    written = ["sections.tsv"]
+    if len(outlines) >= 3:
+        o, tabs = section.shape_map(outlines, int(sec["landmarks"]))
+        for name, tab in tabs.items():
+            tab.to_csv(out / f"{name}.tsv", sep="\t", index=False)
+            written.append(f"{name}.tsv")
+        typer.echo(f"\nPCA of {len(outlines)} outlines, fitted on these: "
+                   + ", ".join(f"PC{i + 1} {v:.0%}" for i, v in enumerate(o.explained)))
+    else:
+        typer.secho(f"\nno map: {len(outlines)} closed outline(s), at least 3 are needed",
+                    fg=typer.colors.YELLOW)
+    typer.echo(f"wrote {', '.join(f'{out}/{f}' for f in written)}")
 
 
 @app.command()

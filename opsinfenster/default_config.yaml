@@ -248,6 +248,24 @@ channel:
   grid: 0.25                  # A, voxel size
   min_probe: -1.0             # A, the smallest probe scanned before calling it shut
 
+# The shape of the fenestration (opsinfenster/section.py, PLAN.md section 9): its
+# cross-section in the plane of the channel's CAs, for the exploratory map. Settled
+# 2026-11-19 on the AlphaFold 3 best models of the binders and the test query set.
+section:
+  positions: [156, 160, 204]  # XR numbering: the same CA frame as the channel
+  probe: 1.2                  # A; at 1.4 some waists pinch shut, larger misses the upper lobe
+  grid: 0.15                  # A, pixel size of the plane
+  half_width: 8.0             # A, the square around the axis
+  open_radius: 7.5            # A from the axis; a region reaching it has no outline
+  # The deepest points of the two lobes, mean over the twelve binder best models.
+  lower_centre: [-0.95, -1.06]  # picks the region
+  upper_centre: [-1.05, 2.78]   # corner of the quadrant where the exit appendix is cut
+  seed_tolerance: 1.0         # A; if lower_centre is in the protein, the nearest piece this close
+  # A, the disc that may sweep the upper-left quadrant: 1.0 removes every exit appendix
+  # seen and no binder area; 1.2 cuts the slimmest upper lobe, 1.4+ ordinary ones.
+  exit_cut: 1.0
+  landmarks: 64               # points by arc length (32 and 128 give the same map)
+
 # Docking gate (PLAN.md section 5 step 6): only these three skip docking.
 gate:
   require_fenestration: true
