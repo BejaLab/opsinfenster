@@ -17,6 +17,7 @@ dependencies = [
     "pandas>=2.2",
     "scipy",
     "contourpy",
+    "matplotlib",
     "pyyaml",
     "typer>=0.12",
     "gemmi>=0.7",

@@ -229,29 +229,39 @@ class Ordination:
 
 
 def shape_map(outlines: dict[str, np.ndarray], k: int, n_components: int = 3,
-              n_nearest: int = 5) -> tuple[Ordination, dict]:
+              n_nearest: int = 5, projected: dict[str, np.ndarray] | None = None
+              ) -> tuple[Ordination, dict]:
     """The exploratory map of a set of outlines: fit, scores, landmarks and nearest shapes.
 
-    Fitted on the outlines given. PLAN.md section 9 asks for a PCA fitted once on bundled
+    Fitted on ``outlines``. PLAN.md section 9 asks for a PCA fitted once on bundled
     references and only projected thereafter; until that reference set is chosen and
-    bundled, this ordinates what it is given and says so. Returns the ordination and
-    four tables: ``axes`` (variance explained), ``scores`` (one row per outline),
-    ``landmarks`` (one row per point) and ``nearest`` (each outline's ``n_nearest`` nearest others by the RMS distance
-    between their slid landmarks, in A).
+    bundled, this ordinates what it is given and says so. ``projected`` outlines are
+    placed on the map without moving it (slid to the consensus, then projected), e.g.
+    experimental structures beside the models the map was fitted on.
+
+    Returns the ordination and four tables: ``axes`` (variance explained), ``scores``
+    (one row per outline, ``fitted`` False for the projected ones), ``landmarks`` (one
+    row per point) and ``nearest`` (each outline's ``n_nearest`` nearest fitted others
+    by the RMS distance between their slid landmarks, in A).
     """
     names = list(outlines)
     X, consensus = configurations([outlines[n] for n in names], k)
     o, scores = Ordination.fit(X, consensus, n_components)
+    extra = list(projected or {})
+    Y = np.array([slide(projected[n], consensus, k) for n in extra]).reshape(len(extra), k, 2)
+    scores = np.vstack([scores, (Y.reshape(len(extra), 2 * k) - o.mean) @ o.components.T])
+    every, confs = names + extra, np.concatenate([X, Y])
     pcs = [f"PC{i + 1}" for i in range(scores.shape[1])]
     axes = pd.DataFrame({"axis": pcs, "explained": o.explained.round(4)})
     tab = pd.DataFrame(scores.round(4), columns=pcs)
-    tab.insert(0, "query", names)
+    tab.insert(0, "query", every)
+    tab.insert(1, "fitted", [True] * len(names) + [False] * len(extra))
     pts = pd.DataFrame([{"query": n, "point": i, "x": round(float(x), 3), "y": round(float(y), 3)}
-                        for n, conf in zip(names, X) for i, (x, y) in enumerate(conf)])
-    d = np.sqrt(((X[:, None] - X[None]) ** 2).sum(axis=-1).mean(axis=-1))
-    np.fill_diagonal(d, np.inf)
+                        for n, conf in zip(every, confs) for i, (x, y) in enumerate(conf)])
+    d = np.sqrt(((confs[:, None] - X[None]) ** 2).sum(axis=-1).mean(axis=-1))
+    d[np.arange(len(names)), np.arange(len(names))] = np.inf
     near = pd.DataFrame([{"query": n, "rank": r + 1, "neighbour": names[j],
                           "rms_distance": round(float(d[i, j]), 3)}
-                         for i, n in enumerate(names)
+                         for i, n in enumerate(every)
                          for r, j in enumerate(np.argsort(d[i])[:min(n_nearest, len(names) - 1)])])
     return o, {"axes": axes, "scores": tab, "landmarks": pts, "nearest": near}
