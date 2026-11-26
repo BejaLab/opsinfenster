@@ -1,6 +1,7 @@
-# conda prefixes (built from environment.yaml / environment-smina.yaml)
+# conda prefixes (built from environment.yaml / environment-smina.yaml / environment-relax.yaml)
 /env/
 /env-smina/
+/env-relax/
 /env.new/
 /env.old/
 

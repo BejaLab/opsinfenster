@@ -1,0 +1,19 @@
+name: opsinfenster-relax
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - openmm
+  - pdbfixer
+  - gemmi
+  - numpy
+
+# ---------------------------------------------------------------------------
+# For scripts/relax_structures.py only: an experiment (PLAN.md section 9, 2026-11-22),
+# not part of the pipeline. Kept out of the main prefix so the solver never trades
+# main-environment versions for OpenMM's.
+#
+# To create:
+#   conda env create -f environment-relax.yaml -p ./env-relax
+# ---------------------------------------------------------------------------
