@@ -59,7 +59,7 @@ def test_dock_reports_every_class_it_reached(frame, tmp_path):
                        " num_modes: 6}\n")
     out = tmp_path / "out"
     r = runner.invoke(app, ["dock", str(frame / "8I2Z_A_protein.pdb"), "-o", str(out),
-                            "-c", str(cfgfile), "-L", "ZEA", "-j", "4"])
+                            "-c", str(cfgfile), "-L", "ZEA", "-j", "2"])
     assert r.exit_code == 0, r.output
     calls = pd.read_csv(out / "calls.tsv", sep="\t")
     assert list(calls["query"]) == ["8I2Z_A_protein"]
@@ -108,7 +108,7 @@ def test_run_docks_what_passes_the_gate_and_skips_the_rest(frame, tmp_path):
     hsbr = resources.af3_models("af3_opsinfenster_refs")["HsBR"]
     out = tmp_path / "out"
     r = runner.invoke(app, ["run", str(frame / "8I2Z_A_protein.pdb"), str(hsbr),
-                            "-o", str(out), "-c", str(cfgfile), "-L", "ZEA", "-j", "4"])
+                            "-o", str(out), "-c", str(cfgfile), "-L", "ZEA", "-j", "2"])
     assert r.exit_code == 0, r.output
     calls = pd.read_csv(out / "calls.tsv", sep="\t").set_index("query")
     assert bool(calls.loc["8I2Z_A_protein", "docked"]) is True

@@ -87,8 +87,10 @@ def dock_one(job: dict) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=Path("analysis/exp_model_retinal"))
-    ap.add_argument("-j", "--jobs", type=int, default=5)
-    ap.add_argument("--cpu", type=int, default=4)
+    # jobs * cpu is what the machine actually carries: keep it well under the core
+    # count, since smina saturates every thread it is given (2026-11-26, user).
+    ap.add_argument("-j", "--jobs", type=int, default=3)
+    ap.add_argument("--cpu", type=int, default=2)
     ap.add_argument("--only", nargs="*", help="limit to these proteins (pilot)")
     ap.add_argument("--ligands", nargs="*", help="limit to these ligands (pilot)")
     ap.add_argument("--seeds", type=int, nargs="*", default=list(SEEDS))

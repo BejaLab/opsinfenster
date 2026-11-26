@@ -50,7 +50,7 @@ def main() -> None:
     ap.add_argument("--dock-dir", type=Path, default=Path("analysis/exp_model_retinal"))
     ap.add_argument("--n-confs", type=int, default=300)
     ap.add_argument("--keep", type=int, default=20)
-    ap.add_argument("--cpu", type=int, default=8)
+    ap.add_argument("--cpu", type=int, default=4)
     args = ap.parse_args()
     RDLogger.DisableLog("rdApp.*")
 
