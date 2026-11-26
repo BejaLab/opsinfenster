@@ -87,7 +87,8 @@ def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1
                f"{len(queries) - n} skipped by the gate")
     _wrote(out, queries)
     _snapshots(queries, cfg, data, out)
-    typer.secho("not run (milestone 3): clade call, TM3 motif, critical positions; "
+    _sections(queries, cfg, out)
+    typer.secho("not run (milestone 3): TM3 motif, critical positions; "
                 "report.xlsx is milestone 6", fg=typer.colors.YELLOW)
 
 
@@ -117,8 +118,14 @@ def _print_checks(q) -> None:
     typer.echo(f"    XR 156 {c.xr156 or '-'}{c.xr156_query_number or ''}, "
                f"XR {c.turn_position} {c.turn_residue or '-'}{c.turn_query_number or ''}, "
                f"retinal lysine (XR 240) {c.retinal_lysine or 'not aligned'}")
+    typer.echo("    clade            "
+               + ("not called (no DIAMOND)" if c.clade is None else c.clade.why()))
     for f in c.flags:
         typer.secho(f"    flag: {f}", fg=typer.colors.YELLOW)
+    cand = c.candidate
+    typer.secho(f"    -> PR-XR candidate: {cand.why()}",
+                fg=typer.colors.GREEN if cand.passed else
+                typer.colors.BLUE if cand.passed is None else typer.colors.YELLOW)
     if c.gate.passed:
         typer.secho("    -> gate passed, docking would run", fg=typer.colors.GREEN)
     else:
@@ -129,13 +136,16 @@ def _prepared(inputs, out, cfg, chain, log, needs=("smina", "obabel", "usalign")
     """Tools, frame data and one prepared receptor per input.
 
     ``needs`` is what the command actually uses: `check` superposes and measures, so it
-    asks for US-align alone and runs on a machine with no docking software at all.
+    asks for US-align alone and runs on a machine with no docking software at all. The
+    tools it does *not* require are returned too, as None when missing, so a command can
+    use one if it is there -- DIAMOND and the clade call being the case in point.
     """
     from opsinfenster import tools
     from opsinfenster.dock import pipeline
 
     found = tools.probe(cfg["tools"])
-    exes = {k: tools.require(found, k) for k in needs}
+    exes = {k: t.path for k, t in found.items()}
+    exes.update({k: tools.require(found, k) for k in needs})
     data = pipeline.FrameData.load(cfg)
     return exes, data, pipeline.prepare(list(inputs), out, cfg, data, exes["usalign"],
                                         chain, log)
@@ -156,21 +166,55 @@ def _snapshots(queries, cfg: dict, data, out: Path) -> None:
     typer.echo(f"wrote {out}/snapshots/ (<query>_face.png, <query>_section.png, views.json)")
 
 
+def _sections(queries, cfg: dict, out: Path) -> None:
+    """The cross-section of every structure's opening, measured gate or no gate.
+
+    The outline beside the two snapshots (PLAN.md section 9, 2026-11-26, user): a
+    description of the shape, not a test, so it is written for any rhodopsin that can be
+    put in its own CA frame. `fengeom` is where outlines are ordinated against each other.
+    """
+    from opsinfenster import shapemap
+    from opsinfenster.dock import pipeline
+
+    sections, outlines = pipeline.measure_sections(queries, cfg, lambda _: None)
+    sections.to_csv(out / "sections.tsv", sep="\t", index=False)
+    pipeline.outline_table(outlines).to_csv(out / "outlines.tsv", sep="\t", index=False)
+    written = "sections.tsv, outlines.tsv"
+    if outlines:
+        try:
+            sec = cfg["section"]
+            shapemap.draw_outlines(
+                outlines, sections, out / "sections.png",
+                f"Fenestration cross-section in each structure's own CA plane at XR "
+                f"{', '.join(str(p) for p in sec['positions'])} "
+                f"({sec['probe']} A probe, exit appendix cut)")
+            written += ", sections.png"
+        except ImportError:
+            typer.secho("no section picture: matplotlib is not installed",
+                        fg=typer.colors.YELLOW)
+    n = int(sections.section.eq("closed").sum())
+    typer.echo(f"wrote {out}/{{{written}}}: {n} of {len(sections)} have a closed outline")
+
+
 @app.command()
 def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1,
           chain: ChainOpt = None) -> None:
     """Checks only, no docking: TM completeness, fenestration and what the gate decides.
 
-    Milestone 3 -- the clade call, the TM3 motif and the critical positions -- is not
-    implemented, and this command does not pretend otherwise: it reports the checks that
-    the superposition into the XR frame supports today.
+    Also the PR-XR candidacy call -- the clade and the residue at XR 156 -- which says
+    whether this is a protein of the kind the tool is about, and decides what `fengeom`
+    places on the bundled shape map. It is **not** the gate: a structure can fail
+    candidacy and still be docked, and is.
+
+    The rest of milestone 3, the TM3 motif and the critical positions, is not
+    implemented, and this command does not pretend otherwise.
     """
     from opsinfenster.dock import pipeline
 
     cfg = _load_config(config)
     try:
-        _, data, queries = _prepared(inputs, out, cfg, chain, typer.echo, ("usalign",))
-        pipeline.assess(queries, cfg, data, lambda _: None)
+        exes, data, queries = _prepared(inputs, out, cfg, chain, typer.echo, ("usalign",))
+        pipeline.assess(queries, cfg, data, typer.echo, diamond=exes.get("diamond"))
     except (RuntimeError, ValueError) as exc:
         typer.secho(f"check failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc
@@ -180,7 +224,8 @@ def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt =
     n = sum(q.checks.gate.passed for q in queries)
     typer.echo(f"\n{n} of {len(queries)} would be docked; wrote {out}/checks.tsv")
     _snapshots(queries, cfg, data, out)
-    typer.secho("not run (milestone 3): clade call, TM3 motif, critical positions",
+    _sections(queries, cfg, out)
+    typer.secho("not run (milestone 3): TM3 motif, critical positions",
                 fg=typer.colors.YELLOW)
 
 
@@ -208,7 +253,7 @@ def _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate: bool):
 
     exes, data, queries = _prepared(inputs, out, cfg, chain, typer.echo)
     if gate:
-        pipeline.assess(queries, cfg, data, typer.echo)
+        pipeline.assess(queries, cfg, data, typer.echo, diamond=exes.get("diamond"))
         pipeline.apply_gate(queries, typer.echo)
     pipeline.dock_queries(queries, out, cfg, data, exes, jobs=jobs, resume=resume,
                           ligands=list(ligand) if ligand else None, log=typer.echo)
@@ -261,114 +306,185 @@ def build_refs(out: OutOpt = Path("data"), config: ConfigOpt = None) -> None:
 
 ProjectOpt = Annotated[list[Path] | None, typer.Option(
     "--project", "-p", exists=True, dir_okay=False,
-    help="A structure placed on the map without fitting it (repeatable), e.g. an "
-         "experimental structure beside the models the map is fitted on.")]
+    help="With `--base inputs` only: a structure placed on the map without fitting it "
+         "(repeatable), e.g. an experimental structure beside the models.")]
+BaseOpt = Annotated[str, typer.Option(
+    "--base", "-b", help="The reference map to place the structures on: a bundled one "
+                         "(`af3`, `all`) or `inputs` to fit a fresh map on the inputs.")]
+PlaceAllOpt = Annotated[bool, typer.Option(
+    "--place-all", help="Place every structure on the bundled map, not only the PR-XR "
+                        "candidates.")]
+
+
+def _map_title(cfg: dict, base, n_placed: int) -> str:
+    sec = cfg["section"]
+    return (f"Fenestration cross-section at the CA plane, {base.ordination.k} arc-length "
+            f"points ({sec['probe']} A probe, exit cut).\n"
+            f"Map '{base.name}': fitted {base.built} on {len(base.references)} references, "
+            f"{n_placed} structure(s) projected onto it. Colour = family, "
+            "marker = residue at XR 160.")
 
 
 @app.command()
-def fengeom(inputs: Inputs, out: OutOpt, project: ProjectOpt = None,
-            config: ConfigOpt = None, chain: ChainOpt = None) -> None:
-    """The shape of each fenestration, and a map of the shapes (PLAN.md section 9).
+def fengeom(inputs: Inputs, out: OutOpt, base: BaseOpt = "af3",
+            project: ProjectOpt = None, config: ConfigOpt = None,
+            chain: ChainOpt = None, place_all: PlaceAllOpt = False) -> None:
+    """The shape of each fenestration, and where it sits among the references (PLAN.md section 9).
 
-    Per structure that passes the gate: the cross-section in the plane of its own CAs
-    at XR 156/160/204, with the exit appendix cut (`opsinfenster/section.py`), its area
-    and its outline. A map, not a test: nothing here says whether a structure binds.
+    Per structure, whatever the gate decides: the cross-section in the plane of its own
+    CAs at XR 156/160/204, with the exit appendix cut, its area and its outline
+    (`sections.tsv`, `outlines.tsv`, `sections.png`). A map, not a test: nothing here
+    says whether a structure binds.
 
-    The PCA is fitted on INPUTS; `--project` structures are placed on it without moving
-    it. PLAN.md section 9 asks for one fitted once on bundled references and only
-    projected thereafter; that reference set is not built yet. Fit it on ligand-free
-    structures only: a bound carotenoid leaves room no query model has. A structure
-    with one may be projected; it is marked on the map.
+    Then the map. `--base af3` and `--base all` are **fitted once** and bundled
+    (PLAN.md section 9, `scripts/build_shape_map.py`): `af3` on the natural wild-type
+    AlphaFold 3 models, `all` on those plus the experimental entries. Which to use
+    depends on what the query is -- a structure and its own model sit measurably apart
+    on PC1. Only PR-XR candidates are placed, since the axes mean nothing for a protein
+    of another kind; `--place-all` overrides that.
 
-    With DIAMOND, each structure is labelled by its nearest bundled reference
-    (`opsinfenster/shapemap.py`); a file named by a PDB accession in the curated
-    reference table takes that entry's name and carotenoid. The map is drawn as
-    shape_map.png.
+    `--base inputs` fits a fresh map on the inputs instead, which is the exploratory
+    mode: it moves with its inputs, so two sets of queries give two different pictures
+    of the same references. There `-p` projects further structures without fitting them,
+    and the fit should be given ligand-free structures only -- a bound carotenoid leaves
+    room no query model has.
     """
-    import pandas as pd
-
-    from opsinfenster import align, io, section, shapemap, tools
+    from opsinfenster import shapemap
     from opsinfenster.dock import pipeline
 
     cfg = _load_config(config)
     sec = cfg["section"]
     project = list(project or [])
+    known = [*shapemap.bases(), "inputs"]
+    if base not in known:
+        typer.secho(f"unknown base {base!r}; bundled maps: {', '.join(known)}",
+                    fg=typer.colors.RED, err=True)
+        raise typer.Exit(2)
+    if project and base != "inputs":
+        typer.secho("--project applies to `--base inputs` only: on a bundled map every "
+                    "structure is projected and none is fitted.",
+                    fg=typer.colors.RED, err=True)
+        raise typer.Exit(2)
     try:
-        _, data, queries = _prepared(list(inputs) + project, out, cfg, chain, typer.echo,
-                                     ("usalign",))
-        pipeline.assess(queries, cfg, data, lambda _: None)
+        exes, data, queries = _prepared(list(inputs) + project, out, cfg, chain,
+                                        typer.echo, ("usalign",))
+        pipeline.assess(queries, cfg, data, lambda _: None, diamond=exes.get("diamond"))
     except (RuntimeError, ValueError) as exc:
         typer.secho(f"fengeom failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc
+
+    sections, outlines = pipeline.measure_sections(queries, cfg, typer.echo)
+    sections = shapemap.label_structures(queries, sections, exes.get("diamond"),
+                                         lambda m: typer.secho(m, fg=typer.colors.YELLOW))
+    out.mkdir(parents=True, exist_ok=True)
+    pipeline.outline_table(outlines).to_csv(out / "outlines.tsv", sep="\t", index=False)
+    written = ["sections.tsv", "outlines.tsv"]
+    try:
+        shapemap.draw_outlines(outlines, sections, out / "sections.png",
+                               f"Cross-section in each structure's own CA plane at XR "
+                               f"{', '.join(str(p) for p in sec['positions'])}")
+        written.append("sections.png")
+    except ImportError:
+        typer.secho("no section picture: matplotlib is not installed", fg=typer.colors.YELLOW)
+
+    if base == "inputs":
+        tabs = _fit_on_inputs(sections, outlines, inputs, queries, cfg, out)
+    else:
+        tabs = _place_on_base(base, sections, outlines, cfg, out, place_all)
+    for name, tab in (tabs or {}).items():
+        tab.to_csv(out / f"{name}.tsv", sep="\t", index=False)
+        written.append(f"{name}.tsv")
+    if tabs and (out / "shape_map.png").is_file():
+        written.append("shape_map.png")
+    sections.to_csv(out / "sections.tsv", sep="\t", index=False)
+    typer.echo(f"\nwrote {out}/{{{', '.join(written)}}}")
+
+
+def _draw_map(scores, sections, ordination, out: Path, title: str) -> None:
+    from opsinfenster import shapemap
+
+    try:
+        shapemap.draw(scores, sections, ordination, out / "shape_map.png", title)
+    except ImportError:
+        typer.secho("no picture: matplotlib is not installed", fg=typer.colors.YELLOW)
+
+
+def _place_on_base(name: str, sections, outlines: dict, cfg: dict, out: Path,
+                   place_all: bool):
+    """Project onto a bundled map: the references stay where they are."""
+    import pandas as pd
+
+    from opsinfenster import shapemap
+
+    try:
+        base = shapemap.load_base(name, cfg["section"])
+    except ValueError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(2) from exc
+    ok = dict(zip(sections["query"], sections["candidate"]))
+    placed = {q: o for q, o in outlines.items() if place_all or ok.get(q) is True}
+    skipped = [q for q in outlines if q not in placed]
+    if skipped:
+        typer.secho(f"not placed, not a PR-XR candidate (--place-all overrides): "
+                    f"{', '.join(skipped)}", fg=typer.colors.YELLOW)
+    if not placed:
+        typer.secho("nothing placed on the map", fg=typer.colors.YELLOW)
+        return None
+    pcs = [f"PC{i + 1}" for i in range(len(base.ordination.components))]
+    refs = base.references.copy()
+    refs["fitted"] = True
+    mine = base.project(placed)
+    mine["fitted"] = False
+    scores = pd.concat([refs[["query", "fitted", *pcs]], mine], ignore_index=True)
+    axes = pd.DataFrame({"axis": pcs, "explained": base.ordination.explained.round(4)})
+    typer.echo(f"\nmap '{base.name}', fitted {base.built} on {len(refs)} references: "
+               + ", ".join(f"PC{i + 1} {v:.0%}"
+                           for i, v in enumerate(base.ordination.explained)))
+    for _, r in mine.iterrows():
+        typer.echo(f"    {r['query']}: " + "  ".join(f"{p} {r[p]:+.2f}" for p in pcs))
+    placed_labels = sections.copy()
+    placed_labels["fitted"] = False
+    labels = pd.concat([_base_labels(refs), placed_labels], ignore_index=True)
+    _draw_map(scores, labels, base.ordination, out, _map_title(cfg, base, len(placed)))
+    return {"axes": axes, "scores": scores, "nearest": base.nearest(placed)}
+
+
+def _base_labels(refs):
+    """The bundled references in the columns `shapemap.draw` reads."""
+    t = refs.rename(columns={"name": "label", "carotenoid": "bound"}).copy()
+    t["predicted"] = t["kind"].eq("model") if "kind" in t else False
+    t["protein"] = t["label"]
+    return t
+
+
+def _fit_on_inputs(sections, outlines: dict, inputs, queries, cfg: dict, out: Path):
+    """The exploratory map: fitted on the inputs, with `-p` structures projected onto it."""
+    from opsinfenster import section
+
+    sec = cfg["section"]
     fitted = {q.name for q in queries[:len(inputs)]}
-    rows, outlines, extra, seqs = [], {}, {}, {}
-    for q in queries:
-        c = q.checks
-        st = io.read_structure(q.receptor.path)
-        mapping = q.alignment.mapping()
-        at160 = mapping.get(int(sec["positions"][1]))
-        seqs[q.name] = "".join(r.aa for r in align.chain_residues(st, q.receptor.chain))
-        row = {"query": q.name, "fitted": q.name in fitted, "gate": c.gate.why(),
-               "channel_radius": c.row()["channel_radius"],
-               "at_160": None if at160 is None else at160.aa,
-               "section": None, "area": None, "removed_as_exit": None}
-        if c.gate.passed:
-            s = section.measure(st, q.receptor.chain, mapping, sec, c.channel.frame)
-            row.update(section=s.status,
-                       area=None if s.area is None else round(s.area, 2),
-                       removed_as_exit=None if s.removed is None else round(s.removed, 2))
-            if s.closed:
-                (outlines if q.name in fitted else extra)[q.name] = s.outline
-        rows.append(row)
-        typer.echo(f"{q.name}: " + (f"{row['section']}, area {row['area']} A2"
-                                    + (f" ({row['removed_as_exit']} A2 cut as exit)"
-                                       if row["removed_as_exit"] else "")
-                                    if row["section"] else f"not measured: {row['gate']}"))
-    sections = pd.DataFrame(rows)
-    table = shapemap.reference_structures()
-    pdb = sections["query"].str.split(".").str[0].str.upper()      # 3DDL.relaxed -> 3DDL
-    sections["label"] = [f"{table.loc[p, 'name']} {q}" if p in table.index else None
-                         for p, q in zip(pdb, sections["query"])]
-    codes = shapemap.carotenoid_codes()
-    given = [io.read_structure(q.path) for q in queries]
-    sections["bound"] = [shapemap.bound_carotenoid(st, codes) for st in given]
-    sections["predicted"] = [shapemap.is_model(st, q.receptor.chain)
-                             for st, q in zip(given, queries)]
+    fit = {n: o for n, o in outlines.items() if n in fitted}
+    extra = {n: o for n, o in outlines.items() if n not in fitted}
+    sections["fitted"] = sections["query"].isin(fitted)
     bound = sections[sections.fitted & sections.bound.notna()]
     if len(bound):
         typer.secho("fitted on carotenoid-bound structure(s), which the map should not be: "
                     + ", ".join(bound["query"]), fg=typer.colors.YELLOW)
-    diamond = tools.probe(cfg["tools"])["diamond"].path
-    if diamond is not None:
-        sections = sections.merge(shapemap.nearest_references(seqs, diamond), on="query",
-                                  how="left")
-    else:
-        typer.secho("no reference labels: DIAMOND not found", fg=typer.colors.YELLOW)
-    out.mkdir(parents=True, exist_ok=True)
-    sections.to_csv(out / "sections.tsv", sep="\t", index=False)
-    written = ["sections.tsv"]
-    if len(outlines) >= 3:
-        o, tabs = section.shape_map(outlines, int(sec["landmarks"]), projected=extra)
-        for name, tab in tabs.items():
-            tab.to_csv(out / f"{name}.tsv", sep="\t", index=False)
-            written.append(f"{name}.tsv")
-        typer.echo(f"\nPCA of {len(outlines)} outlines, fitted on these"
-                   + (f" ({len(extra)} more projected)" if extra else "") + ": "
-                   + ", ".join(f"PC{i + 1} {v:.0%}" for i, v in enumerate(o.explained)))
-        try:
-            title = (f"Fenestration cross-section at the CA plane, {o.k} arc-length points "
-                     f"({sec['probe']} A probe, exit cut). PCA fitted on {len(outlines)}"
-                     + (f", {len(extra)} projected" if extra else "")
-                     + ".\nColour = family of the nearest bundled reference (DIAMOND; a "
-                       "proxy for queries)")
-            shapemap.draw(tabs["scores"], sections, o, out / "shape_map.png", title)
-            written.append("shape_map.png")
-        except ImportError:
-            typer.secho("no picture: matplotlib is not installed", fg=typer.colors.YELLOW)
-    else:
-        typer.secho(f"\nno map: {len(outlines)} closed outline(s), at least 3 are needed",
+    if len(fit) < 3:
+        typer.secho(f"\nno map: {len(fit)} closed outline(s), at least 3 are needed",
                     fg=typer.colors.YELLOW)
-    typer.echo(f"wrote {', '.join(f'{out}/{f}' for f in written)}")
+        return None
+    o, tabs = section.shape_map(fit, int(sec["landmarks"]), projected=extra)
+    typer.echo(f"\nPCA of {len(fit)} outlines, fitted on these"
+               + (f" ({len(extra)} more projected)" if extra else "") + ": "
+               + ", ".join(f"PC{i + 1} {v:.0%}" for i, v in enumerate(o.explained)))
+    title = (f"Fenestration cross-section at the CA plane, {o.k} arc-length points "
+             f"({sec['probe']} A probe, exit cut). PCA fitted on {len(fit)}"
+             + (f", {len(extra)} projected" if extra else "")
+             + ".\nColour = family of the nearest bundled reference (DIAMOND; a proxy "
+               "for queries)")
+    _draw_map(tabs["scores"], sections, o, out, title)
+    return tabs
 
 
 @app.command()
