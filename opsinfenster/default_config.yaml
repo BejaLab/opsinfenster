@@ -167,7 +167,10 @@ docking:
   # carries none is docked without it and flagged -- transplanting one from the
   # nearest reference is section 5 step 4 and is not implemented.
   keep_retinal: true
-  cpu: null                 # null: let smina use every core
+  # Threads per smina process. null leaves it to `--jobs` (`-j`, default 1), which is
+  # the knob to turn; a number here overrides `-j` for every run. Left unset smina takes
+  # every core on the machine, so no call site should pass None (2026-11-26, user).
+  cpu: null
 
 # Fenestration detection (PLAN.md section 5 step 5). A probe is traced along the
 # reference antennas' own routes through the groove, which are fixed in the XR frame,

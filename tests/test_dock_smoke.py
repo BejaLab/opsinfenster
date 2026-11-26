@@ -14,7 +14,7 @@ def test_zeaxanthin_redocks_into_kin4b8_as_pr_xr(tmp_path, frame, cfg, reference
     box, _ = Box.from_manifest(frame / "manifest.json")
     out = run.dock(smina_exe(), frame / "8I2Z_A_protein.pdb", frame / "8I2Z_A_K3I.sdf",
                    tmp_path / "zea.sdf", box,
-                   run.DockParams(exhaustiveness=8, num_modes=20, seed=123),
+                   run.DockParams(exhaustiveness=8, num_modes=20, seed=123, cpu=2),
                    log=tmp_path / "zea.log")
     scores = poses.score_poses(poses.read_sdf(out), references, backbone, anchor, ligand="ZEA")
     assigned = select.assign_orientations(scores, cfg["selection"]["max_orientation_rmsd"])
