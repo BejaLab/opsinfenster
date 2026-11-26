@@ -33,17 +33,22 @@ Commands that are not implemented say so and exit 3; they never pretend to have 
 
 ## Install
 
-Two conda prefixes, because smina is built against a 2023 boost and would drag the whole
-stack back with it (see the note in `environment-smina.yaml`). They never share a
-process — only a file path.
+One conda env, plus one script that adds smina to it:
 
 ```sh
-conda env create -f environment.yaml -p ./env
-conda env create -f environment-smina.yaml -p ./env-smina
+conda env create -f environment.yaml -p ./env      # or -n opsinfenster for a shared install
 conda activate ./env
-pip install -e .
+pip install -e .                                   # `pip install .` for a shared install
+scripts/install_smina.sh                           # into the active env; or pass its prefix
 opsinfenster doctor
 ```
+
+smina cannot be solved into the env itself: it is built against a 2023 boost and would
+drag the whole stack back with it (see the note in `environment-smina.yaml`). The script
+gives it a prefix of its own nested at `<env>/opt/smina` and puts `smina` and `obabel`
+launchers in `<env>/bin`, so they are on PATH whenever the env is active and are found
+from the interpreter's prefix when it is not. Removing the env removes smina; re-running
+the script refreshes it. It takes about a minute, once.
 
 `doctor` prints every external program it found, its version and where it came from, and
 says what a missing one disables:

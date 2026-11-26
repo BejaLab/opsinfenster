@@ -4,16 +4,16 @@
 # The lab CPU server's conda environment is read-only and has no smina, gnina, vina or
 # openbabel, and nothing may be installed there. Docking still runs: smina is a static-
 # enough C++ binary that it travels with the handful of shared objects it resolves
-# inside our own env-smina prefix, plus openbabel's plugin and data directories, which
+# inside our own smina prefix (<env>/opt/smina, from install_smina.sh), plus openbabel's plugin and data directories, which
 # it loads at run time through BABEL_LIBDIR / BABEL_DATADIR. ~46 MB in total, dropped
 # into the job directory, never installed.
 #
 # The binary needs GLIBC <= 2.17; the server has 2.31.
 #
-# Usage: scripts/make_smina_bundle.sh [PREFIX] [OUTDIR]     (defaults: ./env-smina, ./build/smina-bundle)
+# Usage: scripts/make_smina_bundle.sh [PREFIX] [OUTDIR]     (defaults: $CONDA_PREFIX/opt/smina or ./env/opt/smina, ./build/smina-bundle)
 set -euo pipefail
 
-PREFIX="$(cd "${1:-./env-smina}" && pwd)"
+PREFIX="$(cd "${1:-${CONDA_PREFIX:-./env}/opt/smina}" && pwd)"
 OUT="${2:-./build/smina-bundle}"
 BIN="$PREFIX/bin/smina"
 [ -x "$BIN" ] || { echo "no smina at $BIN" >&2; exit 1; }
