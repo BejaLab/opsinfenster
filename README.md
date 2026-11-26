@@ -22,7 +22,7 @@ Honest version, as of 2026-11-11:
 | `opsinfenster dock` | **works** — ensembles, smina, orientation classes, per-class report |
 | `opsinfenster run` | **works** — check, gate, then dock whatever passed |
 | `opsinfenster doctor` | **works** — which external tools were found and what each enables |
-| `opsinfenster fengeom` | **works, exploratory** — the cross-section of each open fenestration, its area and outline, and a PCA of the outlines fitted on the inputs (no bundled reference map yet) |
+| `opsinfenster fengeom` | **works, exploratory** — the cross-section of each open fenestration, its area and outline, and a PCA of the outlines fitted on the inputs (no bundled reference map yet); `-p` projects further structures onto it, and the map is drawn as `shape_map.png` |
 | clade call, TM3 motif, critical positions | not implemented (milestone 3) |
 | retinal pocket detection | not implemented (milestone 4) |
 | `calibrate`, `build-refs`, `report.xlsx` | not implemented (milestones 5–6) |

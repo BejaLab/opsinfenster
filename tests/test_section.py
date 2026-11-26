@@ -1,6 +1,8 @@
 """The cross-section of the fenestration and its outline (opsinfenster/section.py)."""
 
+import gemmi
 import numpy as np
+import pandas as pd
 import pytest
 from conftest import needs_usalign, usalign_exe
 
@@ -78,6 +80,25 @@ def test_a_fitted_outline_projects_onto_its_own_scores():
     assert o.project(outlines[3]) == pytest.approx(scores[3], abs=1e-6)
 
 
+
+def test_projected_outlines_sit_on_the_map_without_moving_it():
+    a = np.linspace(0, 2 * np.pi, 300, endpoint=False)
+    rng = np.random.default_rng(1)
+    outlines = {f"m{i}": np.column_stack([(2 + rng.normal(0, .2)) * np.cos(a),
+                                          (3 + rng.normal(0, .3)) * np.sin(a)])
+                for i in range(8)}
+    alone, _ = section.shape_map(outlines, 64)
+    o, t = section.shape_map(outlines, 64, projected={"copy_of_m3": outlines["m3"]})
+    assert o.components == pytest.approx(alone.components)              # the fit is unchanged
+    sc = t["scores"].set_index("query")
+    assert not sc.loc["copy_of_m3", "fitted"] and sc.loc["m3", "fitted"]
+    assert sc.loc["copy_of_m3", ["PC1", "PC2"]].tolist() == pytest.approx(
+        sc.loc["m3", ["PC1", "PC2"]].tolist(), abs=1e-3)
+    near = t["nearest"].set_index(["query", "rank"])
+    assert near.loc[("copy_of_m3", 1), "neighbour"] == "m3"             # neighbours are fitted
+    assert near.loc[("copy_of_m3", 1), "rms_distance"] == pytest.approx(0.0, abs=1e-3)
+    assert "copy_of_m3" not in set(t["nearest"].neighbour)
+
 @pytest.fixture(scope="module")
 def kin4b8_model(frame, tmp_path_factory):
     if not usalign_exe():
@@ -117,12 +138,46 @@ def test_the_map_writes_its_tables(cfg, frame, tmp_path):
 
     models = resources.af3_models(AF3)
     inputs = [str(models[n]) for n in ("Kin4B8_WT", "SrXR", "NM-R1", "HsBR")]
-    r = CliRunner().invoke(app, ["fengeom", *inputs, "-o", str(tmp_path)])
+    r = CliRunner().invoke(app, ["fengeom", *inputs, "-p", str(models["HeimdallR1"]),
+                                 "-o", str(tmp_path)])
     assert r.exit_code == 0, r.output
-    import pandas as pd
     sec = pd.read_csv(tmp_path / "sections.tsv", sep="\t").set_index("query")
     assert sec.loc["HsBR", "section"] != sec.loc["HsBR", "section"]   # NaN: gate stops it
     assert (sec.drop("HsBR").section == "closed").all()
-    assert len(pd.read_csv(tmp_path / "scores.tsv", sep="\t")) == 3
+    assert sec.drop("HsBR").at_160.str.fullmatch("[A-Z]").all()
+    assert not sec.loc["HeimdallR1", "fitted"]
+    scores = pd.read_csv(tmp_path / "scores.tsv", sep="\t").set_index("query")
+    assert len(scores) == 4 and scores.fitted.sum() == 3
+    if "binder" in sec.columns:                                       # DIAMOND was found
+        assert sec.loc[["Kin4B8_WT", "SrXR", "NM-R1", "HeimdallR1"], "binder"].all()
+        assert not sec.loc["HsBR", "binder"]
     near = pd.read_csv(tmp_path / "nearest.tsv", sep="\t")
-    assert set(near["query"]) == {"Kin4B8_WT", "SrXR", "NM-R1"}
+    assert set(near["query"]) == {"Kin4B8_WT", "SrXR", "NM-R1", "HeimdallR1"}
+    assert set(near["neighbour"]) <= {"Kin4B8_WT", "SrXR", "NM-R1"}
+
+
+def test_reference_table_names_and_what_a_structure_carries():
+    from opsinfenster import shapemap
+
+    table, bundled = shapemap.reference_structures(), shapemap.bundled_references()
+    # one name per protein across the reference table and the AF3 set (2026-11-22)
+    for name in ("SrXR", "Kin4B8_WT", "psXR", "GR", "HeimdallR1", "HsBR", "HsHR", "aR2", "NpHR"):
+        assert name in set(table.name) and name in bundled
+    codes = shapemap.carotenoid_codes()
+    assert codes["SXN"] == "salinixanthin"
+    # the table's carotenoid is the one in the entry, as the PDB survey found it: no GR
+    # (6NWD) complex exists, though GR binds echinenone (fixed 2026-11-22)
+    survey = (pd.read_csv(resources.data_path("pdb_candidates.tsv"), sep="\t", dtype=str)
+              .groupby("pdb_id").carotenoid.first())
+    def known(v):
+        return v if isinstance(v, str) else None
+
+    for pdb, car in table.carotenoid.items():
+        assert known(car) == known(survey.get(pdb)), pdb
+    st = io.read_structure(resources.af3_models(AF3)["GR"])
+    chain = io.pick_chain(st)
+    assert shapemap.is_model(st, chain) and shapemap.bound_carotenoid(st, codes) is None
+    exp = gemmi.ExperimentInfo()
+    exp.method = "X-RAY DIFFRACTION"
+    st.meta.experiments = [exp]
+    assert not shapemap.is_model(st, chain)
