@@ -6,9 +6,17 @@ plus the fenestration itself -- as a channel through the wall in the query's own
 (``opsinfenster.channel``, which the gate uses by default) and as the probe along the
 reference routes (``opsinfenster.fenestration``) -- and the gate of step 6.
 
-What is **not** here yet, and is milestone 3: the clade call (DIAMOND against the
-bundled representative set), the TM3 motif, the critical positions and the pocket.
-``check`` says so rather than implying a structure passed tests that never ran.
+The **clade call** arrived 2026-11-26 (``opsinfenster.clade``: DIAMOND against the
+bundled atlas representatives) and with it the **PR-XR candidacy call** below. What is
+still **not** here, and is the rest of milestone 3: the TM3 motif, the critical positions
+and the pocket. ``check`` says so rather than implying a structure passed tests that
+never ran.
+
+**Candidacy is not the gate.** Whether a structure is a PR-XR protein with a small
+residue at XR 156 decides what is placed on the bundled shape map of PLAN.md section 9;
+it does not decide what is docked. The gate is unchanged (2026-11-26, user), so a
+fenestrated protein from outside the clade is still docked, and still reported as what
+it is.
 
 **The gate** is the one thing in this pipeline that stops work rather than annotating it,
 so it is deliberately narrow. Three conditions skip docking (PLAN.md section 5 step 6,
@@ -34,6 +42,7 @@ import gemmi
 import numpy as np
 
 from opsinfenster import align, channel, fenestration
+from opsinfenster import clade as clade_mod
 
 FENESTRATION_POSITION = 156      # XR numbering, = BR 138
 RETINAL_LYSINE = 240             # XR numbering, = BR 216
@@ -121,6 +130,46 @@ class Gate:
         return "; ".join(self.reasons) if self.reasons else "passed"
 
 
+@dataclass(frozen=True)
+class Candidate:
+    """Is this a PR-XR protein with a small residue at XR 156 (PLAN.md section 5 step 3)?
+
+    ``passed`` is **tri-state**: True, False, or None when a condition could not be
+    measured at all -- no DIAMOND, no residue aligned to 156, or a clade call too far
+    from anything the atlas knows. None is not a failure and must not be reported as
+    one: the honest statement is that the question was not answered.
+    """
+
+    passed: bool | None
+    reasons: tuple[str, ...] = ()
+
+    def why(self) -> str:
+        if self.passed:
+            return "PR-XR, small residue at 156"
+        head = "not determined" if self.passed is None else "no"
+        return f"{head}: {'; '.join(self.reasons)}" if self.reasons else head
+
+
+def candidacy(xr156: str | None, call: clade_mod.Call | None, cfg: dict) -> Candidate:
+    """The two conditions of ``candidate`` in the config, kept apart from the gate."""
+    pos, residues = int(cfg["position"]), [str(r) for r in cfg["residues"]]
+    failed, unknown = [], []
+    if cfg["require_clade"]:
+        if call is None:
+            unknown.append("the clade was not called (DIAMOND was not found)")
+        elif call.is_pr_xr is None:
+            unknown.append(f"the clade is uncertain -- {call.why()}")
+        elif not call.is_pr_xr:
+            failed.append(f"outside the PR-XR clade -- {call.why()}")
+    if xr156 is None:
+        unknown.append(f"no residue aligned to XR {pos}")
+    elif xr156 not in residues:
+        failed.append(f"XR {pos} is {xr156}, not one of {'/'.join(residues)}")
+    if failed:
+        return Candidate(False, tuple(failed + unknown))
+    return Candidate(None, tuple(unknown)) if unknown else Candidate(True)
+
+
 @dataclass
 class Checks:
     name: str
@@ -141,9 +190,12 @@ class Checks:
     retinal_lysine: str | None              # the query residue aligned to XR 240
     gate: Gate
     flags: tuple[str, ...] = field(default_factory=tuple)
+    clade: clade_mod.Call | None = None      # None: DIAMOND was not available
+    candidate: Candidate = Candidate(None, ("the candidacy call was not run",))
 
     def row(self) -> dict:
         """One flat row for ``checks.tsv``."""
+        best = self.clade.best if self.clade is not None else None
         return {"query": self.name, "chain": self.chain,
                 "tm_to_frame": self.tm_to_frame, "rmsd_to_frame": self.rmsd_to_frame,
                 "retinal_in": self.retinal_in,
@@ -164,6 +216,15 @@ class Checks:
                 f"xr{self.turn_position}": self.turn_residue,
                 f"xr{self.turn_position}_query_number": self.turn_query_number,
                 "retinal_lysine": self.retinal_lysine,
+                "clade": (None if self.clade is None else
+                          "uncertain" if self.clade.is_pr_xr is None else
+                          "PR-XR" if self.clade.is_pr_xr else "not PR-XR"),
+                "clade_family": None if best is None else best.family,
+                "clade_record": None if best is None else best.record,
+                "clade_pident": None if best is None else best.pident,
+                "clade_margin": None if self.clade is None else self.clade.margin,
+                "candidate": self.candidate.passed,
+                "candidate_why": self.candidate.why(),
                 "gate_passed": self.gate.passed, "gate": self.gate.why(),
                 "flags": "; ".join(self.flags) or None}
 
@@ -206,8 +267,14 @@ def gate(completeness: dict[str, float], fen: fenestration.Fenestration,
 def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignment,
            retinal_in: str | None, frame: gemmi.Structure,
            routes: list[fenestration.Route], spans: dict[str, tuple[int, int]],
-           cfg: dict) -> Checks:
-    """Everything `check` knows about one structure, already superposed into the frame."""
+           cfg: dict, clade: clade_mod.Call | None = None) -> Checks:
+    """Everything `check` knows about one structure, already superposed into the frame.
+
+    ``clade`` is the call made for this structure's sequence (``opsinfenster.clade``),
+    searched for every query in one batch by ``dock.pipeline.assess``; None means
+    DIAMOND was not available, and the candidacy call then says "not determined" rather
+    than failing the structure.
+    """
     completeness = tm_completeness(aln, spans)
     dev = helix_deviations(receptor, chain, frame, aln, spans)
     per_helix = {h: rmsd(d) for h, d in dev.items()}
@@ -220,6 +287,10 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
         chan, chan_missing = None, str(e).strip("'\"")
     at156 = mapping.get(FENESTRATION_POSITION)
     at_lys = mapping.get(RETINAL_LYSINE)
+    # Read the candidacy residue at the position the config names, which is 156 by
+    # default but need not be: the message and the residue must come from the same place.
+    cand_at = mapping.get(int(cfg["candidate"]["position"]))
+    at_candidate = cand_at.aa if cand_at else None
     turn_pos = int(cfg["fenestration"]["turn_position"])
     at_turn = mapping.get(turn_pos)
     binder_res = [str(r) for r in cfg["fenestration"]["turn_binder_residues"]]
@@ -266,4 +337,5 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                   turn_pos, at_turn.aa if at_turn else None,
                   at_turn.num if at_turn else None,
                   at_lys.label() if at_lys else None,
-                  gate(completeness, fen, cfg["gate"], chan), tuple(flags))
+                  gate(completeness, fen, cfg["gate"], chan), tuple(flags),
+                  clade=clade, candidate=candidacy(at_candidate, clade, cfg["candidate"]))

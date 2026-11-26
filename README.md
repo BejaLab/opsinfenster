@@ -14,16 +14,17 @@ The reasoning, the measurements and every threshold's provenance live in
 
 ## Status
 
-Honest version, as of 2026-11-11:
+Honest version, as of 2026-11-26:
 
 | | |
 |---|---|
-| `opsinfenster check` | **works** — TM completeness, fenestration, XR 156, XR 160, the retinal lysine, the gate, fenestration snapshots |
+| `opsinfenster check` | **works** — TM completeness, fenestration, XR 156, XR 160, the retinal lysine, the PR-XR clade and candidacy call, the gate, fenestration snapshots, and the cross-section of every structure's opening |
 | `opsinfenster dock` | **works** — ensembles, smina, orientation classes, per-class report |
 | `opsinfenster run` | **works** — check, gate, then dock whatever passed |
 | `opsinfenster doctor` | **works** — which external tools were found and what each enables |
-| `opsinfenster fengeom` | **works, exploratory** — the cross-section of each open fenestration, its area and outline, and a PCA of the outlines fitted on the inputs (no bundled reference map yet); `-p` projects further structures onto it, and the map is drawn as `shape_map.png` |
-| clade call, TM3 motif, critical positions | not implemented (milestone 3) |
+| `opsinfenster fengeom` | **works** — the cross-section of each fenestration, its area and outline, and where it sits on a bundled reference map (`--base af3` or `--base all`, fitted once); `--base inputs` keeps the exploratory fit-on-the-inputs mode, with `-p` to project |
+| clade call | **works** — DIAMOND against 52 053 atlas representatives bundled with the package; no network, no database |
+| TM3 motif, critical positions | not implemented (the rest of milestone 3) |
 | retinal pocket detection | not implemented (milestone 4) |
 | `calibrate`, `build-refs`, `report.xlsx` | not implemented (milestones 5–6) |
 
@@ -52,11 +53,17 @@ says what a missing one disables:
 | **USalign** | superposition into the XR frame; everything else depends on it |
 | **smina** | docking |
 | **obabel** | the rigid-chain ligand PDBQT (ships inside smina's prefix) |
-| diamond | the clade call (milestone 3) |
+| diamond | the PR-XR clade call, and the reference labels on the shape map |
 | PyMOL | fenestration snapshots (skipped with a note when missing) |
 | fpocket | pocket detection (milestone 4) |
 
 `check` needs US-align alone, so it runs on a machine with no docking software at all.
+
+**The first clade call is slower.** The 52 053 atlas representatives ship as a gzipped
+FASTA; the DIAMOND databases built from them go to a cache (`$OPSINFENSTER_CACHE`, else
+`$XDG_CACHE_HOME/opsinfenster`) on first use, keyed by the content of the set and the
+DIAMOND version, and every later run reuses them. Nothing is fetched, ever — the atlas
+is not contacted at run time.
 
 ## Quick start
 
@@ -69,6 +76,9 @@ opsinfenster check *.cif -o out
 
 # docking only, for structures already checked elsewhere
 opsinfenster dock my_model.cif -o out -L ZEA -L LUT
+
+# the shape of the opening, and where it sits among the references
+opsinfenster fengeom *.cif -o out --base af3
 ```
 
 Useful options: `-L/--ligand` restricts the carotenoid panel, `--chain` picks a chain,
@@ -88,6 +98,8 @@ another ~3–6 min per carotenoid, once per run. Use `-L` while exploring.
 | `calls.tsv` | query | whether it was docked and why not, the plausible classes, the leader, the margin, whether they are separated |
 | `classes.tsv` | query × orientation class | pose count, best affinity and RMSD, which reference it matched, the gap to the leader |
 | `poses.tsv.gz` | pose | every pose with its class assignment and distances to every reference |
+| `sections.tsv`, `outlines.tsv`, `sections.png` | query (`check`, `run`, `fengeom`) | the cross-section of the opening in the structure's own CA plane at XR 156/160/204: its status, area, what was cut as the exit, and the outline itself. Measured whatever the gate decides — a shut groove has a cross-section too, a much smaller one |
+| `scores.tsv`, `axes.tsv`, `nearest.tsv`, `shape_map.png` | reference and query (`fengeom`) | where each structure sits on the reference map, the variance each axis explains, and each query's nearest references by the distance between outlines |
 
 plus `receptors/`, `conformers/`, `docking/` and a `run.json` recording the parameters
 the directory was built with. Nothing is reused silently: a rerun regenerates
@@ -146,6 +158,27 @@ to measure distance from SrXR — which *is* the frame — so it tracked family 
 readability and rejected proteorhodopsins as a family, including canonical GPR and BPR;
 and all seven structures it ever rejected were read correctly as closed anyway. It is
 reported and flagged now, never a reason to stop.
+
+### Is it a PR-XR protein at all? The candidacy call
+
+A separate question from the gate, and deliberately not merged with it. A **candidate**
+is a protein of the PR-XR clade carrying **G or A at XR 156**:
+
+- **the clade** comes from a DIAMOND search against 52 053 atlas representatives
+  bundled with the package — the PR-XR-like and the other classes as two databases, one
+  hit each, so the best hit on each side always comes back and a near-tie shows. Below
+  30 % identity to everything the answer is *uncertain*, not negative: the query is
+  outside what the atlas knows. Identity to the bundled reference *structures* cannot
+  do this job — a real clade member has been seen at 28.6 % (PLAN.md §11);
+- **G or A at 156**: every one of the twelve known binders carries G there and every
+  known non-binder carries W, Y or F. No bundled structure carries A; it is admitted as
+  the only other residue small enough to leave the groove open.
+
+It is **not** the gate. A protein that fails candidacy is still docked and still
+reported — what candidacy decides is which structures `fengeom` places on the reference
+map, where the axes are a comparison between antenna grooves and mean nothing for a
+protein of another kind. The call is three-valued: without DIAMOND, or with no residue
+aligned to 156, it is *not determined* rather than "no".
 
 ### The second residue of the opening, XR 160
 
@@ -261,6 +294,29 @@ rule reports, and it is the claim the data support. Note also that the NQ class 
 a **single** reference, 9JOW, which is itself NM-R3 — so "NQ" currently means "resembles
 9JOW", and the per-class table always names the reference it matched.
 
+### The shape of the opening, and the map
+
+`fengeom` cuts the fenestration in the plane of the query's own CAs at XR 156/160/204 —
+the same frame the channel uses — and traces the outline of the space a 1.2 Å probe
+reaches there, with the start of the exit towards the lipid cut away. That outline
+becomes 64 points spaced by arc length, and the points are the descriptor.
+
+The map those outlines sit on is **fitted once and bundled**, so two people get the same
+picture of the same references rather than one that shifts with whatever was passed in:
+
+| `--base` | fitted on | references |
+|---|---|---|
+| `af3` (default) | the natural wild-type AlphaFold 3 models | 35 |
+| `all` | those plus the experimental entries of the curated table | 48 |
+
+Two bases rather than one because a structure and its own model sit measurably apart
+along PC1 — by method more than by antenna, and relaxing both the same way does not
+close the gap (PLAN.md §9). `--base inputs` keeps the old exploratory behaviour, a fit
+on whatever you pass, and says so. Only PR-XR candidates are placed; `--place-all`
+overrides it. A map records the section parameters it was built with and refuses a query
+measured under others, because an outline taken with a different probe is not the same
+measurement.
+
 ## Configuration
 
 Everything tunable is in `opsinfenster/default_config.yaml`, with the provenance of each
@@ -277,8 +333,8 @@ Unknown keys are an error, so a typo cannot silently fall back to a default.
 Built once and shipped inside the package (`opsinfenster/data/`), never fetched at run
 time: the XR (3DDL) frame with the eight reference antennas and the shared docking box,
 the carotenoid panel, the XR transmembrane spans, the curated reference structures and
-critical positions, AlphaFold 3 models of every reference, and the fenestration
-calibration table. `scripts/build_*.py` and `scripts/measure_*.py` regenerate each of
+critical positions, AlphaFold 3 models of every reference, the fenestration
+calibration table, the 52 053 atlas clade representatives and the two fitted shape maps. `scripts/build_*.py` and `scripts/measure_*.py` regenerate each of
 them; `scripts/exp_*.py` are the experiments PLAN.md cites.
 
 ## Development

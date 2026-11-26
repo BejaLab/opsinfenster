@@ -12,8 +12,10 @@ Three commands share these stages, and differ only in which they run:
    (``docking.keep_retinal``; measured 2026-11-09 to matter). The anchor that orients a
    carotenoid is read from the reference frame, never from the query.
 2. **Check.** Per-TM completeness, the fenestration bottleneck, the residue at XR 156
-   and the retinal lysine (``opsinfenster.checks``). Milestone 3 -- clade, TM3 motif,
-   critical positions -- is not here yet and is reported as not run.
+   and the retinal lysine (``opsinfenster.checks``), plus the PR-XR clade call, made for
+   every query in **one** DIAMOND batch (``opsinfenster.clade``) because the database is
+   what costs, not the query. What is still milestone 3: the TM3 motif and the critical
+   positions.
 3. **Gate.** Only three conditions skip docking: no fenestration, TM5 incomplete, TM6
    incomplete. Everything else flags. `run` enforces it; `check` reports what it would
    have decided; `dock` does not consult it, because by its contract the checks already
@@ -41,7 +43,7 @@ import gemmi
 import numpy as np
 import pandas as pd
 
-from opsinfenster import align, checks, fenestration, io, resources
+from opsinfenster import align, checks, clade, fenestration, io, resources, section
 from opsinfenster.dock import confs, flex, poses, prep, run, select
 from opsinfenster.dock.box import Box
 
@@ -166,14 +168,37 @@ def prepare(inputs: list[Path], out: Path, cfg: dict, data: FrameData, usalign: 
     return queries
 
 
+def sequences(queries: list[Query]) -> dict[str, str]:
+    """The one-letter sequence of each query's chain, as the clade call searches it."""
+    out = {}
+    for q in queries:
+        st = io.read_structure(q.receptor.path)
+        out[q.name] = "".join(r.aa for r in align.chain_residues(st, q.receptor.chain))
+    return out
+
+
+def clade_calls(queries: list[Query], diamond: Path | None,
+                log: Callable[[str], None] = print) -> dict:
+    """One DIAMOND batch for every query, or nothing when DIAMOND is not there."""
+    if diamond is None:
+        log("no clade call: DIAMOND was not found (`opsinfenster doctor`)")
+        return {}
+    return clade.call(sequences(queries), diamond)
+
+
 def assess(queries: list[Query], cfg: dict, data: FrameData,
-           log: Callable[[str], None] = print) -> None:
-    """Fill in each query's checks, in place."""
+           log: Callable[[str], None] = print, diamond: Path | None = None) -> None:
+    """Fill in each query's checks, in place.
+
+    ``diamond`` enables the clade call and with it the PR-XR candidacy call; without it
+    both are reported as not determined, and nothing else changes.
+    """
+    calls = clade_calls(queries, diamond, log)
     for q in queries:
         st = io.read_structure(q.receptor.path)
         q.checks = checks.assess(q.name, st, q.receptor.chain, q.alignment,
                                  q.receptor.retinal_in, data.frame, data.routes,
-                                 data.spans, cfg)
+                                 data.spans, cfg, clade=calls.get(q.name))
         c = q.checks
         chan = ("-" if c.channel is None else "none" if c.channel.radius is None
                 else f"{c.channel.radius:.2f} A")
@@ -181,6 +206,54 @@ def assess(queries: list[Query], cfg: dict, data: FrameData,
             f"(via {c.fenestration.route}), TM5-6 RMSD "
             f"{'-' if c.tm56_rmsd is None else format(c.tm56_rmsd, '.2f')} A "
             f"-> gate {c.gate.why()}")
+
+
+def measure_sections(queries: list[Query], cfg: dict,
+                     log: Callable[[str], None] = print) -> tuple[pd.DataFrame, dict]:
+    """The CA-plane cross-section of every query, **gate or no gate** (PLAN.md section 9).
+
+    The shape of the opening is a description, not a test, so it is measured for any
+    rhodopsin that can be put in the frame (2026-11-26, user) -- where `fengeom` once
+    measured only what passed the gate. What a shut structure gives is a small region or
+    none, and the status column says which; what no structure gives is a section without
+    the CA frame, so a query missing one of XR 156, 160 and 204 is reported as having no
+    frame rather than measured in a frame built from something else.
+
+    Returns one row per query and the outlines of those that closed, by name.
+    """
+    sec = cfg["section"]
+    rows, outlines = [], {}
+    for q in queries:
+        c = q.checks
+        st = io.read_structure(q.receptor.path)
+        mapping = q.alignment.mapping()
+        at160 = mapping.get(int(sec["positions"][1]))
+        row = {"query": q.name, "candidate": c.candidate.passed, "gate": c.gate.why(),
+               "channel_radius": c.row()["channel_radius"],
+               "at_156": c.xr156, "at_160": None if at160 is None else at160.aa,
+               "section": None, "area": None, "removed_as_exit": None}
+        if c.channel is None:
+            row["section"] = "no frame"
+        else:
+            s = section.measure(st, q.receptor.chain, mapping, sec, c.channel.frame)
+            row.update(section=s.status,
+                       area=None if s.area is None else round(s.area, 2),
+                       removed_as_exit=None if s.removed is None else round(s.removed, 2))
+            if s.closed:
+                outlines[q.name] = s.outline
+        rows.append(row)
+        log(f"{q.name}: " + (f"{row['section']}, area {row['area']} A2"
+                             + (f" ({row['removed_as_exit']} A2 cut as exit)"
+                                if row["removed_as_exit"] else "")
+                             if row["area"] is not None else f"no section: {row['section']}"))
+    return pd.DataFrame(rows), outlines
+
+
+def outline_table(outlines: dict) -> pd.DataFrame:
+    """Every outline as a closed polyline in its own CA frame: query, point, x, y."""
+    return pd.DataFrame([{"query": n, "point": i, "x": round(float(x), 3),
+                          "y": round(float(y), 3)}
+                         for n, o in outlines.items() for i, (x, y) in enumerate(o)])
 
 
 def build_ensembles(cfg: dict, out: Path, obabel: Path, ligands: dict[str, Path],

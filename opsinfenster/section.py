@@ -188,12 +188,26 @@ def configurations(outlines: list[np.ndarray], k: int, iterations: int = 4
     """Slid landmarks for every outline, (n, k, 2), and their consensus, (k, 2).
 
     Each start slides to the current mean, the mean is recomputed, ``iterations`` times.
+
+    The configurations returned are slid against the consensus returned, not against the
+    mean of the iteration before it (2026-11-26): what a bundled map stores is then the
+    shapes and the target they were matched to, rather than two means one step apart.
+
+    This does **not** make a configuration a fixed point of ``Ordination.project``.
+    ``landmarks`` resamples by arc length from whatever polygon it is given, so passing a
+    k-point configuration back in traces the chords between those k points rather than
+    the outline they came from, and the start is chosen again from the centroid. The
+    round trip is approximate by construction -- about 0.2 A, 0.15 PC units on the
+    bundled bases -- and a query is projected from its outline, where the question does
+    not arise.
     """
     X = np.array([landmarks(o, k) for o in outlines])
+    consensus = X.mean(axis=0)
     for _ in range(iterations):
-        mean = X.mean(axis=0)
-        X = np.array([slide(o, mean, k) for o in outlines])
-    return X, X.mean(axis=0)
+        X = np.array([slide(o, consensus, k) for o in outlines])
+        consensus = X.mean(axis=0)
+    X = np.array([slide(o, consensus, k) for o in outlines])
+    return X, consensus
 
 
 @dataclass(frozen=True)

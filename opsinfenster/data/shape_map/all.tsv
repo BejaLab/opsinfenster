@@ -1,0 +1,49 @@
+query	PC1	PC2	PC3	name	family	binder	carotenoid	method	resolution	kind	area	removed_as_exit	at_156	at_160
+AAP5_XR	-5.6619	-1.001	-0.6664	AAP5_XR	XR	True		AlphaFold 3		model	29.0	0.0	G	A
+ABL4_WT	8.7213	-3.1963	1.1109	ABL4_WT	PR	False		AlphaFold 3		model	11.18	0.0	F	M
+APR_WT	3.9601	-0.5542	2.9401	APR_WT	PR	False		AlphaFold 3		model	13.23	1.6	F	M
+ActR_13023	-5.1577	-1.7739	0.5561	ActR_13023	XR	True		AlphaFold 3		model	27.43	0.0	G	T
+BPR_WT	3.7722	1.0573	3.0813	BPR_WT	PR	False		AlphaFold 3		model	12.26	2.59	F	M
+EinA29G6	-5.6837	-1.1749	-0.0705	EinA29G6	PR	True		AlphaFold 3		model	27.97	0.0	G	G
+F1VXN1_WT	9.5176	-0.1355	-1.4415	F1VXN1_WT	XR	False		AlphaFold 3		model	9.25	0.0	W	M
+FcR1_WT	8.8022	0.7265	-1.6665	FcR1_WT	XR	False		AlphaFold 3		model	9.27	0.0	W	M
+GPR_WT	-2.5029	4.3111	3.1398	GPR_WT	PR	False		AlphaFold 3		model	15.77	0.0	F	C
+KR1	-6.0006	-0.8227	-0.1471	KR1	PR	True		AlphaFold 3		model	28.06	0.0	G	G
+Med12_WT	8.9445	2.7849	-1.8028	Med12_WT	PR	False		AlphaFold 3		model	7.88	0.0	W	M
+OR1_WT	9.5923	0.4238	-1.424	OR1_WT	XR	False		AlphaFold 3		model	8.73	0.0	W	M
+PGr1_WT	9.2546	0.3017	-1.6641	PGr1_WT	XR	False		AlphaFold 3		model	9.31	0.0	W	M
+PalE6_WT	8.4431	-0.9702	1.0559	PalE6_WT	PR	False		AlphaFold 3		model	9.97	0.0	F	M
+PngR_WT	7.8428	1.1584	-1.7257	PngR_WT	XR	False		AlphaFold 3		model	10.06	0.0	W	M
+Pyro-XR_WT	8.8885	0.8825	-1.7127	Pyro-XR_WT	XR	False		AlphaFold 3		model	9.0	0.0	W	M
+RS29_WT	-2.0455	5.0972	3.0376	RS29_WT	PR	False		AlphaFold 3		model	14.31	0.0	F	C
+Tara76_WT	7.9541	-3.0362	0.3045	Tara76_WT	PR	False		AlphaFold 3		model	12.38	0.0	F	M
+TsPR	-6.0003	-1.0474	-0.2731	TsPR	PR	True		AlphaFold 3		model	28.73	0.11	G	G
+VsPR_WT	8.5857	-3.464	0.4889	VsPR_WT	PR	False		AlphaFold 3		model	11.99	0.0	F	M
+XR34_WT	9.5461	1.0959	-1.5287	XR34_WT	XR	False		AlphaFold 3		model	8.37	0.0	W	M
+ASR	-6.139	11.0817	-0.9125	ASR	XeR	False		AlphaFold 3		model	16.47	0.0	Y	V
+DeNaR	-5.0757	-1.7576	-0.6005	DeNaR	NQ	False		AlphaFold 3		model	28.26	0.0	G	S
+ESR_WT	-2.7478	4.5779	3.4234	ESR_WT	PR-XR-like_rhodopsins_6	False		AlphaFold 3		model	14.85	0.0	Y	C
+GR	-5.714	-1.4778	0.2062	GR	XR	True		AlphaFold 3		model	28.55	0.0	G	T
+HeimdallR1	-7.2795	0.808	-0.984	HeimdallR1	HeimdallRs	True		AlphaFold 3		model	29.36	0.11	G	G
+HsBR	13.7667	1.3278	0.0694	HsBR	BR	False		AlphaFold 3		model	3.67	0.0	W	T
+Kin4B8_WT	-3.6296	-2.7726	0.6474	Kin4B8_WT	XR	True		AlphaFold 3		model	25.45	0.0	G	T
+MACR_WT	7.8175	-4.6047	1.0308	MACR_WT	MACR	False		AlphaFold 3		model	13.99	0.0	F	M
+NM-R1	-7.2262	-0.2261	-0.0587	NM-R1	PR	True		AlphaFold 3		model	29.38	0.02	G	G
+NM-R3	-5.2562	-0.7543	-0.2068	NM-R3	NQ	True		AlphaFold 3		model	27.22	0.0	G	T
+PsPR_WT	3.8074	-1.2336	2.0985	PsPR_WT	PR	False		AlphaFold 3		model	14.58	1.35	F	M
+SrXR	-4.9039	-1.7109	0.5347	SrXR	XR	True		AlphaFold 3		model	27.11	0.0	G	T
+aR2	13.2023	2.1513	-0.3364	aR2	BR	False		AlphaFold 3		model	3.78	0.0	W	T
+psXR	-5.8083	-1.3289	-0.1175	psXR	XR	True		AlphaFold 3		model	28.89	0.0	G	T
+3DDL	-3.5619	-2.0695	-0.159	SrXR	XR	True	salinixanthin	X-ray	1.90	experimental	25.74	0.0	G	T
+8I2Z	-5.4159	-3.1487	-0.575	Kin4B8_WT	XR	True	zeaxanthin	EM	2.30	experimental	30.89	0.0	G	T
+9WFA	-7.2049	-2.1039	-0.4452	psXR	XR	True	lutein	EM	2.64	experimental	33.44	0.0	G	T
+6NWD	-4.1748	-2.6346	-0.0801	GR	XR	True		X-ray	2.00	experimental	27.74	0.0	G	T
+9JOU	-10.1316	0.2662	-2.8818	NM-R1_zea	PR	True	zeaxanthin	EM	2.46	experimental	36.74	0.09	G	G
+9JOV	-10.9048	0.9546	-1.5381	NM-R1_myx	PR	True	myxol	EM	2.27	experimental	36.7	0.25	G	G
+9JOW	-6.7038	-1.5193	-0.061	NM-R3_myx	NTQ	True	myxol	EM	2.48	experimental	31.12	0.0	G	T
+9JOX	-7.3237	-1.8205	0.5298	NM-R3_apo	NTQ	True		EM	2.50	experimental	31.86	0.02	G	T
+5B2N	-4.1504	-1.8152	0.0326	NM-R3_xray	NTQ	True		X-ray	1.58	experimental	26.59	0.0	G	T
+9JTQ	-8.9492	1.2649	-0.9262	HeimdallR1	HeimdallR	True		X-ray	2.00	experimental	31.18	0.34	G	G
+3X3B	-5.4639	-1.2768	0.1094	DeNaR	NaR	False		X-ray	2.30	experimental	26.86	0.0	G	S
+1XIO	-4.0434	8.1514	-0.6829	ASR	ASR	False		X-ray	2.00	experimental	16.63	0.0	Y	V
+1C3W	12.4421	1.0085	0.2916	HsBR	BR	False		X-ray	1.55	experimental	4.86	0.0	W	T

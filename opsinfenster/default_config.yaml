@@ -266,6 +266,26 @@ section:
   exit_cut: 1.0
   landmarks: 64               # points by arc length (32 and 128 give the same map)
 
+# The PR-XR candidacy call (PLAN.md section 5 step 3, 2026-11-26, user): is this a
+# protein of the kind the tool is about at all? Two conditions, both about what the
+# protein IS rather than how its groove looks: it belongs to the PR-XR clade, and it
+# carries a small residue at XR 156.
+#
+# **It is not the docking gate.** The gate below still stops exactly the three things of
+# step 6 and is unchanged; this call decides which structures are placed on the bundled
+# shape map of section 9, and is reported beside the checks for everything else.
+#
+# G or A at 156: every one of the twelve bundled antenna binders carries **G** there
+# (Das et al.'s conserved glycine, Kin4B8 G153 = XR G156), and every known non-binder
+# carries W, Y or F. **No bundled structure carries A at 156**, so alanine is admitted
+# on chemical grounds -- it is the only other residue small enough to leave the groove
+# open -- and not on measured ones. Distinct from `fenestration.turn_binder_residues`,
+# which is T/G/A at XR 160, one helical turn along TM5.
+candidate:
+  require_clade: true
+  position: 156             # XR numbering (= BR 138)
+  residues: [G, A]
+
 # Docking gate (PLAN.md section 5 step 6): only these three skip docking.
 gate:
   require_fenestration: true

@@ -48,6 +48,12 @@ opsinfenster = [
     "default_config.yaml",
     "data/*.tsv",
     "data/*.yaml",
+    # The clade representative set (6.5 MB gzipped, PLAN.md section 4) and the bundled
+    # shape maps. The DIAMOND database is NOT shipped -- its format is tied to the
+    # DIAMOND version -- and is built into a user cache on first use.
+    "data/clade_representatives.faa.gz",
+    "data/shape_map/*.json",
+    "data/shape_map/*.tsv",
     "data/reference_frame/*",
     "data/ligands/*",
     "data/af3/README.md",

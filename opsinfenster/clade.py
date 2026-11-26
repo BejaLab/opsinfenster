@@ -1,0 +1,192 @@
+"""The PR-XR clade call: DIAMOND against the bundled atlas representatives (PLAN.md section 4).
+
+The scope of this tool is the PR-XR clade, so the only question is whether a query
+belongs -- not which family it is. **Neither structure nor the bundled references can
+answer it.** TM-score is flat at 0.70-0.85 across all microbial rhodopsins, and identity
+to the bundled reference structures was falsified by the first external query:
+`LC531_RS14850` (*Hymenobacter psoromatis*, atlas family P6) is a genuine PR-XR-like
+member at 28.6% identity to every reference, below every out-group threshold, and the
+atlas matched it at 100% (PLAN.md section 11). So the call is made against a set drawn
+from the atlas at build time (`scripts/build_clade_set.py`) and bundled with the
+package; the atlas is never contacted at run time.
+
+**The set** is one representative per 50% protein cluster, for every class: 52 053
+rhodopsin domains, of which 27 020 are PR-XR-like (2026-11-26, user, who chose the
+smaller of the two sets PLAN.md section 4 considered -- at 90% clusters the PR-XR side
+alone would be 126 042 sequences and ~37 MB). `scripts/validate_clade_set.py` measures
+what the coarser sampling costs on atlas members held out by construction.
+
+**Both sides are always reported.** The two classes are searched as separate databases,
+one hit each, so the best PR-XR-like and the best non-PR-XR-like hit come back side by
+side and a near-tie is visible rather than hidden behind a top-hit label. Low identity
+to everything is its own answer: below ``FAR`` the query is outside what the atlas
+knows, and the call is reported as uncertain rather than negative.
+
+The DIAMOND databases are built into a user cache on first use (``$OPSINFENSTER_CACHE``,
+else ``$XDG_CACHE_HOME/opsinfenster``, else ``~/.cache/opsinfenster``) and keyed by the
+content of the FASTA and the DIAMOND version: the database format is tied to the
+version, so a different DIAMOND rebuilds rather than fails.
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import os
+import subprocess
+import tempfile
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+
+from opsinfenster import resources
+
+PR_XR_CLASS = "PR-XR-like_rhodopsins"
+FAR = 30.0          # % identity below which the query is outside what the atlas knows
+SIDES = ("pr_xr", "other")
+BUNDLED = "clade_representatives.faa.gz"
+
+
+@dataclass(frozen=True)
+class Hit:
+    """One DIAMOND hit on a bundled representative."""
+    cls: str
+    family: str
+    record: str            # the atlas record: source|record_id/start-end
+    pident: float
+    qcov: float
+    evalue: float
+
+    @property
+    def pr_xr(self) -> bool:
+        return self.cls == PR_XR_CLASS
+
+    def label(self) -> str:
+        return f"{self.family} ({self.record}) {self.pident:.1f}% id, {self.qcov:.0f}% cov"
+
+
+@dataclass(frozen=True)
+class Call:
+    """The clade call for one query: the best hit on each side, and what follows."""
+    best_pr_xr: Hit | None
+    best_other: Hit | None
+
+    @property
+    def best(self) -> Hit | None:
+        hits = [h for h in (self.best_pr_xr, self.best_other) if h is not None]
+        return max(hits, key=lambda h: h.pident) if hits else None
+
+    @property
+    def is_pr_xr(self) -> bool | None:
+        """True, False, or None when nothing in the atlas is close enough to say."""
+        b = self.best
+        if b is None or b.pident < FAR:
+            return None
+        return b.pr_xr
+
+    @property
+    def margin(self) -> float | None:
+        """Identity of the winning side minus the other, when both were hit."""
+        if self.best_pr_xr is None or self.best_other is None:
+            return None
+        return abs(self.best_pr_xr.pident - self.best_other.pident)
+
+    def why(self) -> str:
+        b = self.best
+        if b is None:
+            return "no hit in the bundled representative set"
+        if b.pident < FAR:
+            return (f"uncertain: nearest is {b.label()}, below {FAR:.0f}% -- the query is "
+                    "outside what the atlas knows")
+        side = "PR-XR" if b.pr_xr else f"not PR-XR ({b.cls})"
+        m = f", {self.margin:.1f} points over the other side" if self.margin is not None else ""
+        return f"{side}: {b.label()}{m}"
+
+
+def cache_dir() -> Path:
+    env = os.environ.get("OPSINFENSTER_CACHE")
+    if env:
+        return Path(env).expanduser()
+    base = os.environ.get("XDG_CACHE_HOME")
+    return (Path(base).expanduser() if base else Path.home() / ".cache") / "opsinfenster"
+
+
+def representatives(path: Path | None = None) -> Path:
+    return Path(path) if path is not None else resources.data_path(BUNDLED)
+
+
+def _fingerprint(path: Path, diamond: Path) -> str:
+    h = hashlib.sha256(Path(path).read_bytes()).hexdigest()[:12]
+    v = subprocess.run([str(diamond), "version"], capture_output=True, text=True,
+                       check=False).stdout.strip()
+    return h + "-" + hashlib.sha256(v.encode()).hexdigest()[:6]
+
+
+def _split(faa: Path, out: dict[str, Path]) -> None:
+    """Write the representatives into one FASTA per side, by the header's class."""
+    handles = {s: open(out[s], "w") for s in SIDES}         # noqa: SIM115
+    try:
+        side = None
+        with gzip.open(faa, "rt") as fh:
+            for line in fh:
+                if line.startswith(">"):
+                    cls = line[1:].split()[1] if len(line.split()) > 1 else ""
+                    side = "pr_xr" if cls == PR_XR_CLASS else "other"
+                if side is not None:
+                    handles[side].write(line)
+    finally:
+        for h in handles.values():
+            h.close()
+
+
+@cache
+def databases(diamond: Path, faa: Path | None = None) -> dict[str, Path]:
+    """The two DIAMOND databases, built into the user cache on first use.
+
+    Keyed by the content of the FASTA and the DIAMOND version, so a changed set or a
+    different DIAMOND rebuilds instead of silently searching the wrong thing.
+    """
+    faa = representatives(faa)
+    key = _fingerprint(faa, diamond)
+    d = cache_dir() / "clade" / key
+    dbs = {s: d / f"{s}.dmnd" for s in SIDES}
+    if all(p.is_file() for p in dbs.values()):
+        return dbs
+    d.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        parts = {s: Path(tmp) / f"{s}.faa" for s in SIDES}
+        _split(faa, parts)
+        for s in SIDES:
+            built = Path(tmp) / f"{s}.dmnd"
+            subprocess.run([str(diamond), "makedb", "--in", str(parts[s]),
+                            "--db", str(built.with_suffix("")), "--quiet"], check=True)
+            # Move into place only once it is whole: a database half-written by an
+            # interrupted build would pass the is_file() check above for ever after.
+            os.replace(built, dbs[s])
+    return dbs
+
+
+def _search(sequences: dict[str, str], db: Path, diamond: Path,
+            sensitivity: str) -> dict[str, Hit]:
+    with tempfile.TemporaryDirectory() as tmp:
+        q = Path(tmp) / "q.faa"
+        q.write_text("".join(f">{n}\n{s}\n" for n, s in sequences.items()))
+        hits = Path(tmp) / "hits.tsv"
+        subprocess.run([str(diamond), "blastp", f"--{sensitivity}", "-k", "1", "--quiet",
+                        "-q", str(q), "-d", str(db), "-o", str(hits), "--outfmt", "6",
+                        "qseqid", "stitle", "pident", "qcovhsp", "evalue"], check=True)
+        out = {}
+        for line in hits.read_text().splitlines():
+            name, title, pident, qcov, evalue = line.split("\t")
+            fields = title.split()
+            out[name] = Hit(cls=fields[1], family=fields[2], record=fields[3],
+                            pident=float(pident), qcov=float(qcov), evalue=float(evalue))
+    return out
+
+
+def call(sequences: dict[str, str], diamond: Path, faa: Path | None = None,
+         sensitivity: str = "ultra-sensitive") -> dict[str, Call]:
+    """Per sequence: the best PR-XR-like and best non-PR-XR-like representative."""
+    dbs = databases(Path(diamond), faa)
+    found = {s: _search(sequences, dbs[s], Path(diamond), sensitivity) for s in SIDES}
+    return {n: Call(found["pr_xr"].get(n), found["other"].get(n)) for n in sequences}

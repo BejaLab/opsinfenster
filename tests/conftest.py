@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -12,6 +13,12 @@ from opsinfenster.dock import poses
 ROOT = Path(__file__).resolve().parents[1]
 AF3_REFS = ROOT / "opsinfenster" / "data" / "af3" / "af3_opsinfenster_refs" / "best"
 CACHE = ROOT / "cache" / "structures"
+
+
+# The clade call builds its DIAMOND databases into a user cache. Point it at the
+# repository's own (git-ignored) cache unless the environment says otherwise, so a test
+# run never writes to the home directory and a rerun reuses the databases it built.
+os.environ.setdefault("OPSINFENSTER_CACHE", str(ROOT / "cache" / "opsinfenster"))
 
 
 @pytest.fixture(scope="session")
@@ -47,6 +54,25 @@ def usalign_exe():
 
 
 needs_usalign = pytest.mark.skipif(usalign_exe() is None, reason="USalign not found")
+
+
+def diamond_exe():
+    from opsinfenster import tools
+
+    t = tools.probe()["diamond"]
+    return t.path if t.ok else None
+
+
+def has_clade_set():
+    try:
+        resources.data_path("clade_representatives.faa.gz")
+    except resources.DataNotFound:
+        return False
+    return True
+
+
+needs_diamond = pytest.mark.skipif(diamond_exe() is None or not has_clade_set(),
+                                   reason="DIAMOND or the bundled clade set not found")
 
 
 def needs_file(path: Path):

@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from conftest import needs_usalign, usalign_exe
 
-from opsinfenster import align, io, resources, section
+from opsinfenster import align, io, resources, section, shapemap
 from opsinfenster.dock import prep
 
 AF3 = "af3_opsinfenster_refs"
@@ -131,29 +131,81 @@ def test_the_section_does_not_depend_on_the_superposition(kin4b8_model, cfg):
 
 
 @needs_usalign
-def test_the_map_writes_its_tables(cfg, frame, tmp_path):
+def test_the_exploratory_map_writes_its_tables(cfg, frame, tmp_path):
+    """`--base inputs`: the fit moves with its inputs, and `-p` projects onto it."""
     from typer.testing import CliRunner
 
     from opsinfenster.cli import app
 
     models = resources.af3_models(AF3)
     inputs = [str(models[n]) for n in ("Kin4B8_WT", "SrXR", "NM-R1", "HsBR")]
-    r = CliRunner().invoke(app, ["fengeom", *inputs, "-p", str(models["HeimdallR1"]),
-                                 "-o", str(tmp_path)])
+    r = CliRunner().invoke(app, ["fengeom", *inputs, "--base", "inputs",
+                                 "-p", str(models["HeimdallR1"]), "-o", str(tmp_path)])
     assert r.exit_code == 0, r.output
     sec = pd.read_csv(tmp_path / "sections.tsv", sep="\t").set_index("query")
-    assert sec.loc["HsBR", "section"] != sec.loc["HsBR", "section"]   # NaN: gate stops it
-    assert (sec.drop("HsBR").section == "closed").all()
-    assert sec.drop("HsBR").at_160.str.fullmatch("[A-Z]").all()
+    # the section is measured whatever the gate decides (2026-11-26): HsBR is shut, and
+    # a shut groove still has a cross-section, a much smaller one
+    assert (sec.section == "closed").all()
+    assert sec.loc["HsBR", "area"] < sec.loc[["SrXR", "NM-R1", "Kin4B8_WT"], "area"].min()
+    assert sec.at_160.str.fullmatch("[A-Z]").all()
     assert not sec.loc["HeimdallR1", "fitted"]
     scores = pd.read_csv(tmp_path / "scores.tsv", sep="\t").set_index("query")
-    assert len(scores) == 4 and scores.fitted.sum() == 3
+    assert len(scores) == 5 and scores.fitted.sum() == 4
     if "binder" in sec.columns:                                       # DIAMOND was found
         assert sec.loc[["Kin4B8_WT", "SrXR", "NM-R1", "HeimdallR1"], "binder"].all()
         assert not sec.loc["HsBR", "binder"]
     near = pd.read_csv(tmp_path / "nearest.tsv", sep="\t")
-    assert set(near["query"]) == {"Kin4B8_WT", "SrXR", "NM-R1", "HeimdallR1"}
-    assert set(near["neighbour"]) <= {"Kin4B8_WT", "SrXR", "NM-R1"}
+    assert set(near["neighbour"]) <= {"Kin4B8_WT", "SrXR", "NM-R1", "HsBR"}
+    assert (tmp_path / "outlines.tsv").is_file()
+
+
+@needs_usalign
+@pytest.mark.slow
+@pytest.mark.skipif(not shapemap.bases(), reason="no bundled shape map")
+def test_a_bundled_base_places_only_the_candidates(cfg, frame, tmp_path):
+    """`--base af3`: the map does not move, and a protein of another kind is not placed."""
+    from typer.testing import CliRunner
+
+    from opsinfenster.cli import app
+
+    models = resources.af3_models(AF3)
+    inputs = [str(models[n]) for n in ("SrXR", "HsBR")]
+    r = CliRunner().invoke(app, ["fengeom", *inputs, "--base", "af3", "-o", str(tmp_path)])
+    assert r.exit_code == 0, r.output
+    base = shapemap.load_base("af3", cfg["section"])
+    scores = pd.read_csv(tmp_path / "scores.tsv", sep="\t")
+    # The references come back as the map holds them, the query is placed beside them --
+    # SrXR appears twice, once on each side, because the map was fitted on its own model.
+    fitted = scores.loc[scores.fitted, "query"]
+    placed = set(scores.loc[~scores.fitted, "query"])
+    assert set(fitted) == set(base.references["query"])
+    assert len(fitted) == len(base.references)
+    # HsBR is out-group and carries W at 156: not a candidate, so not placed
+    assert placed == {"SrXR"}
+    assert "not a PR-XR candidate" in r.output
+    # the bundled fit is unchanged by having projected onto it
+    again = shapemap.load_base("af3", cfg["section"])
+    assert again.ordination.components == pytest.approx(base.ordination.components)
+    near = pd.read_csv(tmp_path / "nearest.tsv", sep="\t")
+    assert set(near["query"]) == {"SrXR"}
+    assert set(near["reference"]) <= set(base.references["query"])
+
+
+@needs_usalign
+@pytest.mark.slow
+@pytest.mark.skipif(not shapemap.bases(), reason="no bundled shape map")
+def test_an_unknown_base_and_a_misplaced_project_option_are_refused(tmp_path):
+    from typer.testing import CliRunner
+
+    from opsinfenster.cli import app
+
+    models = resources.af3_models(AF3)
+    r = CliRunner().invoke(app, ["fengeom", str(models["SrXR"]), "--base", "nope",
+                                 "-o", str(tmp_path)])
+    assert r.exit_code == 2 and "unknown base" in r.output
+    r = CliRunner().invoke(app, ["fengeom", str(models["SrXR"]), "--base", "af3",
+                                 "-p", str(models["HsBR"]), "-o", str(tmp_path)])
+    assert r.exit_code == 2 and "--project applies to" in r.output
 
 
 def test_reference_table_names_and_what_a_structure_carries():
