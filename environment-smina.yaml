@@ -20,13 +20,15 @@ dependencies:
 # its own python (~65 packages, ~44 MB download). That python is never used by
 # opsinfenster; only bin/smina is.
 #
-# To create:
-#   conda env create -f environment-smina.yaml -p ./env-smina
+# Not created by hand: scripts/install_smina.sh, run after the main env exists,
+# creates this prefix nested at <main env>/opt/smina and writes `smina` and
+# `obabel` launchers into <main env>/bin. Users see a single env.
 #
 # opsinfenster finds the binary in this order:
-#   1. $OPSINFENSTER_SMINA, if set
-#   2. `smina` on PATH
-#   3. ./env-smina/bin/smina, or <main prefix>/../env-smina/bin/smina
+#   1. the `tools: smina:` config value
+#   2. $OPSINFENSTER_SMINA, if set
+#   3. <interpreter prefix>/bin/smina -- the launcher, even when the env is not active
+#   4. `smina` on PATH
 # `opsinfenster doctor` reports which one was used and its version.
 #
 # Alternatives considered:

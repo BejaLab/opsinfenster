@@ -49,24 +49,19 @@ def _executable(p: Path | str | None) -> Path | None:
 
 
 def find_smina(configured: str | None = None) -> tuple[Path | None, str | None]:
-    """smina lives in its own conda prefix (PLAN.md section 12, tier 1b).
+    """smina lives in a conda prefix of its own (PLAN.md section 12, tier 1b).
 
-    Order: the config value, ``$OPSINFENSTER_SMINA``, ``smina`` on PATH, then a
-    sibling ``env-smina`` prefix next to the current one or in the working directory.
+    scripts/install_smina.sh nests that prefix inside the main env and puts a
+    launcher at ``<prefix>/bin/smina``. Order: the config value,
+    ``$OPSINFENSTER_SMINA``, the interpreter's own prefix (so an env that was not
+    activated still finds its launcher), then ``smina`` on PATH.
     """
     if configured:
         return _executable(configured), "config"
     env = os.environ.get("OPSINFENSTER_SMINA")
     if env:
         return _executable(env), "$OPSINFENSTER_SMINA"
-    on_path = shutil.which("smina")
-    if on_path:
-        return Path(on_path), "PATH"
-    for cand in (Path(sys.prefix).parent / "env-smina" / "bin" / "smina",
-                 Path.cwd() / "env-smina" / "bin" / "smina"):
-        if _executable(cand):
-            return cand, "sibling env-smina prefix"
-    return None, None
+    return _find_on_path(None, "smina")
 
 
 def find_obabel(configured: str | None, smina: Path | None) -> tuple[Path | None, str | None]:

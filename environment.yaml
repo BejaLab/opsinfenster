@@ -20,7 +20,7 @@ dependencies:
   - pymol-open-source=3.1.0
   # chemistry / ligands
   - rdkit=2026.09.1
-  # docking: smina is NOT here -- see environment-smina.yaml and the note below
+  # docking: smina is NOT here -- scripts/install_smina.sh adds it; see the note below
   # structural alignment: numbering (query -> XR) and similarity, one step
   - usalign=20241201
   # clade call: search against the bundled atlas representative set (PLAN.md 4).
@@ -70,7 +70,7 @@ dependencies:
 #              xlsxwriter handles multi-sheet writing.
 # Add any of them back if a need appears -- each cost under 10s when pinned.
 #
-# Docking backend: smina, not gnina -- in its own prefix
+# Docking backend: smina, not gnina -- in a nested prefix of its own
 #
 # smina is a fork of AutoDock Vina 1.1.2; gnina is a fork of smina. The docking
 # flags used by the prior work carry over unchanged, and smina emits the
@@ -99,8 +99,12 @@ dependencies:
 # this file is self-consistent and needs no loosening. The split costs nothing
 # at run time: smina is invoked as a subprocess, never imported, so the two
 # prefixes never need to interoperate -- only the binary's path is passed.
-# `opsinfenster doctor` resolves that path (PATH, then $OPSINFENSTER_SMINA,
-# then a sibling `smina` prefix).
+#
+# After creating this env, run scripts/install_smina.sh: it creates smina's
+# prefix at <this env>/opt/smina from environment-smina.yaml and writes `smina`
+# and `obabel` launchers into <this env>/bin. To users it is one env.
+# `opsinfenster doctor` resolves the binary from the config value, then
+# $OPSINFENSTER_SMINA, then <this env>/bin, then PATH.
 #
 # Not in this file, installed separately:
 #
@@ -134,4 +138,5 @@ dependencies:
 # To create and activate:
 #   conda env create -f environment.yaml
 #   conda activate opsinfenster
+#   scripts/install_smina.sh
 # ---------------------------------------------------------------------------
