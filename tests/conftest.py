@@ -79,6 +79,27 @@ def needs_file(path: Path):
     return pytest.mark.skipif(not path.exists(), reason=f"{path} not available")
 
 
+def make_unk_model(src: Path, dst: Path, unk=frozenset(range(8, 26)) | {100}) -> Path:
+    """Copy of an AlphaFold 3 model with ``unk`` residues as UNK HETATM (backbone and CB
+    only), the way AlphaFold 3 writes the X of its input sequence."""
+    import gemmi
+    st = gemmi.read_structure(str(src))
+    st.setup_entities()
+    ch = st[0]["A"]
+    for res in ch:
+        if res.seqid.num in unk:
+            res.name = "UNK"
+            res.het_flag = "H"
+            for j in reversed(range(len(res))):
+                if res[j].name not in ("N", "CA", "C", "O", "CB"):
+                    del res[j]
+    for ent in st.entities:
+        if ent.entity_type == gemmi.EntityType.Polymer:
+            ent.full_sequence = [r.name for r in ch]
+    st.make_mmcif_document().write_file(str(dst))
+    return dst
+
+
 def smina_exe():
     from opsinfenster import tools
 

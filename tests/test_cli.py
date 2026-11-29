@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from conftest import needs_usalign, obabel_exe, smina_exe
+from conftest import AF3_REFS, make_unk_model, needs_file, needs_usalign, obabel_exe, smina_exe
 from typer.testing import CliRunner
 
 from opsinfenster import resources
@@ -96,6 +96,22 @@ def test_check_reports_the_gate_and_does_not_dock(frame, tmp_path):
     assert {p.name for p in shots.glob("*.png")} == {
         f"{q}_{v}.png" for q in ("8I2Z_A_protein", "HsBR") for v in ("face", "section")}
     assert (shots / "views.json").is_file()
+
+
+@needs_usalign
+@needs_file(AF3_REFS / "Kin4B8_WT_best" / "query_model.cif")
+def test_check_reads_a_model_with_unk_residues_like_the_original(tmp_path):
+    """UNK HETATM before TM1 and in a helix must not shift the numbering after them."""
+    unk = make_unk_model(AF3_REFS / "Kin4B8_WT_best" / "query_model.cif", tmp_path / "Kin4B8_UNK.cif")
+    small = tmp_path / "small.yaml"
+    small.write_text("snapshot: {size: 96}\n")
+    out = tmp_path / "out"
+    r = runner.invoke(app, ["check", str(unk), "-o", str(out), "-c", str(small)])
+    assert r.exit_code == 0, r.output
+    assert not (out / "errors.tsv").exists()
+    df = pd.read_csv(out / "checks.tsv", sep="\t").set_index("query")
+    assert df.loc["Kin4B8_UNK", "xr156_query_number"] == 153
+    assert df.loc["Kin4B8_UNK", "retinal_lysine"] == "K233"
 
 
 @pytest.mark.slow
