@@ -22,6 +22,9 @@ import numpy as np
 # it, every position after the retinal lysine is read off by one and the
 # reference lysine (XR 240 / BR 216) aligns to a gap. US-align reads CA only, so
 # renaming is enough for superposition (see scripts/map_to_xr.py, 9777d69).
+# LYR is not the only polymer residue that comes as HETATM -- AlphaFold 3 writes the
+# X of its input sequence as UNK HETATM, and crystal structures carry MSE -- so
+# ``write_chain_for_usalign`` writes every residue it keeps as ATOM.
 MODRES = {"LYR": "LYS"}
 
 
@@ -82,7 +85,6 @@ def write_chain_for_usalign(st: gemmi.Structure, chain: str, out: Path) -> list[
     for res in model[chain]:
         if res.name in MODRES:
             res.name = MODRES[res.name]
-            res.het_flag = "A"
     # keep amino acids with a CA only, so our residue list and US-align's agree
     ch = model[chain]
     for i in reversed(range(len(ch))):
@@ -90,6 +92,11 @@ def write_chain_for_usalign(st: gemmi.Structure, chain: str, out: Path) -> list[
         info = gemmi.find_tabulated_residue(res.name)
         if res.find_atom("CA", "*") is None or info is None or not info.is_amino_acid():
             del ch[i]
+    # ... and as ATOM, every one of them. US-align skips HETATM: an UNK or MSE left
+    # as HETATM would be missing from its alignment row but not from our list, and
+    # every residue after it would be read off by one.
+    for res in ch:
+        res.het_flag = "A"
     st.setup_entities()
     st.write_pdb(str(out))
     return chain_residues(st, chain)

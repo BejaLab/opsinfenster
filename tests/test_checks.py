@@ -5,7 +5,7 @@ from pathlib import Path
 import gemmi
 import numpy as np
 import pytest
-from conftest import needs_usalign, usalign_exe
+from conftest import AF3_REFS, make_unk_model, needs_file, needs_usalign, usalign_exe
 
 from opsinfenster import checks, fenestration, io, resources
 from opsinfenster.dock import confs, prep
@@ -272,3 +272,15 @@ def test_query_names_never_merge_two_structures():
 
     got = query_names([Path("a/m.cif"), Path("b/m.cif")])
     assert got == ["m", "m__2"]
+
+
+@needs_usalign
+@needs_file(AF3_REFS / "Kin4B8_WT_best" / "query_model.cif")
+def test_prep_writes_unk_residues_as_protein(frame_st, tmp_path):
+    """The receptor keeps AF3's UNK as ATOM, so the snapshots draw it instead of removing it as a ligand."""
+    path = make_unk_model(AF3_REFS / "Kin4B8_WT_best" / "query_model.cif", tmp_path / "unk.cif")
+    rec, _ = prep.prepare(path, tmp_path / "unk.pdb", frame_st, usalign_exe(), keep_retinal=True)
+    st = io.read_structure(rec.path)
+    het = {r.name for r in st[0][rec.chain] if r.het_flag == "H"}
+    assert "UNK" in {r.name for r in st[0][rec.chain]}
+    assert het <= set(io.RETINYL_LYSINE_NAMES)

@@ -84,6 +84,11 @@ def strip(st: gemmi.Structure, chain: str, keep_retinal: bool) -> tuple[gemmi.St
                 del ch[i]
     target = model[chain]
     for res in target:
+        # Amino acids that came as HETATM (AlphaFold 3's UNK, MSE) are protein: as
+        # ATOM, PyMOL draws them in the snapshots instead of removing them as ligands.
+        info = gemmi.find_tabulated_residue(res.name)
+        if info is not None and info.is_amino_acid():
+            res.het_flag = "A"
         if res.name in io.RETINYL_LYSINE_NAMES and not keep_retinal:
             for j in reversed(range(len(res))):
                 if res[j].name not in LYS_ATOMS:

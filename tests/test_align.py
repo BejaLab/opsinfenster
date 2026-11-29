@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from conftest import AF3_REFS, needs_file, needs_usalign, usalign_exe
+from conftest import AF3_REFS, make_unk_model, needs_file, needs_usalign, usalign_exe
 
 from opsinfenster import align, io
 
@@ -31,6 +31,23 @@ def test_lyr_stays_in_the_alignment(xr):
     m = aln.mapping()
     assert m[240].label() == "K233"
     assert m[156].label() == "G153"
+
+
+@needs_usalign
+@needs_file(AF3_REFS / "Kin4B8_WT_best" / "query_model.cif")
+def test_unk_hetatm_stays_in_the_alignment(xr, tmp_path):
+    """AF3 writes X as UNK HETATM; numbering after a run of them must not shift."""
+    unk = set(range(8, 26)) | {100}
+    path = make_unk_model(AF3_REFS / "Kin4B8_WT_best" / "query_model.cif",
+                          tmp_path / "unk.cif", unk=unk)
+    q = io.read_structure(path)
+    aln = align.usalign(q, "A", xr, "A", usalign_exe())
+    m = aln.mapping()
+    assert m[156].label() == "G153"
+    assert m[240].label() == "K233"
+    aligned = {qr.num for qr, rr in aln.pairs if qr is not None and rr is not None}
+    assert 100 in aligned                      # an UNK inside a helix is aligned, not dropped
+    assert any(r.aa == "X" for r, _ in aln.pairs if r is not None)
 
 
 @needs_usalign
