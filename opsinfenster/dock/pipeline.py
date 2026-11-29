@@ -44,6 +44,7 @@ import numpy as np
 import pandas as pd
 
 from opsinfenster import align, checks, clade, fenestration, io, resources, section
+from opsinfenster.failures import Failures, guard
 from opsinfenster.dock import confs, flex, poses, prep, run, select
 from opsinfenster.dock.box import Box
 
@@ -156,15 +157,23 @@ def query_names(inputs: Iterable[Path]) -> list[str]:
 
 
 def prepare(inputs: list[Path], out: Path, cfg: dict, data: FrameData, usalign: Path,
-            chain: str | None = None, log: Callable[[str], None] = print) -> list[Query]:
-    """One chain per input, in the XR frame. Always recomputed: it is cheap and exact."""
+            chain: str | None = None, log: Callable[[str], None] = print,
+            failures: Failures | None = None) -> list[Query]:
+    """One chain per input, in the XR frame. Always recomputed: it is cheap and exact.
+
+    With ``failures``, an input that cannot be prepared is recorded there and left out;
+    without, its exception propagates. Names are given to all inputs first, so a failure
+    never renames the structures after it.
+    """
     queries = []
     for name, path in zip(query_names(inputs), inputs):
-        receptor, aln = prep.prepare(path, out / "receptors" / f"{name}.pdb", data.frame,
-                                     usalign, bool(cfg["docking"]["keep_retinal"]), chain)
-        queries.append(Query(name, Path(path), receptor, aln))
-        log(f"{name}: chain {receptor.chain}, TM-score to the XR frame "
-            f"{receptor.tm_to_frame:.3f}, retinal in the input: {receptor.retinal_in or 'none'}")
+        with guard(failures, name, path, "prepare", log):
+            receptor, aln = prep.prepare(path, out / "receptors" / f"{name}.pdb", data.frame,
+                                         usalign, bool(cfg["docking"]["keep_retinal"]), chain)
+            queries.append(Query(name, Path(path), receptor, aln))
+            log(f"{name}: chain {receptor.chain}, TM-score to the XR frame "
+                f"{receptor.tm_to_frame:.3f}, retinal in the input: "
+                f"{receptor.retinal_in or 'none'}")
     return queries
 
 
@@ -187,29 +196,43 @@ def clade_calls(queries: list[Query], diamond: Path | None,
 
 
 def assess(queries: list[Query], cfg: dict, data: FrameData,
-           log: Callable[[str], None] = print, diamond: Path | None = None) -> None:
-    """Fill in each query's checks, in place.
+           log: Callable[[str], None] = print, diamond: Path | None = None,
+           failures: Failures | None = None) -> list[Query]:
+    """Fill in each query's checks, in place; return the queries that have them.
 
     ``diamond`` enables the clade call and with it the PR-XR candidacy call; without it
-    both are reported as not determined, and nothing else changes.
+    both are reported as not determined, and nothing else changes. The clade call is one
+    search for the batch and is not guarded. With ``failures``, a query whose checks
+    fail is recorded there, keeps ``checks = None`` and is left out of what is returned.
     """
+    if not queries:
+        return []
     calls = clade_calls(queries, diamond, log)
     for q in queries:
-        st = io.read_structure(q.receptor.path)
-        q.checks = checks.assess(q.name, st, q.receptor.chain, q.alignment,
-                                 q.receptor.retinal_in, data.frame, data.routes,
-                                 data.spans, cfg, clade=calls.get(q.name))
+        with guard(failures, q.name, q.path, "checks", log):
+            st = io.read_structure(q.receptor.path)
+            q.checks = checks.assess(q.name, st, q.receptor.chain, q.alignment,
+                                     q.receptor.retinal_in, data.frame, data.routes,
+                                     data.spans, cfg, clade=calls.get(q.name))
         c = q.checks
+        if c is None:
+            continue
         chan = ("-" if c.channel is None else "none" if c.channel.radius is None
                 else f"{c.channel.radius:.2f} A")
         log(f"{q.name}: channel {chan}, route bottleneck {c.fenestration.bottleneck:.2f} A "
             f"(via {c.fenestration.route}), TM5-6 RMSD "
             f"{'-' if c.tm56_rmsd is None else format(c.tm56_rmsd, '.2f')} A "
             f"-> gate {c.gate.why()}")
+    return [q for q in queries if q.checks is not None]
+
+
+SECTION_COLUMNS = ["query", "candidate", "gate", "channel_radius", "at_156", "at_160",
+                   "section", "area", "removed_as_exit"]
 
 
 def measure_sections(queries: list[Query], cfg: dict,
-                     log: Callable[[str], None] = print) -> tuple[pd.DataFrame, dict]:
+                     log: Callable[[str], None] = print,
+                     failures: Failures | None = None) -> tuple[pd.DataFrame, dict]:
     """The CA-plane cross-section of every query, **gate or no gate** (PLAN.md section 9).
 
     The shape of the opening is a description, not a test, so it is measured for any
@@ -219,7 +242,9 @@ def measure_sections(queries: list[Query], cfg: dict,
     the CA frame, so a query missing one of XR 156, 160 and 204 is reported as having no
     frame rather than measured in a frame built from something else.
 
-    Returns one row per query and the outlines of those that closed, by name.
+    Returns one row per query and the outlines of those that closed, by name. With
+    ``failures``, a query whose section cannot be measured keeps its row, with
+    ``section = "failed"``, and is recorded there.
     """
     sec = cfg["section"]
     rows, outlines = [], {}
@@ -235,18 +260,20 @@ def measure_sections(queries: list[Query], cfg: dict,
         if c.channel is None:
             row["section"] = "no frame"
         else:
-            s = section.measure(st, q.receptor.chain, mapping, sec, c.channel.frame)
-            row.update(section=s.status,
-                       area=None if s.area is None else round(s.area, 2),
-                       removed_as_exit=None if s.removed is None else round(s.removed, 2))
-            if s.closed:
-                outlines[q.name] = s.outline
+            row["section"] = "failed"
+            with guard(failures, q.name, q.path, "section", log):
+                s = section.measure(st, q.receptor.chain, mapping, sec, c.channel.frame)
+                row.update(section=s.status,
+                           area=None if s.area is None else round(s.area, 2),
+                           removed_as_exit=None if s.removed is None else round(s.removed, 2))
+                if s.closed:
+                    outlines[q.name] = s.outline
         rows.append(row)
         log(f"{q.name}: " + (f"{row['section']}, area {row['area']} A2"
                              + (f" ({row['removed_as_exit']} A2 cut as exit)"
                                 if row["removed_as_exit"] else "")
                              if row["area"] is not None else f"no section: {row['section']}"))
-    return pd.DataFrame(rows), outlines
+    return pd.DataFrame(rows, columns=SECTION_COLUMNS), outlines
 
 
 def outline_table(outlines: dict) -> pd.DataFrame:
@@ -333,8 +360,14 @@ def dock_one(q: Query, ensembles: dict[str, Ensemble], smina: Path, data: FrameD
 def dock_queries(queries: list[Query], out: Path, cfg: dict, data: FrameData,
                  exes: dict[str, Path], jobs: int = 1, resume: bool = False,
                  ligands: list[str] | None = None,
-                 log: Callable[[str], None] = print) -> None:
-    """Dock the queries not already skipped, and fill in their poses and report."""
+                 log: Callable[[str], None] = print,
+                 failures: Failures | None = None) -> None:
+    """Dock the queries not already skipped, and fill in their poses and report.
+
+    With ``failures``, a receptor that smina or the pose assignment fails on is recorded
+    there and marked skipped ("docking failed: ..."), and the others are still docked.
+    The ensembles are shared by every receptor and are not guarded.
+    """
     _record(out, cfg, resume)
     todo = [q for q in queries if q.skipped is None]
     if not todo:
@@ -360,11 +393,16 @@ def dock_queries(queries: list[Query], out: Path, cfg: dict, data: FrameData,
         out / "conformers" / "ensembles.tsv", sep="\t", index=False)
 
     for q in todo:
-        q.poses = dock_one(q, ens, exes["smina"], data, params,
-                           float(cfg["selection"]["max_orientation_rmsd"]),
-                           _span_cut(cfg), out / "docking" / q.name, resume, log, cfg)
-        q.report = select.class_report(q.poses)
-        q.summary = select.call_summary(q.report, float(cfg["selection"]["min_margin"]))
+        n_before = len(failures) if failures is not None else 0
+        with guard(failures, q.name, q.path, "dock", log):
+            q.poses = dock_one(q, ens, exes["smina"], data, params,
+                               float(cfg["selection"]["max_orientation_rmsd"]),
+                               _span_cut(cfg), out / "docking" / q.name, resume, log, cfg)
+            q.report = select.class_report(q.poses)
+            q.summary = select.call_summary(q.report, float(cfg["selection"]["min_margin"]))
+        if failures is not None and len(failures) > n_before:
+            q.poses, q.report, q.summary = pd.DataFrame(), pd.DataFrame(), None
+            q.skipped = f"docking failed: {failures.items[-1].error}"
 
 
 def _span_cut(cfg: dict) -> float | None:

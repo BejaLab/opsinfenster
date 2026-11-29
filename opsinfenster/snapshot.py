@@ -316,8 +316,15 @@ def write_views(cams: dict[str, Camera], depths: dict[str, float], out_dir: Path
     return path
 
 
-def snapshot_queries(queries, data, cfg: dict, out: Path, log=print) -> list[Path]:
-    """Render every query's two views into ``<out>/snapshots``."""
+def snapshot_queries(queries, data, cfg: dict, out: Path, log=print,
+                     failures=None) -> list[Path]:
+    """Render every query's two views into ``<out>/snapshots``.
+
+    With ``failures`` (``opsinfenster.failures.Failures``), a query that cannot be
+    rendered is recorded there and the others are still drawn.
+    """
+    from opsinfenster.failures import guard
+
     s = cfg["snapshot"]
     cams = cameras(data, cfg)
     stick = yardstick(s)
@@ -325,12 +332,15 @@ def snapshot_queries(queries, data, cfg: dict, out: Path, log=print) -> list[Pat
     size = int(s["size"])
     written, depths = [], {}
     for q in queries:
-        found = Marker.for_checks(q.checks, cfg)
-        at = found.at if found is not None else None
-        depths[q.name] = round(section_depth(cams["section"], s["section_plane"], at), 2)
-        mine = {**cams, "section": cut_at(cams["section"], depths[q.name])}
-        mark = found if s["marker"] else None
-        written += render(q.receptor.path, d, q.name, mine, stick, size, mark).values()
-        log(f"{q.name}: snapshots in {d}")
+        # the input path for errors.tsv; a query needs no more than its receptor here
+        with guard(failures, q.name, getattr(q, "path", q.receptor.path), "snapshot", log):
+            found = Marker.for_checks(q.checks, cfg)
+            at = found.at if found is not None else None
+            depth = round(section_depth(cams["section"], s["section_plane"], at), 2)
+            mine = {**cams, "section": cut_at(cams["section"], depth)}
+            mark = found if s["marker"] else None
+            written += render(q.receptor.path, d, q.name, mine, stick, size, mark).values()
+            depths[q.name] = depth
+            log(f"{q.name}: snapshots in {d}")
     write_views(cams, depths, d, size)
     return written

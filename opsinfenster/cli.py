@@ -9,6 +9,7 @@ import typer
 
 from opsinfenster import __version__
 from opsinfenster import config as cfgmod
+from opsinfenster.failures import Failures
 
 app = typer.Typer(
     add_completion=False, no_args_is_help=True,
@@ -73,8 +74,10 @@ def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1
     stops at the per-class report and the TSVs.
     """
     cfg = _load_config(config)
+    failures = Failures()
     try:
-        queries, data = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=True)
+        queries, data = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=True,
+                              failures=failures)
     except (RuntimeError, ValueError) as exc:
         typer.secho(f"run failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc
@@ -84,12 +87,31 @@ def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1
             _print_report(q)
     n = sum(q.docked for q in queries)
     typer.echo(f"\n{n} of {len(queries)} structures docked, "
-               f"{len(queries) - n} skipped by the gate")
+               f"{len(queries) - n} skipped by the gate"
+               + (" or failed in docking" if any(f.stage == "dock" for f in failures.items)
+                  else ""))
     _wrote(out, queries)
-    _snapshots(queries, cfg, data, out)
-    _sections(queries, cfg, out)
+    _snapshots(queries, cfg, data, out, failures)
+    _sections(queries, cfg, out, failures)
     typer.secho("not run (milestone 3): TM3 motif, critical positions; "
                 "report.xlsx is milestone 6", fg=typer.colors.YELLOW)
+    _finish(failures, out)
+
+
+def _finish(failures: Failures, out: Path) -> None:
+    """``errors.tsv``, and exit 1, if any input failed; everything else is written by now.
+
+    One structure a stage cannot handle no longer stops the batch: it is reported here,
+    with the stage and the message, and left out of what follows that stage.
+    """
+    path = failures.write(out)
+    if not failures:
+        return
+    n = len({f.query for f in failures.items})
+    typer.secho(f"\n{n} input(s) failed, listed in {path}:", fg=typer.colors.RED, err=True)
+    for f in failures.items:
+        typer.secho(f"    {f.query} ({f.stage}): {f.error}", fg=typer.colors.RED, err=True)
+    raise typer.Exit(1)
 
 
 def _print_checks(q) -> None:
@@ -132,7 +154,8 @@ def _print_checks(q) -> None:
         typer.secho(f"    -> docking skipped: {c.gate.why()}", fg=typer.colors.YELLOW)
 
 
-def _prepared(inputs, out, cfg, chain, log, needs=("smina", "obabel", "usalign")):
+def _prepared(inputs, out, cfg, chain, log, needs=("smina", "obabel", "usalign"),
+              failures: Failures | None = None):
     """Tools, frame data and one prepared receptor per input.
 
     ``needs`` is what the command actually uses: `check` superposes and measures, so it
@@ -148,12 +171,12 @@ def _prepared(inputs, out, cfg, chain, log, needs=("smina", "obabel", "usalign")
     exes.update({k: tools.require(found, k) for k in needs})
     data = pipeline.FrameData.load(cfg)
     return exes, data, pipeline.prepare(list(inputs), out, cfg, data, exes["usalign"],
-                                        chain, log)
+                                        chain, log, failures)
 
 
-def _snapshots(queries, cfg: dict, data, out: Path) -> None:
+def _snapshots(queries, cfg: dict, data, out: Path, failures: Failures | None = None) -> None:
     """Both fenestration views per query, if PyMOL is there and they are not switched off."""
-    if not cfg["snapshot"]["enabled"]:
+    if not cfg["snapshot"]["enabled"] or not queries:
         return
     try:
         from pymol import cmd  # noqa: F401
@@ -162,11 +185,11 @@ def _snapshots(queries, cfg: dict, data, out: Path) -> None:
         return
     from opsinfenster import snapshot
 
-    snapshot.snapshot_queries(queries, data, cfg, out, lambda _: None)
+    snapshot.snapshot_queries(queries, data, cfg, out, lambda _: None, failures)
     typer.echo(f"wrote {out}/snapshots/ (<query>_face.png, <query>_section.png, views.json)")
 
 
-def _sections(queries, cfg: dict, out: Path) -> None:
+def _sections(queries, cfg: dict, out: Path, failures: Failures | None = None) -> None:
     """The cross-section of every structure's opening, measured gate or no gate.
 
     The outline beside the two snapshots (PLAN.md section 9, 2026-11-26, user): a
@@ -176,7 +199,9 @@ def _sections(queries, cfg: dict, out: Path) -> None:
     from opsinfenster import shapemap
     from opsinfenster.dock import pipeline
 
-    sections, outlines = pipeline.measure_sections(queries, cfg, lambda _: None)
+    if not queries:
+        return
+    sections, outlines = pipeline.measure_sections(queries, cfg, lambda _: None, failures)
     sections.to_csv(out / "sections.tsv", sep="\t", index=False)
     pipeline.outline_table(outlines).to_csv(out / "outlines.tsv", sep="\t", index=False)
     written = "sections.tsv, outlines.tsv"
@@ -212,9 +237,12 @@ def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt =
     from opsinfenster.dock import pipeline
 
     cfg = _load_config(config)
+    failures = Failures()
     try:
-        exes, data, queries = _prepared(inputs, out, cfg, chain, typer.echo, ("usalign",))
-        pipeline.assess(queries, cfg, data, typer.echo, diamond=exes.get("diamond"))
+        exes, data, queries = _prepared(inputs, out, cfg, chain, typer.echo, ("usalign",),
+                                        failures)
+        queries = pipeline.assess(queries, cfg, data, typer.echo,
+                                  diamond=exes.get("diamond"), failures=failures)
     except (RuntimeError, ValueError) as exc:
         typer.secho(f"check failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc
@@ -223,10 +251,11 @@ def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt =
     pipeline.write_outputs(queries, out)
     n = sum(q.checks.gate.passed for q in queries)
     typer.echo(f"\n{n} of {len(queries)} would be docked; wrote {out}/checks.tsv")
-    _snapshots(queries, cfg, data, out)
-    _sections(queries, cfg, out)
+    _snapshots(queries, cfg, data, out, failures)
+    _sections(queries, cfg, out, failures)
     typer.secho("not run (milestone 3): TM3 motif, critical positions",
                 fg=typer.colors.YELLOW)
+    _finish(failures, out)
 
 
 def _print_report(result) -> None:
@@ -247,16 +276,20 @@ def _print_report(result) -> None:
                 fg=typer.colors.GREEN if s["separated"] else typer.colors.YELLOW)
 
 
-def _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate: bool):
+def _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate: bool,
+          failures: Failures | None = None):
     """`dock` and `run` differ only in whether the gate may stop a structure."""
     from opsinfenster.dock import pipeline
 
-    exes, data, queries = _prepared(inputs, out, cfg, chain, typer.echo)
+    exes, data, queries = _prepared(inputs, out, cfg, chain, typer.echo, failures=failures)
     if gate:
-        pipeline.assess(queries, cfg, data, typer.echo, diamond=exes.get("diamond"))
+        queries = pipeline.assess(queries, cfg, data, typer.echo,
+                                  diamond=exes.get("diamond"), failures=failures)
         pipeline.apply_gate(queries, typer.echo)
-    pipeline.dock_queries(queries, out, cfg, data, exes, jobs=jobs, resume=resume,
-                          ligands=list(ligand) if ligand else None, log=typer.echo)
+    if queries:
+        pipeline.dock_queries(queries, out, cfg, data, exes, jobs=jobs, resume=resume,
+                              ligands=list(ligand) if ligand else None, log=typer.echo,
+                              failures=failures)
     pipeline.write_outputs(queries, out)
     return queries, data
 
@@ -280,14 +313,17 @@ def dock(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 
     the one that checks, gates and docks in succession.
     """
     cfg = _load_config(config)
+    failures = Failures()
     try:
-        queries, _ = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=False)
+        queries, _ = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=False,
+                           failures=failures)
     except (RuntimeError, ValueError) as exc:
         typer.secho(f"docking failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc
     for q in queries:
         _print_report(q)
     _wrote(out, queries)
+    _finish(failures, out)
 
 
 @app.command()
@@ -365,15 +401,19 @@ def fengeom(inputs: Inputs, out: OutOpt, base: BaseOpt = "af3",
                     "structure is projected and none is fitted.",
                     fg=typer.colors.RED, err=True)
         raise typer.Exit(2)
+    failures = Failures()
     try:
         exes, data, queries = _prepared(list(inputs) + project, out, cfg, chain,
-                                        typer.echo, ("usalign",))
-        pipeline.assess(queries, cfg, data, lambda _: None, diamond=exes.get("diamond"))
+                                        typer.echo, ("usalign",), failures)
+        queries = pipeline.assess(queries, cfg, data, lambda _: None,
+                                  diamond=exes.get("diamond"), failures=failures)
     except (RuntimeError, ValueError) as exc:
         typer.secho(f"fengeom failed: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(1) from exc
+    if not queries:
+        _finish(failures, out)
 
-    sections, outlines = pipeline.measure_sections(queries, cfg, typer.echo)
+    sections, outlines = pipeline.measure_sections(queries, cfg, typer.echo, failures)
     sections = shapemap.label_structures(queries, sections, exes.get("diamond"),
                                          lambda m: typer.secho(m, fg=typer.colors.YELLOW))
     out.mkdir(parents=True, exist_ok=True)
@@ -388,7 +428,7 @@ def fengeom(inputs: Inputs, out: OutOpt, base: BaseOpt = "af3",
         typer.secho("no section picture: matplotlib is not installed", fg=typer.colors.YELLOW)
 
     if base == "inputs":
-        tabs = _fit_on_inputs(sections, outlines, inputs, queries, cfg, out)
+        tabs = _fit_on_inputs(sections, outlines, inputs, project, cfg, out)
     else:
         tabs = _place_on_base(base, sections, outlines, cfg, out, place_all)
     for name, tab in (tabs or {}).items():
@@ -398,6 +438,7 @@ def fengeom(inputs: Inputs, out: OutOpt, base: BaseOpt = "af3",
         written.append("shape_map.png")
     sections.to_csv(out / "sections.tsv", sep="\t", index=False)
     typer.echo(f"\nwrote {out}/{{{', '.join(written)}}}")
+    _finish(failures, out)
 
 
 def _draw_map(scores, sections, ordination, out: Path, title: str) -> None:
@@ -457,12 +498,14 @@ def _base_labels(refs):
     return t
 
 
-def _fit_on_inputs(sections, outlines: dict, inputs, queries, cfg: dict, out: Path):
+def _fit_on_inputs(sections, outlines: dict, inputs, project, cfg: dict, out: Path):
     """The exploratory map: fitted on the inputs, with `-p` structures projected onto it."""
     from opsinfenster import section
+    from opsinfenster.dock import pipeline
 
     sec = cfg["section"]
-    fitted = {q.name for q in queries[:len(inputs)]}
+    # by name, not by position among the queries: an input that failed is not a query
+    fitted = set(pipeline.query_names([*inputs, *project])[:len(inputs)])
     fit = {n: o for n, o in outlines.items() if n in fitted}
     extra = {n: o for n, o in outlines.items() if n not in fitted}
     sections["fitted"] = sections["query"].isin(fitted)
