@@ -31,6 +31,13 @@ Honest version, as of 2026-11-26:
 Commands that are not implemented say so and exit 3; they never pretend to have run.
 `check` and `run` print what they did **not** check, for the same reason.
 
+One structure that cannot be processed does not stop the others. What fails at a
+per-structure stage (prepare, checks, docking, section, snapshot) is listed in
+`errors.tsv` and left out of the stages after it; everything else is written as usual,
+and the command exits 1 at the end. What concerns the whole batch -- a missing tool, the
+DIAMOND search, the conformer ensembles, a refused `--resume` -- still stops the run at
+once, also with exit 1 but without `errors.tsv`.
+
 ## Install
 
 One conda env, plus one script that adds smina to it:
@@ -104,6 +111,7 @@ another ~3–6 min per carotenoid, once per run. Use `-L` while exploring.
 | `classes.tsv` | query × orientation class | pose count, best affinity and RMSD, which reference it matched, the gap to the leader |
 | `poses.tsv.gz` | pose | every pose with its class assignment and distances to every reference |
 | `sections.tsv`, `outlines.tsv`, `sections.png` | query (`check`, `run`, `fengeom`) | the cross-section of the opening in the structure's own CA plane at XR 156/160/204: its status, area, what was cut as the exit, and the outline itself. Measured whatever the gate decides — a shut groove has a cross-section too, a much smaller one |
+| `errors.tsv` | failure (only when something failed) | the query, its input path, the stage it failed at, and the message. A query that failed before its checks has no row in `checks.tsv`; one that failed in docking is in `calls.tsv` as `docking failed: ...`; one whose section failed is in `sections.tsv` as `failed` |
 | `scores.tsv`, `axes.tsv`, `nearest.tsv`, `shape_map.png` | reference and query (`fengeom`) | where each structure sits on the reference map, the variance each axis explains, and each query's nearest references by the distance between outlines |
 
 plus `receptors/`, `conformers/`, `docking/` and a `run.json` recording the parameters

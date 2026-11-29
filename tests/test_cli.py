@@ -135,3 +135,43 @@ def test_run_docks_what_passes_the_gate_and_skips_the_rest(frame, tmp_path):
     poses = pd.read_csv(out / "poses.tsv.gz", sep="\t")
     assert set(poses["query"]) == {"8I2Z_A_protein"}
     assert not (out / "docking" / "HsBR").exists()
+
+
+def _water_only(path):
+    """A structure with no protein at all: `prepare` cannot pick a chain."""
+    path.write_text("HETATM    1  O   HOH W   1      10.000  10.000  10.000  1.00 20.00"
+                    "           O\nEND\n")
+    return path
+
+
+@needs_usalign
+def test_check_goes_on_past_a_structure_it_cannot_read(frame, tmp_path):
+    """One bad input is reported in errors.tsv; the others are still checked and written."""
+    small = tmp_path / "small.yaml"
+    small.write_text("snapshot: {enabled: false}\n")
+    bad = _water_only(tmp_path / "water.pdb")
+    out = tmp_path / "out"
+    r = runner.invoke(app, ["check", str(bad), str(frame / "8I2Z_A_protein.pdb"),
+                            "-o", str(out), "-c", str(small)])
+    assert r.exit_code == 1, r.output
+    assert isinstance(r.exception, SystemExit)          # a clean exit, not a traceback
+    df = pd.read_csv(out / "checks.tsv", sep="\t")
+    assert list(df["query"]) == ["8I2Z_A_protein"]
+    assert (out / "sections.tsv").is_file()
+    err = pd.read_csv(out / "errors.tsv", sep="\t")
+    assert list(err["query"]) == ["water"]
+    assert list(err["stage"]) == ["prepare"]
+    assert "no protein chain" in err["error"].iloc[0]
+    assert "1 input(s) failed" in r.output
+
+
+@needs_usalign
+def test_check_with_every_input_failing_still_exits_cleanly(tmp_path):
+    out = tmp_path / "out"
+    r = runner.invoke(app, ["check", str(_water_only(tmp_path / "w1.pdb")),
+                            str(_water_only(tmp_path / "w2.pdb")), "-o", str(out)])
+    assert r.exit_code == 1, r.output
+    assert isinstance(r.exception, SystemExit)
+    err = pd.read_csv(out / "errors.tsv", sep="\t")
+    assert list(err["query"]) == ["w1", "w2"]
+    assert not (out / "checks.tsv").exists()
