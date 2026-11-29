@@ -97,3 +97,20 @@ def test_the_databases_are_cached_and_keyed_by_the_set_and_the_version(tmp_path,
     assert clade.databases(diamond_exe()) == dbs
     assert {p: p.stat().st_mtime_ns for p in dbs.values()} == built   # reused, not rebuilt
     clade.databases.cache_clear()
+
+
+@needs_diamond
+def test_the_databases_are_built_beside_the_cache_not_in_tmp(tmp_path, monkeypatch):
+    """os.replace cannot cross filesystems, and the cache and /tmp are on different ones
+    on the lab server: the build must not go through the system temporary directory."""
+    import tempfile
+
+    monkeypatch.setenv("OPSINFENSTER_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "no-such-tmp"))
+    clade.databases.cache_clear()
+    try:
+        dbs = clade.databases(diamond_exe())
+    finally:
+        clade.databases.cache_clear()
+    assert all(p.is_file() for p in dbs.values())
+    assert not list(next(iter(dbs.values())).parent.glob(".build-*"))   # cleaned up
