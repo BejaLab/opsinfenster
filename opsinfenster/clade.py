@@ -153,7 +153,9 @@ def databases(diamond: Path, faa: Path | None = None) -> dict[str, Path]:
     if all(p.is_file() for p in dbs.values()):
         return dbs
     d.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    # Built beside its destination, not in /tmp: os.replace cannot cross filesystems,
+    # and the cache and /tmp are on different ones on the lab server.
+    with tempfile.TemporaryDirectory(dir=d, prefix=".build-") as tmp:
         parts = {s: Path(tmp) / f"{s}.faa" for s in SIDES}
         _split(faa, parts)
         for s in SIDES:
