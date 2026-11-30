@@ -49,3 +49,18 @@ build/
 /PLAN.md
 /PROMPT.md
 /REFERENCES.md
+/AF3-NOTES.md
+
+# the user's shell, editor and tool configuration living at this path
+/.bash_profile
+/.bashrc
+/.profile
+/.zprofile
+/.zshrc
+/.gitconfig
+/.gitmodules
+/.ripgreprc
+/.claude
+/.mcp.json
+/.idea
+/.vscode
