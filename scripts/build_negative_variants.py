@@ -21,9 +21,8 @@ Usage: python scripts/build_negative_variants.py [--out opsinfenster/data/af3]
 """
 from __future__ import annotations
 
-import os
-
 import argparse
+import os
 import subprocess
 import textwrap
 from pathlib import Path

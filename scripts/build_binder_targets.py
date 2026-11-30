@@ -18,9 +18,8 @@ Usage: python scripts/build_binder_targets.py [--out opsinfenster/data/af3/anten
 """
 from __future__ import annotations
 
-import os
-
 import argparse
+import os
 import subprocess
 import textwrap
 from pathlib import Path

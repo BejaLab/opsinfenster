@@ -37,8 +37,8 @@ include = ["opsinfenster*"]
 
 [tool.setuptools]
 # The allowlist below is the whole of the shipped data: the
-# curated tables, the XR reference frame, the AlphaFold 3 inputs and method
-# record, and the best model per query with its summary confidences. NOT shipped,
+# curated tables, the XR reference frame, the AlphaFold 3 inputs, and the best
+# model per query with its summary confidences. NOT shipped,
 # although they sit in the same tree: the final/ job JSONs with MSAs and templates
 # (220 MB), the PAE files, and the superseded 1-seed run -- those go to a release asset.
 include-package-data = false
@@ -59,7 +59,6 @@ opsinfenster = [
     "data/af3/README.md",
     "data/af3/*.fasta",
     "data/af3/*.tsv",
-    "data/af3/provenance/*",
     "data/af3/af3_opsinfenster/report.tsv",
     "data/af3/af3_opsinfenster/best/*/query_model.cif",
     "data/af3/af3_opsinfenster/best/*/query_summary_confidences.json",
