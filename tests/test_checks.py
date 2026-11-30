@@ -111,7 +111,7 @@ def test_checks_read_the_fenestration_residue_and_the_lysine(frame, frame_st, ro
                             usalign_exe(), keep_retinal=True)
     c = checks.assess("Kin4B8", io.read_structure(rec.path), rec.chain, aln,
                       rec.retinal_in, frame_st, routes, spans, cfg)
-    # Kin4B8 153 is the fenestration position and 233 the retinal lysine (PLAN.md 4)
+    # Kin4B8 153 is the fenestration position and 233 the retinal lysine
     assert (c.xr156, c.xr156_query_number) == ("G", 153)
     assert c.retinal_lysine == "K233"
     assert c.completeness["TM5"] == 1.0 and c.completeness["TM6"] == 1.0
@@ -151,7 +151,7 @@ def test_the_gate_stops_three_things_and_names_them(cfg):
 
 
 def test_tm56_distance_from_the_frame_does_not_stop_a_run(cfg):
-    """It tracks family, not readability: the frame is SrXR (PLAN.md section 5 step 6).
+    """It tracks family, not readability: the frame is SrXR.
 
     Until 2026-11-12 a TM5-TM6 RMSD over the limit skipped docking as *unreadable*. It
     rejected proteorhodopsins as a family and every structure it rejected read correctly
@@ -206,7 +206,7 @@ def test_the_xr160_check_flags_but_never_gates(cfg, frame, frame_st, routes, spa
 
 
 def test_the_binders_clear_the_bottleneck_cutoff(cfg):
-    """Every known binder clears the one threshold that gates (PLAN.md section 5 step 5)."""
+    """Every known binder clears the one threshold that gates."""
     import pandas as pd
 
     d = pd.read_csv(resources.data_path("fenestration_calibration.tsv"), sep="\t")

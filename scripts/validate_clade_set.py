@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Validate the bundled clade representative set on atlas members held out by construction.
 
-PLAN.md section 4 asks for this before the call is trusted: the set holds one
+This is needed before the call is trusted: the set holds one
 representative per 50% protein cluster, so every *other* atlas member is a held-out
 test case, and the question is whether the nearest representative carries the member's
 own class. The set guarantees each member a representative within its own 50% cluster;
@@ -20,7 +20,7 @@ Needs the tunnel of `scripts/build_clade_set.py`:
 Reports the confusion matrix of the PR-XR call, accuracy by identity band, and the
 families the errors come from -- plus the one named case the set must get right: the
 *Hymenobacter psoromatis* P6 rhodopsin that falsified the reference-identity threshold
-(PLAN.md section 11; called `LC531_RS14850` there, after its NCBI locus tag, and held by
+(called `LC531_RS14850` after its NCBI locus tag, and held by
 the atlas as `GTDB_bac3|NZ_JAIFAG010000001.1_3417877_3438747_10`). It is a genuine
 PR-XR-like member at 28.6% identity to every bundled reference structure, so every
 threshold read off those references rejects it.
@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from opsinfenster import clade
 
 MYSQL = Path.home() / ".local/share/bejalab-agent/env/bin/mysql"
-# The falsifier of PLAN.md section 11, by what the atlas knows it as rather than by the
+# The falsifier, by what the atlas knows it as rather than by the
 # NCBI locus tag: the P6 rhodopsin of Hymenobacter psoromatis.
 FALSIFIER = ("Hymenobacter psoromatis", "P6")
 

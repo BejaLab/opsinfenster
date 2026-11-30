@@ -10,7 +10,7 @@ dependencies:
   - numpy
 
 # ---------------------------------------------------------------------------
-# For scripts/relax_structures.py only: an experiment (PLAN.md section 9, 2026-11-22),
+# For scripts/relax_structures.py only: an experiment,
 # not part of the pipeline. Kept out of the main prefix so the solver never trades
 # main-environment versions for OpenMM's.
 #

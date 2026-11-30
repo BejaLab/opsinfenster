@@ -41,7 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from measure_groove_rotamers import chis, rotamer, side_chain_xyz  # noqa: E402
 
 #: AF3 model in `af3_opsinfenster_refs` -> the crystal antennae of the SAME protein.
-#: 8I2Z is Kin4B8 and 9JOU/9JOV are both NM-R1 (zeaxanthin and myxol), PLAN.md 165-172.
+#: 8I2Z is Kin4B8 and 9JOU/9JOV are both NM-R1 (zeaxanthin and myxol).
 PAIRS: dict[str, tuple[str, list[str]]] = {
     "SrXR":       ("3DDL_A",           ["3DDL.A"]),
     "psXR":       ("9WFA_A",           ["9WFA.A"]),

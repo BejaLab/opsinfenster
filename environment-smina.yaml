@@ -35,7 +35,7 @@ dependencies:
 # - Vendoring a static smina binary: no official static build is published, and
 #   building one would put us in the business of shipping compiled code.
 # - Dropping to AutoDock Vina (conda-forge, modern builds): Vina does not emit
-#   `minimizedAffinity`, which is the score the ranking in section 6 uses, and
+#   `minimizedAffinity`, which is the score the ranking uses, and
 #   loses smina's custom scoring terms and --autobox_ligand.
-# - gnina: carries a CUDA runtime and a CNN we do not want (PLAN.md section 6).
+# - gnina: carries a CUDA runtime and a CNN we do not want.
 # ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 # Transmembrane spans of XR (3DDL chain A) in XR numbering.
 # Built by scripts/build_xr_tm_spans.py from the deposited _struct_conf
 # annotation, helices of >= 20 residues. Used for the per-TM
-# completeness of PLAN.md section 5 step 2 and the docking gate of step 6.
+# completeness check and the docking gate.
 helix	start	end	length
 TM1	9	37	29
 TM2	45	73	29

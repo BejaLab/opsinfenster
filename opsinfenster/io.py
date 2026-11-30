@@ -1,7 +1,7 @@
 """Reading structures, picking the rhodopsin chain, detecting retinal.
 
 The full cleanup (solvent, altlocs, ligand whitelist, LYR -> LYS + RET split)
-is ``cleanup.py`` in milestone 3; this module holds only what the ported
+is ``cleanup.py``; this module holds only what the ported
 prior-work steps need now.
 """
 

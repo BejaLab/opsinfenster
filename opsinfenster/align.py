@@ -44,7 +44,7 @@ class Alignment:
     tm_ref: float            # normalised by the reference length -- the one to report
     rmsd: float
     n_aligned: int
-    seq_id: float            # n_identical / n_aligned; NOT a clade criterion (PLAN.md 5.3)
+    seq_id: float            # n_identical / n_aligned; NOT a clade criterion
     rotation: np.ndarray     # 3x3, query -> reference
     translation: np.ndarray  # 3
     pairs: list[tuple[Residue | None, Residue | None]] = field(repr=False)

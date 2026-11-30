@@ -5,7 +5,7 @@
 # spectroscopy, with energy-transfer efficiency from fluorescence excitation;
 # a subset also against KR1.
 #
-# These are measured outcomes, not predictions. They are what section 7 scores
+# These are measured outcomes, not predictions. They are what calibration scores
 # the docking against: a backend that ranks lactucaxanthin above zeaxanthin for
 # Kin4B8 is wrong regardless of its affinity numbers.
 #

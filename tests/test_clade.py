@@ -8,7 +8,7 @@ from conftest import diamond_exe, needs_diamond
 from opsinfenster import checks, clade, config, shapemap
 
 # What the bundled references are, by construction: the out-groups of
-# reference_structures.tsv are the only ones outside the clade (PLAN.md section 4).
+# reference_structures.tsv are the only ones outside the clade.
 OUTSIDE = {"HsBR", "HsHR", "aR2", "NpHR", "ASR"}
 
 
@@ -75,7 +75,7 @@ def test_the_clade_can_be_switched_off(candidate_cfg):
 
 @needs_diamond
 def test_every_bundled_reference_is_called_as_it_is_known_to_be():
-    """The 37 bundled wild types: five out-groups, the rest PR-XR (PLAN.md section 4)."""
+    """The 37 bundled wild types: five out-groups, the rest PR-XR."""
     seqs = {n: r.sequence for n, r in shapemap.bundled_references().items()}
     calls = clade.call(seqs, diamond_exe())
     assert set(calls) == set(seqs)

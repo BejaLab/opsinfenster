@@ -1,7 +1,7 @@
-"""The shape of the fenestration: its cross-section in the CA plane, as an outline (PLAN.md section 9).
+"""The shape of the fenestration: its cross-section in the CA plane, as an outline.
 
 ``opsinfenster.channel`` answers whether the fenestration is open. This module describes
-**what shape** the opening has, for the exploratory map of section 9. It runs only on
+**what shape** the opening has, for the exploratory map. It runs only on
 structures that pass the gate; for a shut one there is nothing to draw.
 
 **Where.** In the query's own CA frame (``channel.frame_of``: XR 156, 160 and 204), in
@@ -247,9 +247,9 @@ def shape_map(outlines: dict[str, np.ndarray], k: int, n_components: int = 3,
               ) -> tuple[Ordination, dict]:
     """The exploratory map of a set of outlines: fit, scores, landmarks and nearest shapes.
 
-    Fitted on ``outlines``. PLAN.md section 9 asks for a PCA fitted once on bundled
-    references and only projected thereafter; until that reference set is chosen and
-    bundled, this ordinates what it is given and says so. ``projected`` outlines are
+    Fitted on ``outlines``. The bundled maps are instead fitted once on their own
+    references and only projected thereafter; this mode ordinates what it is given
+    and says so. ``projected`` outlines are
     placed on the map without moving it (slid to the consensus, then projected), e.g.
     experimental structures beside the models the map was fitted on.
 

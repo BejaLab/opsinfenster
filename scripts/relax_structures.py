@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Energy-minimise structures with one protocol, so models and crystals can be compared.
 
-An experiment for the shape map (PLAN.md section 9, 2026-11-22): the experimental
+An experiment for the shape map: the experimental
 structures sit off their own AlphaFold 3 models along PC1, by method more than by
 antenna. Relaxing both the same way asks how much of that is side-chain packing and
 refinement, and how much is the backbone.

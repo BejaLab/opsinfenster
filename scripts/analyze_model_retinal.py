@@ -9,7 +9,7 @@ Reads ``poses.tsv.gz`` written by ``exp_model_retinal.py``. Per docking run
 * the fraction of poses in each class, and wall contact of the top pose;
 
 and per structure x retinal x seed the **winner** across the panel (best assigned
-pose), as PLAN.md section 6 defines it. Then it compares matched pairs:
+pose), as the orientation call defines it. Then it compares matched pairs:
 
     retinal   kept vs removed, same structure, ligand, seed
     source    crystal vs model, same protein, ligand, retinal, seed (holo and apo apart)
@@ -54,7 +54,7 @@ def per_run(p: pd.DataFrame) -> pd.DataFrame:
 
 
 def winners(r: pd.DataFrame) -> pd.DataFrame:
-    """Per structure x retinal x seed: the panel's best assigned pose (PLAN.md section 6)."""
+    """Per structure x retinal x seed: the panel's best assigned pose."""
     keys = ["protein", "binder", "expected", "source", "structure", "state", "retinal", "seed"]
     out = []
     for key, g in r.groupby(keys, dropna=False, sort=False):

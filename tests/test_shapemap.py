@@ -95,5 +95,5 @@ def test_the_references_carry_the_labels_the_map_is_read_by(base):
     r = base.references
     assert {"family", "binder", "carotenoid", "method", "kind", "at_156", "area"} <= set(r)
     assert r["binder"].any() and not r["binder"].all()
-    # every binder of the bundled set carries G at 156 (PLAN.md section 5 step 3)
+    # every binder of the bundled set carries G at 156
     assert set(r.loc[r["binder"], "at_156"]) == {"G"}

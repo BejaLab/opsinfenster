@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Map query residues onto XR (3DDL) numbering with US-align.
 
-This is PLAN.md section 5 step 2 in miniature: superpose the query on XR and
+This is the per-TM mapping in miniature: superpose the query on XR and
 read the residue correspondence, so a position quoted in XR numbering can be
 looked up in any structure. Sequence alignment is not good enough for this --
 at 25-35% identity it wanders by a residue or two exactly in the loops, which

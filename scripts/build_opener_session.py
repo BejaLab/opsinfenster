@@ -4,7 +4,7 @@
 Why look rather than measure: of the 19 W/F156->G opener constructs only the 7
 XR-family ones read open (bottleneck 1.03-1.53 A); the 9 PR-family ones gain the same
 +0.06 to +0.76 A and stay shut. That is not the readability gate -- that was retired on
-2026-11-12 (PLAN.md section 5 step 6) and they still fail on "no fenestration".
+2026-11-12 and they still fail on "no fenestration".
 
 `checks.tsv` says what blocks each one, and the answer is the same residue nearly every
 time: a **methionine one helical turn along TM5** (position + 4) takes over as the

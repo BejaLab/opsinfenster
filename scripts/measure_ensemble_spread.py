@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does the AlphaFold 3 sampling spread swamp the WT-vs-opened difference?
 
-PLAN.md section 7 decides to score the best-ranked model and use the ensemble
+Calibration scores the best-ranked model and uses the ensemble
 spread as a confidence filter. That decision is only safe if the spread is
 actually known, so it is measured here rather than assumed.
 

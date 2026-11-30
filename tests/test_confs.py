@@ -68,7 +68,7 @@ def test_the_interior_of_a_native_chain_is_trans(frame, spec):
 
 
 def test_native_geometries_span_the_measured_range(frame, spec):
-    """The numbers the envelope was set from (PLAN.md section 6), as a guard on the estimator."""
+    """The numbers the envelope was set from, as a guard on the estimator."""
     s = list(_native_shapes(frame, spec).values())
     assert min(x.bend for x in s) == pytest.approx(2.3, abs=0.1)
     assert max(x.bend for x in s) == pytest.approx(34.7, abs=0.1)

@@ -13,7 +13,7 @@
 
 # AlphaFold 3 development archive: the input JSONs carry the MSAs (138 MB) and
 # the other 49 models per query live on the GPU server. Both go to a release
-# asset, not into git -- see PLAN.md section 12. The 37 best models DO ship.
+# asset, not into git. The 37 best models DO ship.
 /opsinfenster/data/af3/af3_opsinfenster/final/
 /opsinfenster/data/af3/af3_opsinfenster_refs/final/
 /opsinfenster/data/af3/af3_opsinfenster_constructs/final/
@@ -44,3 +44,8 @@ build/
 
 # test query set: not part of the package, and nothing in the package reads it.
 /queries/
+
+# working notes, kept on disk only
+/PLAN.md
+/PROMPT.md
+/REFERENCES.md

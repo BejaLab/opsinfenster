@@ -5,14 +5,14 @@ polyene chromophores describes chain geometry by *individual torsion angles* -- 
 6-s-cis/6-s-trans ring-chain torsion, the cis/trans state and twist of named double
 bonds (11-cis, 13-cis, C13=C14, C15=N) -- together with the RMS deviation from a
 least-squares plane through the polyene, and, experimentally, the HOOP modes of
-resonance Raman. Those remain the quantities to report: the per-torsion profile of
-PLAN.md section 6 is in that language, and the ring-joint torsions measured there
+resonance Raman. Those remain the quantities to report: the per-torsion profile
+is in that language, and the ring-joint torsions measured there
 (40.7 deg mean, 0.7-82.7 deg) are the 6-s-cis conformation carotenoid rings normally
 adopt. What follows is a two-number summary *on top of* that profile, introduced only
 because a conformer grid needs few coordinates and sixteen torsions are too many.
 Report it as a construct, and report the torsions alongside it.
 
-Docking a carotenoid with its conjugated chain rigid (PLAN.md section 6) means the
+Docking a carotenoid with its conjugated chain rigid means the
 chain's curvature comes from the input conformer, so the conformer ensemble has to
 span the curvatures real antennas actually adopt. That needs a measure of the
 curvature, and the obvious ones are poor:

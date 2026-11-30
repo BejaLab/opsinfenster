@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Where does the PR-XR clade end? Identity of PR-XR references to out-groups.
 
-PLAN.md section 5 step 3 proposes to call the PR-XR clade from "sequence identity
+One proposal was to call the PR-XR clade from "sequence identity
 over the structural alignment". This script measures that quantity against real
 out-group structures (BR, ASR, AR, channelrhodopsins, bestrhodopsin,
 heliorhodopsin, schizorhodopsin, viral rhodopsin) -- and, as a control, the same

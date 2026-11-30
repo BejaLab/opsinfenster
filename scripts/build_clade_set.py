@@ -1,17 +1,17 @@
 #!/usr/bin/env python
-"""Build the bundled clade representative set from the Rhodopsin Atlas (PLAN.md section 4).
+"""Build the bundled clade representative set from the Rhodopsin Atlas.
 
 The clade call is a precondition, not a family assignment: the only question a query has
 to answer is whether it belongs to the PR-XR clade. Neither TM-score (flat at 0.7-0.85
 across all microbial rhodopsins) nor identity to the bundled reference structures can
 answer it -- the latter was falsified by `LC531_RS14850`, a genuine PR-XR-like member at
-28.6% identity (PLAN.md section 11). So the call is a DIAMOND search against a set of
+28.6% identity. So the call is a DIAMOND search against a set of
 atlas representatives, bundled with the package; the atlas itself is never contacted at
 run time.
 
-**What is taken** (2026-11-26, user: the smaller of the two sets section 4 considered).
+**What is taken** (2026-11-26, user: the smaller of the two sets considered).
 One representative per **50% protein cluster**, for every class -- including
-PR-XR-like, where section 4 originally proposed 90% clusters (126 042 of them, ~37 MB).
+PR-XR-like, where 90% clusters were first proposed (126 042 of them, ~37 MB).
 At 50% the PR-XR side is 27 020 representatives and the whole set 52 053, about 14 MB of
 FASTA and 4 MB gzipped. The coarser PR-XR sampling is the cost; `scripts/validate_clade_set.py`
 measures what it costs on atlas members held out by construction.

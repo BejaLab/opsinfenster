@@ -6,7 +6,7 @@ potential -- ``smina --print_terms`` shows every torsion term to be a *count*
 completely free and a twisted polyene costs nothing. With all torsions free the
 main-chain torsions come out at p90 78.1 deg with 37 % beyond 30 deg, against p90
 16.1 and 6 % in the eight real antenna complexes, and conjugation is the entire
-function of a light-harvesting chromophore (PLAN.md section 6).
+function of a light-harvesting chromophore.
 
 So the torsions move out of the search and into the input: the conjugated chain goes
 into a rigid PDBQT ``ROOT`` and the conformational freedom it loses is given back by

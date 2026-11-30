@@ -9,9 +9,6 @@ through which the antenna reaches the retinal pocket; it then docks a panel of
 carotenoids and reports which of the two known binding **orientations** the groove can
 adopt, and how well each one scores.
 
-The reasoning, the measurements and every threshold's provenance live in
-[`PLAN.md`](PLAN.md); this file is how to run it.
-
 ## Status
 
 Honest version, as of 2026-11-26:
@@ -24,9 +21,9 @@ Honest version, as of 2026-11-26:
 | `opsinfenster doctor` | **works** — which external tools were found and what each enables |
 | `opsinfenster fengeom` | **works** — the cross-section of each fenestration, its area and outline, and where it sits on a bundled reference map (`--base af3` or `--base all`, fitted once); `--base inputs` keeps the exploratory fit-on-the-inputs mode, with `-p` to project |
 | clade call | **works** — DIAMOND against 52 053 atlas representatives bundled with the package; no network, no database |
-| TM3 motif, critical positions | not implemented (the rest of milestone 3) |
-| retinal pocket detection | not implemented (milestone 4) |
-| `calibrate`, `build-refs`, `report.xlsx` | not implemented (milestones 5–6) |
+| TM3 motif, critical positions | not implemented |
+| retinal pocket detection | not implemented |
+| `calibrate`, `build-refs`, `report.xlsx` | not implemented |
 
 Commands that are not implemented say so and exit 3; they never pretend to have run.
 `check` and `run` print what they did **not** check, for the same reason.
@@ -67,7 +64,7 @@ says what a missing one disables:
 | **obabel** | the rigid-chain ligand PDBQT (ships inside smina's prefix) |
 | diamond | the PR-XR clade call, and the reference labels on the shape map |
 | PyMOL | fenestration snapshots (skipped with a note when missing) |
-| fpocket | pocket detection (milestone 4) |
+| fpocket | pocket detection (not implemented) |
 
 `check` needs US-align alone, so it runs on a machine with no docking software at all.
 
@@ -106,7 +103,7 @@ another ~3–6 min per carotenoid, once per run. Use `-L` while exploring.
 | file | one row per | holds |
 |---|---|---|
 | `checks.tsv` | query | chain, TM-score and RMSD to the frame, retinal, per-TM completeness, per-TM CA RMSD to the frame, the channel (radius, tightest point, lining atom, the three plane residues), the route bottleneck and its route, XR 156, XR 160, the retinal lysine, the gate decision, flags |
-| `snapshots/<query>_face.png`, `_section.png` | query | the fenestration from the lipid side and in cross-section through the bottleneck, same camera and scale for every query; `views.json` holds the cameras and each section's cut depth (PLAN.md §8) |
+| `snapshots/<query>_face.png`, `_section.png` | query | the fenestration from the lipid side and in cross-section through the bottleneck, same camera and scale for every query; `views.json` holds the cameras and each section's cut depth |
 | `calls.tsv` | query | whether it was docked and why not, the plausible classes, the leader, the margin, whether they are separated |
 | `classes.tsv` | query × orientation class | pose count, best affinity and RMSD, which reference it matched, the gap to the leader |
 | `poses.tsv.gz` | pose | every pose with its class assignment and distances to every reference |
@@ -182,7 +179,7 @@ is a protein of the PR-XR clade carrying **G or A at XR 156**:
   hit each, so the best hit on each side always comes back and a near-tie shows. Below
   30 % identity to everything the answer is *uncertain*, not negative: the query is
   outside what the atlas knows. Identity to the bundled reference *structures* cannot
-  do this job — a real clade member has been seen at 28.6 % (PLAN.md §11);
+  do this job — a real clade member has been seen at 28.6 %;
 - **G or A at 156**: every one of the twelve known binders carries G there and every
   known non-binder carries W, Y or F. No bundled structure carries A; it is admitted as
   the only other residue small enough to leave the groove open.
@@ -324,7 +321,7 @@ picture of the same references rather than one that shifts with whatever was pas
 
 Two bases rather than one because a structure and its own model sit measurably apart
 along PC1 — by method more than by antenna, and relaxing both the same way does not
-close the gap (PLAN.md §9). `--base inputs` keeps the old exploratory behaviour, a fit
+close the gap. `--base inputs` keeps the old exploratory behaviour, a fit
 on whatever you pass, and says so. Only PR-XR candidates are placed; `--place-all`
 overrides it. A map records the section parameters it was built with and refuses a query
 measured under others, because an outline taken with a different probe is not the same
@@ -348,7 +345,7 @@ time: the XR (3DDL) frame with the eight reference antennas and the shared docki
 the carotenoid panel, the XR transmembrane spans, the curated reference structures and
 critical positions, AlphaFold 3 models of every reference, the fenestration
 calibration table, the 52 053 atlas clade representatives and the two fitted shape maps. `scripts/build_*.py` and `scripts/measure_*.py` regenerate each of
-them; `scripts/exp_*.py` are the experiments PLAN.md cites.
+them; `scripts/exp_*.py` are the experiments behind the thresholds.
 
 ## Development
 
@@ -360,4 +357,4 @@ ruff check opsinfenster tests
 ## Licence
 
 BSD-3-Clause. See [`LICENSE`](LICENSE). Literature behind the reference data and the
-thresholds is in [`REFERENCES.md`](REFERENCES.md).
+thresholds is in [`references.bib`](references.bib).

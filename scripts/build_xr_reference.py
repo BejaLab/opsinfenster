@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the complete XR numbering reference from 3DDL.
 
-PLAN.md section 4 makes XR (3DDL) the reference for numbering. Neither chain of
+XR (3DDL) is the reference for numbering. Neither chain of
 3DDL is complete: chain A is missing residues 212-217 and chain B is missing
 213-219. That matters, because XR 212 is one of the TM6 positions Das et al.
 identify (it is Tyr209 in Kin4B8, whose mutation drops energy transfer to

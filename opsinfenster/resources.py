@@ -1,6 +1,6 @@
 """Where the bundled reference data lives.
 
-The reference data (PLAN.md section 4) is built once and shipped inside the
+The reference data is built once and shipped inside the
 package as ``opsinfenster/data`` -- in a source checkout and in the wheel alike
 (``pyproject.toml`` lists exactly which files the wheel carries). It is never
 fetched. ``$OPSINFENSTER_DATA`` overrides the location, for testing a rebuilt set.

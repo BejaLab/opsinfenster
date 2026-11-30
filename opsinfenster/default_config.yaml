@@ -4,8 +4,8 @@
 # that do not exist here are an error, so a typo cannot silently fall back to a
 # default. Sections marked "open" may be replaced or extended freely.
 
-# Docking panel: PubChem CIDs (open section). The prior work's nine, unchanged
-# (PLAN.md section 4). No negative ligands, by decision (2026-11-08).
+# Docking panel: PubChem CIDs (open section). The prior work's nine, unchanged.
+# No negative ligands, by decision (2026-11-08).
 # ECHI is 5281236 -- echinenone, C40H54O. The prior work's workflow/config.yaml
 # had 281236, which is a phenylphosphonic diamide.
 ligands:
@@ -37,29 +37,28 @@ backbone:
 
 # The anchor that decides which end of a carotenoid is ring A: retinal C18 of
 # deposited 3DDL chain A, i.e. in the XR frame itself. Read from the reference,
-# never from the query, so a query without retinal is scored the same way
-# (PLAN.md section 5 step 4).
+# never from the query, so a query without retinal is scored the same way.
 anchor:
   source: "3DDL chain A, RET 1301, atom C18"
   xyz: [48.368, -1.510, 51.160]
 
 # Pose selection. These are the prior work's cutoffs (25th percentiles under
-# gnina) and are STARTING POINTS ONLY: section 7 recalibrates them under smina,
+# gnina) and are STARTING POINTS ONLY: calibration recalibrates them under smina,
 # and calibration.yaml will refuse to apply thresholds derived under other
 # docking parameters.
 selection:
-  # Orientation call (PLAN.md section 6): RMSD over ALL backbone atoms to the
+  # Orientation call: RMSD over ALL backbone atoms to the
   # nearest reference of a class. Starting value from the eight reference ligands
   # themselves: the largest within-class distance is 3.85 A (9JOU vs HeimdallR1+lutein),
   # the smallest between-class distance 7.86 A (8I2Z vs 9JOW); 3.9 A is just under
   # half of the latter, so no pose can sit within the cutoff of both classes.
   max_orientation_rmsd: 3.9
   # Smallest affinity gap between two orientation classes that is evidence rather
-  # than noise (PLAN.md section 6). Measured on the 12 native pairs (2026-11-10):
+  # than noise. Measured on the 12 native pairs (2026-11-10):
   # where the WRONG class won it won by up to 1.49 kcal/mol, and where the right
   # class won it won by as little as 0.20, so the two overlap completely below 1.5
   # and a smaller gap is reported as "both plausible, not separated". An observed
-  # floor, not a calibrated error model; section 7 revisits it.
+  # floor, not a calibrated error model; calibration revisits it.
   min_margin: 1.5
   # Interior chain geometry (user, 2026-11-16). Between the two extreme chain methyls
   # -- C19 on C9 and C19' on C9' -- the conjugated chain carries no cis configuration:
@@ -80,7 +79,7 @@ selection:
                             # carotenoid sits at 7.0-8.1 A from the 3DDL anchor, so
                             # this tier rejects all of them as measured here.
 
-# Conformer ensemble (PLAN.md section 6). The conjugated chain is docked rigid,
+# Conformer ensemble. The conjugated chain is docked rigid,
 # so the chain's own conformations come from docking an ensemble instead. Only
 # conformers inside `envelope` -- the shape range measured on the eight real antenna
 # complexes -- are eligible, and `keep` of them are picked spread over that range.
@@ -154,7 +153,7 @@ flex:
                           # alongside it rather than this alone
   exclude: [GLY, ALA, PRO]  # nothing rotatable, or part of a ring
 
-# smina, a subprocess (PLAN.md section 6). autobox_add follows smina's own
+# smina, a subprocess. autobox_add follows smina's own
 # convention: added on ALL SIX sides, so box size = ligand extent + 2 * autobox_add.
 docking:
   exhaustiveness: 16
@@ -163,16 +162,16 @@ docking:
   autobox_add: 2.0         # 2026-11-08, user; box from all known antennas
   # Keep the input's retinal in the receptor. Measured 2026-11-09 and the opposite
   # of what was expected: stripping it costs a median of 8 PR/XR poses per receptor
-  # and 6 points of binder pass rate (PLAN.md section 7, section 11). A query that
+  # and 6 points of binder pass rate. A query that
   # carries none is docked without it and flagged -- transplanting one from the
-  # nearest reference is section 5 step 4 and is not implemented.
+  # nearest reference is not implemented.
   keep_retinal: true
   # Threads per smina process. null leaves it to `--jobs` (`-j`, default 1), which is
   # the knob to turn; a number here overrides `-j` for every run. Left unset smina takes
   # every core on the machine, so no call site should pass None (2026-11-26, user).
   cpu: null
 
-# Fenestration detection (PLAN.md section 5 step 5). A probe is traced along the
+# Fenestration detection. A probe is traced along the
 # reference antennas' own routes through the groove, which are fixed in the XR frame,
 # and the bottleneck is the widest probe that still passes over the opening itself.
 fenestration:
@@ -237,7 +236,7 @@ fenestration:
 #   closed (25)    22 have none; ASR 1.21, Kin4B8 G153F 1.30 and VsPR 0.55, none of
 #                  them enclosed out to 3 A (most likely around the blocking residue)
 #   openers (19)   17 have one, 1.52-1.96; GPR F152G and RS29 F153G have none
-#   DeNaR          1.88 (unknown, PLAN.md section 11)
+#   DeNaR          1.88 (unknown)
 # The wall depth is not critical: from 2.0 to 2.75 binders stay >= 1.80 and closed
 # <= 1.30. At 3.0 AAP5-XR's opening already reaches the lipid inside the slab and it
 # loses its channel; at 3.5 twelve binders do.
@@ -251,7 +250,7 @@ channel:
   grid: 0.25                  # A, voxel size
   min_probe: -1.0             # A, the smallest probe scanned before calling it shut
 
-# The shape of the fenestration (opsinfenster/section.py, PLAN.md section 9): its
+# The shape of the fenestration (opsinfenster/section.py): its
 # cross-section in the plane of the channel's CAs, for the exploratory map. Settled
 # 2026-11-19 on the AlphaFold 3 best models of the binders and the test query set.
 section:
@@ -269,14 +268,14 @@ section:
   exit_cut: 1.0
   landmarks: 64               # points by arc length (32 and 128 give the same map)
 
-# The PR-XR candidacy call (PLAN.md section 5 step 3, 2026-11-26, user): is this a
+# The PR-XR candidacy call: is this a
 # protein of the kind the tool is about at all? Two conditions, both about what the
 # protein IS rather than how its groove looks: it belongs to the PR-XR clade, and it
 # carries a small residue at XR 156.
 #
 # **It is not the docking gate.** The gate below still stops exactly the three things of
 # step 6 and is unchanged; this call decides which structures are placed on the bundled
-# shape map of section 9, and is reported beside the checks for everything else.
+# shape map, and is reported beside the checks for everything else.
 #
 # G or A at 156: every one of the twelve bundled antenna binders carries **G** there
 # (Das et al.'s conserved glycine, Kin4B8 G153 = XR G156), and every known non-binder
@@ -289,7 +288,7 @@ candidate:
   position: 156             # XR numbering (= BR 138)
   residues: [G, A]
 
-# Docking gate (PLAN.md section 5 step 6): only these three skip docking.
+# Docking gate: only these three skip docking.
 gate:
   require_fenestration: true
   # Which measure decides "no fenestration": `channel` (opsinfenster/channel.py, in
@@ -307,13 +306,13 @@ gate:
   # chains without a ligand and reads tighter than its own crystal. Section 7
   # calibrates it.
   min_bottleneck: 1.0
-  # Fraction of the XR span of each helix with an aligned counterpart (section 5
+  # Fraction of the XR span of each helix with an aligned counterpart (the
   # step 2). Below the threshold the helix counts as incomplete and docking is
   # skipped. 0.9 for both (2026-11-08, user).
   min_tm5_completeness: 0.9
   min_tm6_completeness: 0.9
 
-# Fenestration snapshots (PLAN.md section 8, opsinfenster/snapshot.py). Two fixed
+# Fenestration snapshots. Two fixed
 # cameras in the XR frame, derived from bundled frame data only, so every query is
 # pictured the same way: `face` from the lipid side across the antenna path, `section`
 # down the antenna axis with the protein cut at the opening. Surface coloured by

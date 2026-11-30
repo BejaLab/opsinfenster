@@ -9,7 +9,7 @@ description = "Carotenoid-antenna binding potential of PR-XR-clade rhodopsins: f
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-# Tier 0 of PLAN.md section 12: everything with PyPI wheels. The external
+# Tier 0: everything with PyPI wheels. The external
 # programs (USalign, smina, diamond, fpocket, PyMOL) are probed at run time by
 # `opsinfenster doctor`, never imported at module level.
 dependencies = [
@@ -36,7 +36,7 @@ opsinfenster = "opsinfenster.cli:app"
 include = ["opsinfenster*"]
 
 [tool.setuptools]
-# The allowlist below is the whole of the shipped data (PLAN.md section 12): the
+# The allowlist below is the whole of the shipped data: the
 # curated tables, the XR reference frame, the AlphaFold 3 inputs and method
 # record, and the best model per query with its summary confidences. NOT shipped,
 # although they sit in the same tree: the final/ job JSONs with MSAs and templates
@@ -48,7 +48,7 @@ opsinfenster = [
     "default_config.yaml",
     "data/*.tsv",
     "data/*.yaml",
-    # The clade representative set (6.5 MB gzipped, PLAN.md section 4) and the bundled
+    # The clade representative set (6.5 MB gzipped) and the bundled
     # shape maps. The DIAMOND database is NOT shipped -- its format is tied to the
     # DIAMOND version -- and is built into a user cache on first use.
     "data/clade_representatives.faa.gz",

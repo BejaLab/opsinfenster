@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FASTA of known carotenoid-antenna binders that have no structure.
 
-PLAN.md section 7 docks known binders as positives. These five have published
+Calibration docks known binders as positives. These five have published
 antenna binding but no deposited structure, so they are folded with AlphaFold 3.
 
 Sequences come from the Rhodopsin Atlas, which is also the authority for the

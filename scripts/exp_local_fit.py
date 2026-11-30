@@ -33,7 +33,7 @@ reference ligands against a protein rotated away at exactly the end where ring A
 
 So the global superposition stays, and TM5-TM6 is used for the **gate** instead: not to
 place the query, but to say when the query cannot be placed well enough for the
-measurement to mean anything (PLAN.md section 5 step 6).
+measurement to mean anything.
 
 It also settles a hedge. The earlier note that a closed call "may be the superposition"
 is now bounded: refitting on exactly the helices in question rescues 2 of the 12

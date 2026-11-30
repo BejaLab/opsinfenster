@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """Experimental structures against their own AF3 models on the shape map, before and after
-relaxing both with one protocol (scripts/relax_structures.py; PLAN.md section 9).
+relaxing both with one protocol (scripts/relax_structures.py).
 
 Reads an `opsinfenster fengeom` output fitted on the AF3 best models, with the crystals
 and the relaxed structures (<name>.<mode>.cif) projected, and writes per crystal and
