@@ -50,10 +50,10 @@ Across every query: `ptm` 0.82–0.96, `ranking_score` 0.90–0.96, no clashes a
 depth ~4 700–5 000, 4 templates per chain. Each model's sequence and its residue at BR 138
 were verified with `gemmi` after the fact rather than assumed.
 
-`provenance/environment.txt` is the AlphaFold 3 environment record the runs were made
-under — version, weights checksum, model flags, JAX and driver — and `provenance/databases.sh`
-builds the data directory above. The search databases are as much a part of a prediction
-as the weights, so both are kept.
+The AlphaFold 3 environment record for these runs — version and commit, weights
+checksum, model flags, JAX and driver — and the script that assembles the data directory
+above are kept with the project's working notes rather than in the package. The search
+databases are as much a part of a prediction as the weights, so both are recorded.
 
 ## What is here
 

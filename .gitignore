@@ -50,6 +50,7 @@ build/
 /PROMPT.md
 /REFERENCES.md
 /AF3-NOTES.md
+/AF3-PROVENANCE/
 
 # the user's shell, editor and tool configuration living at this path
 /.bash_profile

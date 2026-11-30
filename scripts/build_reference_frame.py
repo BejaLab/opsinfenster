@@ -29,9 +29,8 @@ Usage: python scripts/build_reference_frame.py [--pse ...] [--out opsinfenster/d
 """
 from __future__ import annotations
 
-import os
-
 import argparse
+import os
 import json
 from pathlib import Path
 
