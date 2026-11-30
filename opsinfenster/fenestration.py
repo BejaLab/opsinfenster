@@ -1,9 +1,8 @@
 """Is the carotenoid groove open? The bottleneck along the reference antenna routes.
 
 The fenestration is the lipid-facing opening through which a carotenoid antenna reaches
-the retinal pocket, between TM5 and TM6 at **XR 156** (= BR 138). PLAN.md section 5 step
-5 left the detection method open; this is it, and it is the first candidate that section
-listed -- a probe traced along the reference carotenoid axis.
+the retinal pocket, between TM5 and TM6 at **XR 156** (= BR 138). It is detected with a
+probe traced along the reference carotenoid axis.
 
 **The measurement.** Every reference antenna of the frame traces a route through the
 groove. Those routes are fixed in the XR frame, so they are the same for every query:
@@ -16,7 +15,7 @@ fenestration itself rather than over the whole groove, and a query's bottleneck 
 whether all of them are.
 
 Only amino-acid atoms count. Retinal is excluded even when the input carries it, so that
-structures with and without it are measured identically (PLAN.md section 5 step 4), and
+structures with and without it are measured identically, and
 so is every other heteroatom -- including, in a reference complex, the antenna itself,
 which otherwise fills the channel it defines.
 
@@ -47,7 +46,7 @@ twelve that do not all have TM-score <= 0.852. ``checks`` flags both the global
 TM-score (``fenestration.flag_frame_tm``) and the targeted version -- the CA RMSD over
 TM5 and TM6 (``fenestration.flag_tm56_rmsd``). Neither stops a run: the TM5-TM6 distance
 was a gate condition until 2026-11-12 and turned out to track family rather than
-readability, since the frame is SrXR (PLAN.md section 5 step 6).
+readability, since the frame is SrXR.
 
 **Superposing on TM5-TM6 instead would not fix it** (`scripts/exp_local_fit.py`,
 2026-11-11): it leaves the binders at 21/21 open with smaller margins, takes the opener

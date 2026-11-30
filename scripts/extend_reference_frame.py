@@ -2,8 +2,8 @@
 """Add every deposited PR/XR antenna complex to the XR reference frame, rebuild the box.
 
 ``build_reference_frame.py`` put the prior work's session (8I2Z, 9JOW, two
-HeimdallR1 QM/MM models) into the 3DDL:A frame. PLAN.md section 6 makes every
-known PR/XR-type complex a reference of its class, and the box is built from
+HeimdallR1 QM/MM models) into the 3DDL:A frame. Every known PR/XR-type complex
+is a reference of its class, and the box is built from
 all known antennas (2026-11-08, user). This script adds the other four:
 
     3DDL.A  salinixanthin (SXN)  -- the frame structure itself, no transform

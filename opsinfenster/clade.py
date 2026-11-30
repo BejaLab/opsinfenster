@@ -1,4 +1,4 @@
-"""The PR-XR clade call: DIAMOND against the bundled atlas representatives (PLAN.md section 4).
+"""The PR-XR clade call: DIAMOND against the bundled atlas representatives.
 
 The scope of this tool is the PR-XR clade, so the only question is whether a query
 belongs -- not which family it is. **Neither structure nor the bundled references can
@@ -6,13 +6,13 @@ answer it.** TM-score is flat at 0.70-0.85 across all microbial rhodopsins, and 
 to the bundled reference structures was falsified by the first external query:
 `LC531_RS14850` (*Hymenobacter psoromatis*, atlas family P6) is a genuine PR-XR-like
 member at 28.6% identity to every reference, below every out-group threshold, and the
-atlas matched it at 100% (PLAN.md section 11). So the call is made against a set drawn
+atlas matched it at 100%. So the call is made against a set drawn
 from the atlas at build time (`scripts/build_clade_set.py`) and bundled with the
 package; the atlas is never contacted at run time.
 
 **The set** is one representative per 50% protein cluster, for every class: 52 053
 rhodopsin domains, of which 27 020 are PR-XR-like (2026-11-26, user, who chose the
-smaller of the two sets PLAN.md section 4 considered -- at 90% clusters the PR-XR side
+smaller of the two sets considered -- at 90% clusters the PR-XR side
 alone would be 126 042 sequences and ~37 MB). `scripts/validate_clade_set.py` measures
 what the coarser sampling costs on atlas members held out by construction.
 

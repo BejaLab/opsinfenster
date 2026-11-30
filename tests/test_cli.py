@@ -28,7 +28,7 @@ def test_doctor_runs():
 def test_unimplemented_commands_say_so(frame, tmp_path):
     r = runner.invoke(app, ["calibrate", "-o", str(tmp_path)])
     assert r.exit_code == 3
-    assert "milestone 5" in r.output
+    assert "not implemented yet" in r.output
 
 
 def test_bad_config_exit_code(tmp_path, frame):
@@ -87,7 +87,7 @@ def test_check_reports_the_gate_and_does_not_dock(frame, tmp_path):
     assert df.loc["HsBR", "bottleneck_residue"].startswith("W151.")
     assert df.loc["8I2Z_A_protein", "xr156"] == "G"
     assert not (tmp_path / "poses.tsv.gz").exists()
-    assert "milestone 3" in r.output          # it says what it did not check
+    assert "TM3 motif" in r.output            # it says what it did not check
     try:
         from pymol import cmd  # noqa: F401
     except ImportError:

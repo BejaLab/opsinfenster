@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Put the antenna reference ligands and the shared docking box into the XR frame.
 
-PLAN.md section 4 makes XR (3DDL) the single reference frame for numbering, the
+XR (3DDL) is the single reference frame for numbering, the
 docking box, fenestration and snapshots. The prior work's `ligands_ref_box.pse`
 uses a different one: its three objects are superposed on each other, but the
 common frame is 8I2Z.A re-oriented (a pure rotation about its centroid relative
@@ -47,7 +47,7 @@ REFERENCES = {
 ANCHOR = "8I2Z.A"  # the object whose alignment defines the transform
 
 # Tzlil et al. (2025) QM/MM complexes, supplied by the user. These are not
-# deposited anywhere public (PLAN.md section 4); 9JTQ is the apo crystal
+# deposited anywhere public; 9JTQ is the apo crystal
 # structure. They carry hydrogens, waters and no chain id, so they are cleaned
 # on the way in. The fucoxanthin file is the source of the session's
 # HeimdallR1_Fuco object and is re-read as a cross-check; the lutein one is the

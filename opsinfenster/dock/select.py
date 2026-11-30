@@ -2,14 +2,14 @@
 
 Two things live here:
 
-* ``assign_orientations`` -- the PLAN.md section 6 call: a pose belongs to an
+* ``assign_orientations`` -- the orientation call: a pose belongs to an
   orientation class if its whole-backbone RMSD to *any* reference of that class
   is at or below the cutoff. (Whole backbone, not the prior work's core atoms:
   see ``poses``.)
-* ``winner`` -- the section 6 call: the best ``minimizedAffinity`` among the
+* ``winner`` -- the best ``minimizedAffinity`` among the
   poses that fit an orientation, ties broken on that RMSD. This works **only if
-  the ligand was docked with its conjugated chain rigid** (see ``PLAN.md`` section
-  6 and ``scripts/exp_rigid_ensemble.py``). Measured 2026-11-09 on the native
+  the ligand was docked with its conjugated chain rigid** (see
+  ``scripts/exp_rigid_ensemble.py``). Measured 2026-11-09 on the native
   protein-antenna pairs: with every torsion free, smina twists the polyene (37 % of
   main-chain torsions beyond 30 deg against 6 % in the real complexes) and this rule
   picks the right class 3/14; with the chain in the rigid PDBQT ROOT and an ensemble
@@ -25,7 +25,7 @@ Two things live here:
   experiments are scored with it, but it is not what the workflow reports: it
   collapses the two facts above into one label and hides how close the runner-up was.
 * ``prior_tiers`` -- the prior work's two-tier filter, kept verbatim in logic so
-  its results can be reproduced while calibration (section 7) replaces it:
+  its results can be reproduced while calibration replaces it:
   per ligand, poses within ``max_core_rmsd`` sorted by affinity then RMSD; if
   none, poses within ``max_anchor_dist`` of the anchor sorted by that distance
   then affinity; otherwise the ligand is dropped.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure the fenestration bottleneck on every structure whose answer is known.
 
-This is the evidence behind `gate.min_bottleneck` (PLAN.md section 5 step 5): the
+This is the evidence behind `gate.min_bottleneck`: the
 threshold is read off these numbers, not chosen. Three groups:
 
 * the nine reference complexes of the frame, which hold an antenna -- the only direct
@@ -38,7 +38,7 @@ from opsinfenster.dock import confs, prep
 BINDERS = {"Kin4B8_WT", "NM-R1", "NM-R3", "SrXR", "psXR", "GR", "HeimdallR1",
            "AAP5_XR", "ActR_13023", "EinA29G6", "KR1", "TsPR"}
 CLOSED = {"HsBR", "HsHR", "NpHR", "ASR", "aR2", "Kin4B8_G153F"}
-UNKNOWN = {"DeNaR"}          # PLAN.md section 11: reclassified, not a negative
+UNKNOWN = {"DeNaR"}          # reclassified, not a negative
 
 
 def label(name: str) -> str:
@@ -49,7 +49,7 @@ def label(name: str) -> str:
     if name in UNKNOWN:
         return "unknown"
     if name.endswith("_WT") or name in ("ESR_WT", "MACR_WT", "PsPR_WT"):
-        return "closed"      # the non-fenestrated wild types (PLAN.md section 7)
+        return "closed"      # the non-fenestrated wild types
     return "opener"          # a W/F156->G or Y147G construct: the open arm
 
 

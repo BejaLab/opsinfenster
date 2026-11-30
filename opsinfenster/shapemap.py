@@ -1,4 +1,4 @@
-"""Labels and a picture for the fenestration shape map (PLAN.md section 9).
+"""Labels and a picture for the fenestration shape map.
 
 The map itself is `section.shape_map`. This module says what each point is, so the
 scatter can be read: the family of its nearest bundled reference (DIAMOND), whether it
@@ -53,11 +53,11 @@ MAP_DIR = "shape_map"
 class Base:
     """A bundled shape map: the fit, the references it was fitted on, and their outlines.
 
-    PLAN.md section 9 asks for a PCA fitted once and only projected thereafter, so that
-    two users get the same picture of the same references. ``af3`` is fitted on the
+    A PCA fitted once and only projected thereafter, so that two users get the same
+    picture of the same references. ``af3`` is fitted on the
     natural wild-type AlphaFold 3 models, ``all`` on those plus the experimental entries;
     which to read a query against depends on what the query is, since a structure and
-    its own model sit measurably apart on PC1 (section 9, 2026-11-22).
+    its own model sit measurably apart on PC1 (2026-11-22).
     """
 
     name: str

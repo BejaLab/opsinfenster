@@ -3,7 +3,7 @@
 smina is a fork of AutoDock Vina 1.1.2 and gnina a fork of smina, so the flags
 carry over unchanged. smina writes ``minimizedAffinity`` into each pose -- the
 key the ranking uses -- and none of gnina's CNN properties, which the prior work
-recorded but never ranked on (PLAN.md section 6).
+recorded but never ranked on.
 """
 
 from __future__ import annotations

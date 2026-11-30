@@ -4,8 +4,7 @@
 # and section 2.3, which read the site off the Kin4B8-zeaxanthin cryo-EM
 # structure (8I2Z) and test it by mutagenesis.
 #
-# PLAN.md section 4 lists "critical positions ... to be supplied". This is a
-# defensible starting set from the literature, NOT a user-supplied list.
+# A defensible starting set from the literature, NOT a user-supplied list.
 #
 # Numbering: Kin4B8 as published, with XR equivalents. Das et al. give the XR
 # equivalents by residue identity only, never by number, so every XR number

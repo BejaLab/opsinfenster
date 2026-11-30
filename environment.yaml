@@ -23,12 +23,12 @@ dependencies:
   # docking: smina is NOT here -- scripts/install_smina.sh adds it; see the note below
   # structural alignment: numbering (query -> XR) and similarity, one step
   - usalign=20241201
-  # clade call: search against the bundled atlas representative set (PLAN.md 4).
+  # clade call: search against the bundled atlas representative set.
   # 2.2.8 is the version the Rhodopsin Atlas search itself runs (atlas_search.py),
   # so the set is built and searched with one DIAMOND. Added 2026-11-08 to the
   # existing prefix: the solver installed it alone and moved no other pin.
   - diamond=2.2.8
-  # pockets; electrostatics deferred (PLAN.md section 9: needs a membrane slab)
+  # pockets; electrostatics deferred (needs a membrane slab)
   - fpocket=4.2.3
   - pdb2pqr=3.8.0
   - apbs=3.4.1
@@ -77,8 +77,8 @@ dependencies:
 # `minimizedAffinity` property that filter_ligands.py actually ranks on
 # (verified by running it). What smina does not emit is gnina's CNNscore,
 # CNNaffinity, CNN_VS and CNNaffinity_variance -- which the prior work recorded
-# but never used for any decision. See PLAN.md section 6 for why the CNN is
-# unwanted here on top of being unnecessary.
+# but never used for any decision: the CNN is unwanted here on top of being
+# unnecessary.
 #
 # smina lives in environment-smina.yaml, NOT in this file, because it cannot
 # share a prefix with the rest of the stack. The conda-forge smina package is
@@ -109,7 +109,7 @@ dependencies:
 # Not in this file, installed separately:
 #
 # - opsintools -- NOT a dependency. Its `opsinpdb` cleanup is vendored into
-#   cleanup.py instead (PLAN.md section 5 step 1), because the part worth having
+#   cleanup.py instead, because the part worth having
 #   is the curated LYR -> LYS + RET atom map; the other ~100 lines are generic
 #   cleanup. Taking opsintools as a dependency would also have meant HMMER,
 #   t-coffee and mtm-align: `opsinmap3d` imports HMMER at module level and its
@@ -120,7 +120,7 @@ dependencies:
 #   opsintools is BSD-3-Clause, so the LYR -> LYS + RET atom map is vendored
 #   verbatim with its copyright notice retained, while the cleanup around it is
 #   written against gemmi -- which keeps PyMOL out of the ingest path (it is
-#   still needed for snapshots). See PLAN.md section 5 step 1.
+#   still needed for snapshots).
 #
 # Dropped with the switch to US-align-against-a-bundled-reference-set:
 # - foldseek   built to search millions of structures; the reference collection
@@ -130,8 +130,8 @@ dependencies:
 #              DIAMOND (above) against a bundled representative set instead.
 # - hmmer      only ever needed by opsintools' opsinmap3d/opsinmaphmm.
 # - mafft      no MSA step remains.
-# - AlphaFold3 -- for building the reference and calibration-variant models
-#   (PLAN.md section 7), through the alphafold3 skill on the lab GPU server. A
+# - AlphaFold3 -- for building the reference and calibration-variant models,
+#   through the alphafold3 skill on the lab GPU server. A
 #   build-time dependency only: its models are cached in opsinfenster/data/, so a normal
 #   `opsinfenster run` never calls it.
 #

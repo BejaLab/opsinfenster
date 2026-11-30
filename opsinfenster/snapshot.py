@@ -30,7 +30,7 @@ the images (``views.json``) so a set of pictures records how it was taken.
   other coordinates and so could not be reused as is.
 * ``section`` -- down the antenna axis (``look = -a``, from the cytoplasmic end), the
   protein cut by a plane perpendicular to it, cut faces solid: the cross-section of
-  the groove, the picture of what PLAN.md section 9 measures as slices. The plane goes
+  the groove, the picture of what the shape map measures as slices. The plane goes
   **through the query's own bottleneck** (``snapshot.section_plane: bottleneck``). The
   window is short along the axis -- the routes inside it span only about -2.8 to +2.9
   A from the centre -- and the bottleneck sits near one end or the other (-2.8 to +2.2

@@ -32,7 +32,7 @@ def test_the_frame_is_orthonormal_and_faces_the_lipid(kin4b8, cfg):
     m = np.vstack([f.x, f.y, f.t])
     assert np.allclose(m @ m.T, np.eye(3), atol=1e-9)
     assert np.linalg.det(m) == pytest.approx(1.0)
-    # Kin4B8: XR 156/160/204 are G153, T157 and P201 (PLAN.md section 4)
+    # Kin4B8: XR 156/160/204 are G153, T157 and P201
     assert f.residues[:2] == ("G153", "T157")
     # t points away from the TM core, y along TM5 from 156 to 160
     ca = np.array([r.find_atom("CA", "*").pos.tolist() for r in st[0][chain]

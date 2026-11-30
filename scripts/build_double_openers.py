@@ -21,7 +21,7 @@ what its own family's binders have: **PR -> G, XR -> T**.
 
 Only the XR family gets T; everything else in the PR-XR class gets G. **MACR gets G**:
 8RSO is MACR, marine actinobacterial rhodopsin, a separate family of the PR-XR class and
-*not* an actinorhodopsin (PLAN.md section 11). Actinorhodopsin (ActR-13023) is the
+*not* an actinorhodopsin. Actinorhodopsin (ActR-13023) is the
 family-XR binder, and reading MACR as actinobacterial-therefore-XR is exactly the
 conflation that note warns against. ESR is labelled PR-XR-like_rhodopsins_6 and carries
 the PR signature at this turn (C160, W163), so it gets G too.
@@ -48,7 +48,7 @@ XR_POSITION = 160
 
 # Which residue each family's own antenna binders carry at XR 160. The XR family carries
 # T; every other family of the PR-XR class whose binders are known carries G. MACR is one
-# of those others -- a family of its own, not an actinorhodopsin (PLAN.md section 11).
+# of those others -- a family of its own, not an actinorhodopsin.
 TARGET = {"XR": "T", "PR": "G", "MACR": "G", "PR-XR-like_rhodopsins_6": "G"}
 
 # The AlphaFold 3 run each opener model lives in.

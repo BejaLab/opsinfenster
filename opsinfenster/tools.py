@@ -1,4 +1,4 @@
-"""Find the external programs and report what they enable (PLAN.md section 12).
+"""Find the external programs and report what they enable.
 
 Nothing here imports an external tool at module level: a missing program
 disables the columns that need it rather than breaking the import.
@@ -49,7 +49,7 @@ def _executable(p: Path | str | None) -> Path | None:
 
 
 def find_smina(configured: str | None = None) -> tuple[Path | None, str | None]:
-    """smina lives in a conda prefix of its own (PLAN.md section 12, tier 1b).
+    """smina lives in a conda prefix of its own.
 
     scripts/install_smina.sh nests that prefix inside the main env and puts a
     launcher at ``<prefix>/bin/smina``. Order: the config value,

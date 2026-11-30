@@ -1,4 +1,4 @@
-"""Command line: ``opsinfenster <command>`` (PLAN.md section 3)."""
+"""Command line: ``opsinfenster <command>``."""
 
 from __future__ import annotations
 
@@ -39,9 +39,9 @@ def _load_config(path: Path | None) -> dict:
         raise typer.Exit(2) from exc
 
 
-def _not_yet(command: str, milestone: int, what: str) -> None:
-    typer.secho(f"`opsinfenster {command}` is not implemented yet: {what} "
-                f"(PLAN.md section 10, milestone {milestone}).", fg=typer.colors.YELLOW, err=True)
+def _not_yet(command: str, what: str) -> None:
+    typer.secho(f"`opsinfenster {command}` is not implemented yet: {what}.",
+                fg=typer.colors.YELLOW, err=True)
     raise typer.Exit(3)
 
 
@@ -64,13 +64,13 @@ def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1
         resume: ResumeOpt = False) -> None:
     """Checks, then the gate, then docking of whatever passed it.
 
-    The gate stops three things and nothing else (PLAN.md section 5 step 6): no
+    The gate stops three things and nothing else: no
     fenestration, TM5 incomplete, TM6 incomplete. A structure it stops is reported with
     the reason, in `checks.tsv` and in `calls.tsv`, not dropped. Everything else --
     a low TM-score to the frame, a missing retinal lysine, an input without retinal --
     is a flag, and that structure is docked.
 
-    `report.xlsx` (PLAN.md section 8, milestone 6) is not written yet: this command
+    `report.xlsx` is not written yet: this command
     stops at the per-class report and the TSVs.
     """
     cfg = _load_config(config)
@@ -93,8 +93,8 @@ def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1
     _wrote(out, queries)
     _snapshots(queries, cfg, data, out, failures)
     _sections(queries, cfg, out, failures)
-    typer.secho("not run (milestone 3): TM3 motif, critical positions; "
-                "report.xlsx is milestone 6", fg=typer.colors.YELLOW)
+    typer.secho("not run: TM3 motif, critical positions; "
+                "report.xlsx is not written yet", fg=typer.colors.YELLOW)
     _finish(failures, out)
 
 
@@ -192,7 +192,7 @@ def _snapshots(queries, cfg: dict, data, out: Path, failures: Failures | None = 
 def _sections(queries, cfg: dict, out: Path, failures: Failures | None = None) -> None:
     """The cross-section of every structure's opening, measured gate or no gate.
 
-    The outline beside the two snapshots (PLAN.md section 9, 2026-11-26, user): a
+    The outline beside the two snapshots: a
     description of the shape, not a test, so it is written for any rhodopsin that can be
     put in its own CA frame. `fengeom` is where outlines are ordinated against each other.
     """
@@ -231,8 +231,8 @@ def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt =
     places on the bundled shape map. It is **not** the gate: a structure can fail
     candidacy and still be docked, and is.
 
-    The rest of milestone 3, the TM3 motif and the critical positions, is not
-    implemented, and this command does not pretend otherwise.
+    The TM3 motif and the critical positions are not implemented, and this
+    command does not pretend otherwise.
     """
     from opsinfenster.dock import pipeline
 
@@ -253,7 +253,7 @@ def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt =
     typer.echo(f"\n{n} of {len(queries)} would be docked; wrote {out}/checks.tsv")
     _snapshots(queries, cfg, data, out, failures)
     _sections(queries, cfg, out, failures)
-    typer.secho("not run (milestone 3): TM3 motif, critical positions",
+    typer.secho("not run: TM3 motif, critical positions",
                 fg=typer.colors.YELLOW)
     _finish(failures, out)
 
@@ -308,7 +308,7 @@ def dock(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 
     """Docking only, on structures that already passed the checks.
 
     Reports, per structure, which orientation classes its groove reached and how each
-    one scores -- not a single winner (PLAN.md section 6). It does **not** run the gate:
+    one scores -- not a single winner. It does **not** run the gate:
     by this command's contract the checks already happened, and `opsinfenster run` is
     the one that checks, gates and docks in succession.
     """
@@ -330,14 +330,14 @@ def dock(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 
 def calibrate(out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1) -> None:
     """Rebuild the thresholds from the calibration set."""
     _load_config(config)
-    _not_yet("calibrate", 5, "calibration follows docking")
+    _not_yet("calibrate", "calibration follows docking")
 
 
 @app.command("build-refs")
 def build_refs(out: OutOpt = Path("data"), config: ConfigOpt = None) -> None:
     """Maintainer command: regenerate the bundled reference data."""
     _load_config(config)
-    _not_yet("build-refs", 2, "the reference data build")
+    _not_yet("build-refs", "the reference data build")
 
 
 ProjectOpt = Annotated[list[Path] | None, typer.Option(
@@ -365,7 +365,7 @@ def _map_title(cfg: dict, base, n_placed: int) -> str:
 def fengeom(inputs: Inputs, out: OutOpt, base: BaseOpt = "af3",
             project: ProjectOpt = None, config: ConfigOpt = None,
             chain: ChainOpt = None, place_all: PlaceAllOpt = False) -> None:
-    """The shape of each fenestration, and where it sits among the references (PLAN.md section 9).
+    """The shape of each fenestration, and where it sits among the references.
 
     Per structure, whatever the gate decides: the cross-section in the plane of its own
     CAs at XR 156/160/204, with the exit appendix cut, its area and its outline
@@ -373,7 +373,7 @@ def fengeom(inputs: Inputs, out: OutOpt, base: BaseOpt = "af3",
     says whether a structure binds.
 
     Then the map. `--base af3` and `--base all` are **fitted once** and bundled
-    (PLAN.md section 9, `scripts/build_shape_map.py`): `af3` on the natural wild-type
+    (`scripts/build_shape_map.py`): `af3` on the natural wild-type
     AlphaFold 3 models, `all` on those plus the experimental entries. Which to use
     depends on what the query is -- a structure and its own model sit measurably apart
     on PC1. Only PR-XR candidates are placed, since the axes mean nothing for a protein

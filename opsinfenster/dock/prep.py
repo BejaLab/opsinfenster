@@ -4,7 +4,7 @@ Docking runs in the shared XR-frame box, so the receptor is superposed onto the
 frame first (US-align against the repaired 3DDL:A). Everything that is not the
 rhodopsin chain goes -- waters, other protomers, lipids, detergents, ions and the
 native carotenoid -- except retinal, which is kept or removed on request
-(PLAN.md section 5 step 4, and the retinal on/off experiment of section 7):
+(see the retinal on/off experiment, scripts/exp_model_retinal.py):
 
 * free retinal (``RET``) bonded to the chain's lysine: kept, or deleted;
 * retinal merged into the lysine (``LYR``, as AlphaFold 3 writes it): kept as is,
@@ -109,9 +109,9 @@ def prepare(path: Path, out: Path, frame: gemmi.Structure, usalign_exe: Path | s
             ) -> tuple[Receptor, align.Alignment]:
     """One chain in the XR frame, and the alignment that put it there.
 
-    The alignment comes back because the superposition is also what the checks of
-    PLAN.md section 5 are read off -- per-TM completeness, the residue at XR 156, the
-    retinal lysine. Running US-align twice for the same structure would be the only
+    The alignment comes back because the superposition is also what the per-structure
+    checks are read off -- per-TM completeness, the residue at XR 156, the retinal
+    lysine. Running US-align twice for the same structure would be the only
     alternative.
     """
     st = io.read_structure(path)

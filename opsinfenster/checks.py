@@ -1,4 +1,4 @@
-"""Per-structure checks and the docking gate (PLAN.md section 5).
+"""Per-structure checks and the docking gate.
 
 What is here now: the measurements the superposition into the XR frame already pays for
 -- per-TM completeness, the residue at the fenestration position, the retinal lysine --
@@ -8,19 +8,19 @@ reference routes (``opsinfenster.fenestration``) -- and the gate of step 6.
 
 The **clade call** arrived 2026-11-26 (``opsinfenster.clade``: DIAMOND against the
 bundled atlas representatives) and with it the **PR-XR candidacy call** below. What is
-still **not** here, and is the rest of milestone 3: the TM3 motif, the critical positions
+still **not** here: the TM3 motif, the critical positions
 and the pocket. ``check`` says so rather than implying a structure passed tests that
 never ran.
 
 **Candidacy is not the gate.** Whether a structure is a PR-XR protein with a small
-residue at XR 156 decides what is placed on the bundled shape map of PLAN.md section 9;
+residue at XR 156 decides what is placed on the bundled shape map;
 it does not decide what is docked. The gate is unchanged (2026-11-26, user), so a
 fenestrated protein from outside the clade is still docked, and still reported as what
 it is.
 
 **The gate** is the one thing in this pipeline that stops work rather than annotating it,
-so it is deliberately narrow. Three conditions skip docking (PLAN.md section 5 step 6,
-2026-11-08, user): no fenestration, TM5 incomplete, TM6 incomplete. Everything else --
+so it is deliberately narrow. Three conditions skip docking (2026-11-08, user): no
+fenestration, TM5 incomplete, TM6 incomplete. Everything else --
 a low TM-score to the frame, TM5-TM6 far from the frame, a missing retinal lysine, an odd
 residue at 156, an input without retinal -- is a **flag**: it goes in the report and the
 structure is still docked. A flag that stopped a run would hide the very cases worth
@@ -132,7 +132,7 @@ class Gate:
 
 @dataclass(frozen=True)
 class Candidate:
-    """Is this a PR-XR protein with a small residue at XR 156 (PLAN.md section 5 step 3)?
+    """Is this a PR-XR protein with a small residue at XR 156?
 
     ``passed`` is **tri-state**: True, False, or None when a condition could not be
     measured at all -- no DIAMOND, no residue aligned to 156, or a clade call too far
@@ -300,7 +300,7 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
         flags.append(f"TM-score to the XR frame {aln.tm_ref:.2f}: a distant structure. The "
                      "route bottleneck and the orientation call are read in that frame "
                      "(the channel is not, it uses the query's own frame); refitting on "
-                     "TM5-TM6 does not rescue such calls (PLAN.md section 5 step 5), so "
+                     "TM5-TM6 does not rescue such calls, so "
                      "read them as distance, not as a known artefact")
     tm56_limit = float(cfg["fenestration"]["flag_tm56_rmsd"])
     if tm56 is not None and tm56 > tm56_limit:
@@ -325,7 +325,7 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
         flags.append(f"the residue at the retinal lysine (XR 240) is {at_lys.label()}, not a lysine")
     if retinal_in is None:
         flags.append("the input carries no retinal: docked without it, unlike the "
-                     "reference complexes (PLAN.md section 5 step 4)")
+                     "reference complexes")
     low = {k: v for k, v in completeness.items() if v < 0.9 and k not in ("TM5", "TM6")}
     if low:
         flags.append("incomplete outside the gate: "

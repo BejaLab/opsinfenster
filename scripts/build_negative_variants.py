@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build "opened" variants of characterized non-fenestrated PRs and XRs.
 
-PLAN.md section 7 needs negatives that can be opened: characterized rhodopsins
+Calibration needs negatives that can be opened: characterized rhodopsins
 of the PR and XR families that carry a bulky residue at the fenestration
 position, mutated to glycine so the docking should start to succeed.
 

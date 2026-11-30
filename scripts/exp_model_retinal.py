@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """How much do the structure source (crystal vs AlphaFold 3) and retinal change docking?
 
-PLAN.md section 7, two experiments run as one factorial design:
+Two calibration experiments run as one factorial design:
 
     source   crystal | AF3 model        (method-matched models of the same proteins)
-    retinal  kept    | removed          (section 5 step 4)
+    retinal  kept    | removed          (kept or removed at preparation)
     ligand   the nine-carotenoid panel
     seed     2 docking seeds            (the noise floor every effect is judged against)
 

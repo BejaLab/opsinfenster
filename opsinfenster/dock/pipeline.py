@@ -1,4 +1,4 @@
-"""The run: prepare, check, gate, dock, report (PLAN.md sections 5 and 6).
+"""The run: prepare, check, gate, dock, report.
 
 Three commands share these stages, and differ only in which they run:
 
@@ -14,7 +14,7 @@ Three commands share these stages, and differ only in which they run:
 2. **Check.** Per-TM completeness, the fenestration bottleneck, the residue at XR 156
    and the retinal lysine (``opsinfenster.checks``), plus the PR-XR clade call, made for
    every query in **one** DIAMOND batch (``opsinfenster.clade``) because the database is
-   what costs, not the query. What is still milestone 3: the TM3 motif and the critical
+   what costs, not the query. What is still missing: the TM3 motif and the critical
    positions.
 3. **Gate.** Only three conditions skip docking: no fenestration, TM5 incomplete, TM6
    incomplete. Everything else flags. `run` enforces it; `check` reports what it would
@@ -233,7 +233,7 @@ SECTION_COLUMNS = ["query", "candidate", "gate", "channel_radius", "at_156", "at
 def measure_sections(queries: list[Query], cfg: dict,
                      log: Callable[[str], None] = print,
                      failures: Failures | None = None) -> tuple[pd.DataFrame, dict]:
-    """The CA-plane cross-section of every query, **gate or no gate** (PLAN.md section 9).
+    """The CA-plane cross-section of every query, **gate or no gate**.
 
     The shape of the opening is a description, not a test, so it is measured for any
     rhodopsin that can be put in the frame (2026-11-26, user) -- where `fengeom` once

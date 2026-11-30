@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect candidate reference structures for opsinfenster from the PDB.
 
-This is the "once" in PLAN.md section 4: it queries the RCSB search and data
+This is the "once" in building the reference data: it queries the RCSB search and data
 APIs, filters to microbial rhodopsin chains, and writes a candidate table that
 a maintainer then curates by hand into opsinfenster/data/reference_structures.tsv.
 
@@ -132,7 +132,7 @@ def search_entities() -> list[str]:
 def expand_by_uniprot(accessions: list[str]) -> list[str]:
     """Every polymer entity sharing a UniProt accession with one we keep.
 
-    PLAN.md section 4 keeps all structures of a protein, and an apo structure
+    The reference collection keeps all structures of a protein, and an apo structure
     with no retinal at all is invisible to both searches above.
     """
     q = {

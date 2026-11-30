@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Fit the bundled fenestration shape maps and write them into `opsinfenster/data/` (PLAN.md section 9).
+"""Fit the bundled fenestration shape maps and write them into `opsinfenster/data/`.
 
 Section 9 asks for a PCA **fitted once on references and only projected thereafter**:
 re-fitting with the query included shifts the space on every run and gives two users

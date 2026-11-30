@@ -8,7 +8,7 @@ pose is compared with the same-named atom of a reference carotenoid.
 What changed:
 
 * **Several references at once.** Each pose is scored against every reference
-  ligand of every orientation class (PLAN.md section 6), not against one.
+  ligand of every orientation class, not against one.
 * **No per-reference transform matrices.** The query is superposed into the XR
   frame once (``opsinfenster.align``) and the reference ligands already live in
   that frame (``opsinfenster/data/reference_frame``), so poses and references are compared
@@ -36,7 +36,7 @@ import numpy as np
 import pandas as pd
 from rdkit import Chem, RDLogger
 
-# Properties smina writes into each pose; gnina's CNN columns are gone (section 6).
+# Properties smina writes into each pose; gnina's CNN columns are gone.
 POSE_PROPS = ("minimizedAffinity",)
 
 #: Main-chain atoms in order, carotenoid numbering, methyls left out. The bonds along

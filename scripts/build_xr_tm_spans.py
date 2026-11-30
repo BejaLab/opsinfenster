@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the seven transmembrane spans of XR (3DDL) in XR numbering.
 
-PLAN.md section 5 step 2 measures **per-TM completeness**: the fraction of each XR
+The checks measure **per-TM completeness**: the fraction of each XR
 transmembrane span that has an aligned counterpart in the query. That needs the spans,
 and they are reference data -- built once here, shipped as
 ``opsinfenster/data/xr_tm_spans.tsv``, never recomputed at run time.
@@ -62,7 +62,7 @@ def main() -> None:
     lines = [f"# Transmembrane spans of XR (3DDL chain {args.chain}) in XR numbering.",
              "# Built by scripts/build_xr_tm_spans.py from the deposited _struct_conf",
              f"# annotation, helices of >= {MIN_HELIX} residues. Used for the per-TM",
-             "# completeness of PLAN.md section 5 step 2 and the docking gate of step 6.",
+             "# completeness check and the docking gate.",
              "helix\tstart\tend\tlength"]
     lines += [f"TM{i + 1}\t{lo}\t{hi}\t{hi - lo + 1}" for i, (lo, hi) in enumerate(spans)]
     args.out.write_text("\n".join(lines) + "\n")
