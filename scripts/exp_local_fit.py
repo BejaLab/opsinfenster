@@ -49,7 +49,7 @@ import gemmi
 import numpy as np
 import pandas as pd
 
-from opsinfenster import checks, config, fenestration, io, resources, tools
+from opsinfenster import checks, config, io, resources, route, tools
 from opsinfenster.dock import confs, prep
 
 cfg = config.load()
@@ -57,10 +57,10 @@ usalign = tools.require(tools.probe(cfg["tools"]), "usalign")
 fd = resources.frame_dir()
 frame = io.read_structure(fd / "XR_3DDL_numbering.pdb")
 spec = confs.ChainSpec.from_config(cfg)
-f = cfg["fenestration"]
-routes = fenestration.routes(fd / "manifest.json", spec,
-                             fenestration.frame_position(frame, int(f["position"])),
-                             float(f["window"]), float(f["step"]))
+f = cfg["route"]
+routes = route.routes(fd / "manifest.json", spec,
+                      route.frame_position(frame, int(f["position"])),
+                      float(f["window"]), float(f["step"]))
 spans = checks.load_spans(resources.data_path("xr_tm_spans.tsv"))
 td = Path(tempfile.mkdtemp())
 
@@ -134,8 +134,8 @@ for kind, name, path in jobs:
     rows.append({
         "kind": kind, "name": name,
         "label": cal.set_index("name").label.get(name),
-        "bottleneck_global": round(fenestration.measure(st, routes, rec.chain).bottleneck, 2),
-        "bottleneck_local": round(fenestration.measure(local, routes, rec.chain).bottleneck, 2),
+        "bottleneck_global": round(route.measure(st, routes, rec.chain).bottleneck, 2),
+        "bottleneck_local": round(route.measure(local, routes, rec.chain).bottleneck, 2),
         "tm56_global": round(checks.helix_rmsd(dev_g), 2),
         "tm56_local": round(checks.helix_rmsd(dev_l), 2),
         "rest_global": round(checks.helix_rmsd(dev_g, ("TM1", "TM2", "TM3", "TM4", "TM7")), 2),

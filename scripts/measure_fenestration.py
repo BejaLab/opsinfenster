@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Measure the fenestration bottleneck on every structure whose answer is known.
+"""Measure the fenestration on every structure whose answer is known.
 
-This is the evidence behind `gate.min_bottleneck`: the
-threshold is read off these numbers, not chosen. Three groups:
+This is the evidence behind `gate.min_clearance` (and `gate.min_bottleneck` for the
+route measure): the thresholds are read off these numbers, not chosen. Three groups:
 
 * the nine reference complexes of the frame, which hold an antenna -- the only direct
   observation of what an open groove measures;
@@ -17,7 +17,7 @@ opener, which differ by one substitution, so a measure that reads the fenestrati
 move in the same direction in every pair.
 
 Every structure goes through the pipeline's own path (`dock.prep` -> US-align into the
-frame -> `fenestration.measure` and `channel.measure`), so the numbers are the ones the
+frame -> `fenestration.measure` and `route.measure`), so the numbers are the ones the
 gate will see. Both measures are recorded; `gate.fenestration_measure` picks one.
 
 Usage: python scripts/measure_fenestration.py [--out analysis/fenestration.tsv]
@@ -31,7 +31,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from opsinfenster import channel, checks, config, fenestration, io, resources, tools
+from opsinfenster import checks, config, fenestration, io, resources, route, tools
 from opsinfenster.dock import confs, prep
 
 # What the literature says about each structure, and nothing inferred from the measure.
@@ -64,10 +64,10 @@ def main() -> None:
     fd = resources.frame_dir()
     frame = io.read_structure(fd / "XR_3DDL_numbering.pdb")
     spec = confs.ChainSpec.from_config(cfg)
-    fen_cfg = cfg["fenestration"]
-    routes = fenestration.routes(fd / "manifest.json", spec,
-                                 fenestration.frame_position(frame, int(fen_cfg["position"])),
-                                 float(fen_cfg["window"]), float(fen_cfg["step"]))
+    rt_cfg = cfg["route"]
+    routes = route.routes(fd / "manifest.json", spec,
+                          route.frame_position(frame, int(rt_cfg["position"])),
+                          float(rt_cfg["window"]), float(rt_cfg["step"]))
     td = Path(tempfile.mkdtemp(prefix="opsinfenster-fen-"))
 
     jobs = [("complex", p.stem.replace("_protein", ""), p) for p in sorted(fd.glob("*_protein.pdb"))]
@@ -80,22 +80,25 @@ def main() -> None:
         rec, aln = prep.prepare(path, td / f"{kind}_{name}.pdb", frame, usalign,
                                 keep_retinal=bool(cfg["docking"]["keep_retinal"]))
         st = io.read_structure(rec.path)
-        f = fenestration.measure(st, routes, rec.chain)
-        ch = channel.measure(st, rec.chain, aln.mapping(), cfg["channel"])
-        need = float(cfg["gate"]["min_channel_radius"])
-        blk = (None if ch.is_open(need) else "; ".join(channel.blockers(
-            st, rec.chain, aln.mapping(), cfg["channel"], need,
+        f = route.measure(st, routes, rec.chain)
+        ch = fenestration.measure(st, rec.chain, aln.mapping(), cfg["fenestration"])
+        need = float(cfg["gate"]["min_clearance"])
+        blk = (None if ch.is_open(need) else "; ".join(fenestration.blockers(
+            st, rec.chain, aln.mapping(), cfg["fenestration"], need,
             small=tuple(cfg["candidate"]["residues"]))))
         dev = checks.helix_deviations(st, rec.chain, frame, aln, spans)
         comp = checks.tm_completeness(aln, spans)
         tm56 = checks.helix_rmsd(dev)
         rows.append({"kind": kind, "name": name,
                      "label": "binder" if kind == "complex" else label(name),
-                     "bottleneck": round(f.bottleneck, 2), "route": f.route,
-                     "channel_radius": ch.radius, "channel_offset": (
+                     "fenestration": "open" if ch.is_open(need) else "shut",
+                     "fenestration_clearance": ch.clearance,
+                     "fenestration_narrowest_offset": (
                          None if ch.offset is None else round(ch.offset, 2)),
-                     "channel_lining": ch.lining,
-                     "channel_enclosed": ch.enclosed, "channel_blockers": blk,
+                     "fenestration_narrowest_atom": ch.lining,
+                     "fenestration_rimmed": ch.rimmed if ch.is_open(need) else None,
+                     "fenestration_blockers": blk,
+                     "route_bottleneck": round(f.bottleneck, 2), "route": f.route,
                      "frame_spacing": ",".join(f"{d:.2f}" for d in ch.frame.spacing),
                      "tm_to_frame": rec.tm_to_frame, "rmsd_to_frame": rec.rmsd_to_frame,
                      "tm5_rmsd": round(checks.rmsd(dev["TM5"]), 2),
@@ -104,8 +107,8 @@ def main() -> None:
                      "tm5_completeness": round(comp["TM5"], 3),
                      "tm6_completeness": round(comp["TM6"], 3),
                      "retinal_in": rec.retinal_in})
-        cr = "  none" if ch.radius is None else f"{ch.radius:6.2f}"
-        print(f"{kind:8s} {name:16s} {f.bottleneck:6.2f} channel {cr}  TM {rec.tm_to_frame:.3f}  "
+        cr = "  none" if ch.clearance is None else f"{ch.clearance:6.2f}"
+        print(f"{kind:8s} {name:16s} route {f.bottleneck:6.2f} clearance {cr}  TM {rec.tm_to_frame:.3f}  "
               f"TM5-6 RMSD {tm56:.2f}", flush=True)
 
     df = pd.DataFrame(rows)
@@ -114,17 +117,19 @@ def main() -> None:
 
     print(f"\nwrote {args.out}")
     for lab, g in df.groupby("label"):
-        print(f"  {lab:8s} n={len(g):3d}  bottleneck {g.bottleneck.min():6.2f} to "
-              f"{g.bottleneck.max():6.2f}   TM5-6 RMSD {g.tm56_rmsd.min():.2f} to "
+        print(f"  {lab:8s} n={len(g):3d}  route bottleneck {g.route_bottleneck.min():6.2f} to "
+              f"{g.route_bottleneck.max():6.2f}   TM5-6 RMSD {g.tm56_rmsd.min():.2f} to "
               f"{g.tm56_rmsd.max():.2f}")
-    print("\n  channel through the wall (opsinfenster.channel; no channel = none):")
+    print("\n  fenestration clearance through the wall (opsinfenster.fenestration):")
     for lab, g in df.groupby("label"):
-        has = g.channel_radius.notna()
-        print(f"  {lab:8s} channel in {int(has.sum()):3d}/{len(g):3d}"
-              + (f"  radius {g.channel_radius.min():5.2f} to {g.channel_radius.max():5.2f}"
+        has = g.fenestration_clearance.notna()
+        print(f"  {lab:8s} a probe passes in {int(has.sum()):3d}/{len(g):3d}, open in "
+              f"{int((g.fenestration == 'open').sum()):3d}"
+              + (f"  clearance {g.fenestration_clearance.min():5.2f} to "
+                 f"{g.fenestration_clearance.max():5.2f}"
                  if has.any() else ""))
-    opened = df[df.label == "opener"].set_index("name").bottleneck
-    wt = df[df.label == "closed"].set_index("name").bottleneck
+    opened = df[df.label == "opener"].set_index("name").route_bottleneck
+    wt = df[df.label == "closed"].set_index("name").route_bottleneck
     print("\n  wild type -> opener, one substitution apart:")
     pairs, up, moves = 0, 0, []
     for name, v in opened.items():

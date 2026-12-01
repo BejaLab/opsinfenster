@@ -13,6 +13,15 @@ import yaml
 # unknown key is an error.
 OPEN_SECTIONS = {"ligands"}
 
+# Keys renamed on 2026-12-01, when the channel became the fenestration and the old
+# route measure moved out of that name: a config written before is told where they went.
+RENAMED = {
+    "channel": "fenestration",
+    "gate.min_channel_radius": "gate.min_clearance",
+    **{f"fenestration.{k}": f"route.{k}"
+       for k in ("position", "window", "step", "flag_frame_tm", "flag_tm56_rmsd")},
+}
+
 
 class ConfigError(ValueError):
     pass
@@ -32,7 +41,8 @@ def merge(base: dict[str, Any], override: dict[str, Any], path: str = "") -> dic
             if path in OPEN_SECTIONS:
                 out[key] = value
                 continue
-            raise ConfigError(f"unknown config key '{where}'")
+            raise ConfigError(f"unknown config key '{where}'" + (
+                f" (renamed '{RENAMED[where]}' on 2026-12-01)" if where in RENAMED else ""))
         if isinstance(base[key], dict):
             if not isinstance(value, dict):
                 raise ConfigError(f"'{where}' must be a mapping")
@@ -79,26 +89,29 @@ def validate(cfg: dict[str, Any]) -> None:
         lo, hi = ens["envelope"][k]
         if not lo < hi:
             raise ConfigError(f"ensemble.envelope.{k} must be [low, high] with low < high")
+    rt = cfg["route"]
+    if float(rt["window"]) <= 0 or float(rt["step"]) <= 0:
+        raise ConfigError("route.window and .step must be > 0")
     fen = cfg["fenestration"]
-    if float(fen["window"]) <= 0 or float(fen["step"]) <= 0:
-        raise ConfigError("fenestration.window and .step must be > 0")
-    ch = cfg["channel"]
-    if len(ch["positions"]) != 3:
-        raise ConfigError("channel.positions must name three XR positions (a plane)")
-    if not float(ch["inner"]) < float(ch["wall"]) < float(ch["outer"]):
-        raise ConfigError("channel needs inner < wall < outer")
-    if not float(ch["inner"]) < float(ch["enclosed_to"]) <= float(ch["wall"]):
-        raise ConfigError("channel needs inner < enclosed_to <= wall")
-    sp = ch["frame_spacing"]
+    if len(fen["positions"]) != 3:
+        raise ConfigError("fenestration.positions must name three XR positions (a plane)")
+    if not float(fen["inner"]) < float(fen["wall"]) < float(fen["outer"]):
+        raise ConfigError("fenestration needs inner < wall < outer")
+    if not float(fen["inner"]) < float(fen["enclosed_to"]) <= float(fen["wall"]):
+        raise ConfigError("fenestration needs inner < enclosed_to <= wall")
+    sp = fen["frame_spacing"]
     if len(sp) != 2 or not 0 < float(sp[0]) < float(sp[1]):
-        raise ConfigError("channel.frame_spacing must be [low, high] with 0 < low < high")
+        raise ConfigError("fenestration.frame_spacing must be [low, high] with 0 < low < high")
     for k in ("near_axis", "half_width", "grid", "blocker_reach"):
-        if float(ch[k]) <= 0:
-            raise ConfigError(f"channel.{k} must be > 0")
-    if float(ch["near_axis"]) >= float(ch["half_width"]):
-        raise ConfigError("channel.near_axis must be smaller than channel.half_width")
-    if cfg["gate"]["fenestration_measure"] not in ("channel", "route"):
-        raise ConfigError("gate.fenestration_measure must be 'channel' or 'route'")
+        if float(fen[k]) <= 0:
+            raise ConfigError(f"fenestration.{k} must be > 0")
+    if float(fen["near_axis"]) >= float(fen["half_width"]):
+        raise ConfigError("fenestration.near_axis must be smaller than fenestration.half_width")
+    measure = cfg["gate"]["fenestration_measure"]
+    if measure not in ("clearance", "route"):
+        raise ConfigError("gate.fenestration_measure must be 'clearance' or 'route'"
+                          + (" ('channel' was renamed 'clearance' on 2026-12-01)"
+                             if measure == "channel" else ""))
     snap = cfg["snapshot"]
     if int(snap["size"]) < 64 or float(snap["field"]) <= 0:
         raise ConfigError("snapshot.size must be >= 64 and snapshot.field > 0")

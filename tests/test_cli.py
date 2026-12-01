@@ -84,7 +84,7 @@ def test_check_reports_the_gate_and_does_not_dock(frame, tmp_path):
     assert bool(df.loc["8I2Z_A_protein", "gate_passed"]) is True
     assert bool(df.loc["HsBR", "gate_passed"]) is False
     assert "no fenestration" in df.loc["HsBR", "gate"]
-    assert df.loc["HsBR", "bottleneck_residue"].startswith("W151.")
+    assert df.loc["HsBR", "route_residue"].startswith("W151.")
     assert df.loc["8I2Z_A_protein", "xr156"] == "G"
     assert not (tmp_path / "poses.tsv.gz").exists()
     assert "TM3 motif" in r.output            # it says what it did not check

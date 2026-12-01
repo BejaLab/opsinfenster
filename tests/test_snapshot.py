@@ -8,7 +8,7 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 
-from opsinfenster import align, channel, config, fenestration, io, snapshot
+from opsinfenster import align, config, fenestration, io, route, snapshot
 from opsinfenster.dock.pipeline import FrameData
 
 try:
@@ -103,14 +103,14 @@ def test_marker_floors_a_shut_groove():
 
 
 def test_the_marker_follows_the_gates_measure(cfg):
-    fen = NS(at=(1.0, 1.0, 1.0), bottleneck=-0.6)
-    wide = NS(radius=1.9, at=(0.0, 0.0, 0.0), is_open=lambda need: 1.9 >= need)
-    m = snapshot.Marker.for_checks(NS(fenestration=fen, channel=wide), cfg)
+    rt = NS(at=(1.0, 1.0, 1.0), bottleneck=-0.6)
+    wide = NS(clearance=1.9, at=(0.0, 0.0, 0.0), is_open=lambda need: 1.9 >= need)
+    m = snapshot.Marker.for_checks(NS(route=rt, fenestration=wide), cfg)
     assert m.at == (0.0, 0.0, 0.0) and m.open is True
-    none = NS(radius=None, at=None, is_open=lambda need: False)
-    assert snapshot.Marker.for_checks(NS(fenestration=fen, channel=none), cfg) is None
-    route = {**cfg, "gate": {**cfg["gate"], "fenestration_measure": "route"}}
-    m = snapshot.Marker.for_checks(NS(fenestration=fen, channel=wide), route)
+    none = NS(clearance=None, at=None, is_open=lambda need: False)
+    assert snapshot.Marker.for_checks(NS(route=rt, fenestration=none), cfg) is None
+    by_route = {**cfg, "gate": {**cfg["gate"], "fenestration_measure": "route"}}
+    m = snapshot.Marker.for_checks(NS(route=rt, fenestration=wide), by_route)
     assert m.at == (1.0, 1.0, 1.0) and m.open is False
 
 
@@ -130,12 +130,12 @@ def test_render_the_frame_itself(cfg, data, frame, tmp_path):
 
     pdb = frame / "3DDL_A_protein.pdb"
     st = io.read_structure(pdb)
-    fen = fenestration.measure(st, data.routes)
+    rt = route.measure(st, data.routes)
     # 3DDL is numbered as XR, so the alignment to the frame is the identity
     ident = {r.seqid.num: align.Residue(r.seqid.num, r.seqid.icode, "X") for r in st[0][0]}
-    chan = channel.measure(st, st[0][0].name, ident, cfg["channel"])
-    assert chan.is_open(cfg["gate"]["min_channel_radius"])
-    q = NS(name="3DDL", receptor=NS(path=pdb), checks=NS(fenestration=fen, channel=chan))
+    fen = fenestration.measure(st, st[0][0].name, ident, cfg["fenestration"])
+    assert fen.is_open(cfg["gate"]["min_clearance"])
+    q = NS(name="3DDL", receptor=NS(path=pdb), checks=NS(route=rt, fenestration=fen))
     small = {**cfg, "snapshot": {**cfg["snapshot"], "size": 120}}
     written = snapshot.snapshot_queries([q], data, small, tmp_path, lambda _: None)
     assert sorted(p.name for p in written) == ["3DDL_face.png", "3DDL_section.png"]
@@ -148,4 +148,4 @@ def test_render_the_frame_itself(cfg, data, frame, tmp_path):
     assert rec["px_per_A"]["face"] == pytest.approx(120 / cfg["snapshot"]["field"])
     assert rec["section_plane_A_past_centre"]["3DDL"] == pytest.approx(
         snapshot.section_depth(snapshot.cameras(data, cfg)["section"], "bottleneck",
-                               chan.at), abs=0.01)
+                               fen.at), abs=0.01)

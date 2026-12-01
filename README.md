@@ -98,9 +98,9 @@ another ~3–6 min per carotenoid, once per run. Use `-L` while exploring.
 
 | file | one row per | holds |
 |---|---|---|
-| `checks.tsv` | query | chain, TM-score and RMSD to the frame, retinal, per-TM completeness and CA RMSD, the channel (radius, tightest point, lining atom, whether it stays enclosed, the residues that block it when shut, plane residues), the route bottleneck, XR 156, XR 160, the retinal lysine, the gate decision, flags |
+| `checks.tsv` | query | chain, TM-score and RMSD to the frame, retinal, per-TM completeness and CA RMSD, the fenestration (`open` or `shut`; its clearance, where it is narrowest and the atom there, for an open one whether it keeps a protein rim, for a shut one the residues that block it; the plane residues), the route bottleneck and its residue, XR 156, XR 160, the retinal lysine, the gate decision, flags |
 | `snapshots/<query>_face.png`, `_section.png` | query | the fenestration from the lipid side and in cross-section through the bottleneck, same camera and scale for every query; `views.json` holds the cameras and each section's cut depth |
-| `calls.tsv` | query | whether it was docked and why not, the plausible classes, the leader, the margin, whether they are separated |
+| `calls.tsv` | query | whether it was docked and why not, the plausible classes, the leader, the margin, whether they are separated, the fenestration and its clearance, the route bottleneck |
 | `classes.tsv` | query × orientation class | pose count, best affinity and RMSD, which reference it matched, the gap to the leader |
 | `poses.tsv.gz` | pose | every pose with its class assignment and distances to every reference |
 | `sections.tsv`, `outlines.tsv`, `sections.png` | query | the cross-section of the opening in the structure's own CA plane: status, area, what was cut as the exit, and the outline itself. Measured whatever the gate decides |
@@ -115,29 +115,33 @@ unless `--resume`, and a resume into a directory built with other parameters is 
 
 ### The fenestration, and the gate
 
-**The channel** (`opsinfenster/channel.py`, what the gate reads). The CAs of the query's
-residues at XR 156, 160 and 204 define a plane, in the query's own coordinates. A channel
-exists when empty space crosses the wall from 0.5 Å inside that plane to 2.5 Å outside
-it, near the axis and enclosed by protein on its pocket side, and from there reaches the
-lipid. Past 1.0 Å a wide opening may meet the lipid sideways (`channel_enclosed` is then
-false); requiring enclosure all the way through used to read such openings as no channel
-at all. Its radius is the widest probe that makes it through, scanned in 0.01 Å steps.
-Over the 66 structures whose answer is known, the 21 known binders all have one at
-1.80–2.25 Å, while no known closed structure reaches more than 1.30 Å. The default
-cutoff is 1.55 Å. The superposition only has to say which residues are XR 156, 160 and
+**The fenestration's clearance** (`opsinfenster/fenestration.py`, what the gate reads).
+The CAs of the query's residues at XR 156, 160 and 204 define a plane, in the query's own
+coordinates. A probe passes when it crosses the wall from 0.5 Å inside that plane to
+2.5 Å outside it, near the axis and enclosed by protein on its pocket side, and from
+there reaches the lipid. The clearance is the widest probe that passes, scanned in
+0.01 Å steps, and the fenestration is `open` when it reaches the cutoff, 1.55 Å. The
+clearance is a width, not a verdict: the wall is never packed tight, so a shut
+fenestration usually still passes a probe smaller than a water molecule, and only some
+pass none at all (the clearance is then empty). Over the 66 structures whose answer is
+known, the 21 known binders measure 1.80–2.25 Å, while no known closed structure
+reaches more than 1.30 Å. Past 1.0 Å an open fenestration may lose its protein rim and
+run into the groove along TM5 instead of leaving the wall through a single hole
+(`fenestration_rimmed` is then false; it is left empty for a shut one); requiring
+enclosure all the way through used to read such openings as shut. The superposition only has to say which residues are XR 156, 160 and
 204, so the measure does not depend on how close the query is to XR; a frame whose CAs
 sit unusually far apart (XR 156–204 or 160–204 outside 6.5–9.0 Å) is flagged as
 distorted.
 
-**What blocks a shut channel** (`channel_blockers`). Each residue lining the opening is
+**What blocks a shut fenestration** (`fenestration_blockers`). Each residue lining the opening is
 truncated in turn by deleting side-chain atoms — XR 156 to G when it is not G or A,
 everything else to A, prolines only at XR 156 — and the
-channel measured again; the residues whose truncation opens it at the cutoff are listed,
+clearance measured again; the residues whose truncation opens it at the cutoff are listed,
 the widest opening first, or `complex` when none does. It names what shuts the opening
 in that structure, not a substitution predicted to open the protein (side chains are not
 repacked).
 
-**The route bottleneck** (`opsinfenster/fenestration.py`, reported alongside; the gate
+**The route bottleneck** (`opsinfenster/route.py`, reported alongside; the gate
 reads it with `gate.fenestration_measure: route`). Every reference antenna traces a route
 through the groove, fixed in the XR frame, so the routes are identical for every query
 and only the query's atoms change. The bottleneck is the widest probe that still passes
@@ -188,7 +192,7 @@ it separates the classes completely: the 21 antenna binders carry T (×10), G (�
 (×1), while the 42 opener constructs, non-fenestrated wild types and closed PR crystals
 carry M (×32), C (×6) and others. The T/G split is by family — XR-family binders carry T,
 every proteorhodopsin antenna binder carries G. It is also what *stops* the openers that
-fail: it is named as the bottleneck residue in 7 of the 9 PR openers that stay shut.
+fail: it is named as the route bottleneck residue in 7 of the 9 PR openers that stay shut.
 
 `check` reports it and flags anything outside T/G/A. It **never** gates: a groove that is
 open with the wrong residue there is still docked, because the claim is a correlation over
@@ -234,7 +238,7 @@ names the reference it matched.
 ### The shape of the opening, and the map
 
 `fengeom` cuts the fenestration in the plane of the query's own CAs at XR 156/160/204 —
-the same frame the channel uses — and traces the outline of the space a 1.2 Å probe
+the same frame the fenestration's clearance uses — and traces the outline of the space a 1.2 Å probe
 reaches there, with the start of the exit towards the lipid cut away. That outline becomes
 64 points spaced by arc length, and the points are the descriptor.
 

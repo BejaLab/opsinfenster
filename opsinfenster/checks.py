@@ -2,9 +2,9 @@
 
 What is here now: the measurements the superposition into the XR frame already pays for
 -- per-TM completeness, the residue at the fenestration position, the retinal lysine --
-plus the fenestration itself -- as a channel through the wall in the query's own frame
-(``opsinfenster.channel``, which the gate uses by default) and as the probe along the
-reference routes (``opsinfenster.fenestration``) -- and the gate of step 6.
+plus the fenestration itself -- its clearance through the wall in the query's own frame
+(``opsinfenster.fenestration``, which the gate uses by default) and the bottleneck of the
+probe along the reference routes (``opsinfenster.route``) -- and the gate of step 6.
 
 The **clade call** arrived 2026-11-26 (``opsinfenster.clade``: DIAMOND against the
 bundled atlas representatives) and with it the **PR-XR candidacy call** below. What is
@@ -27,7 +27,7 @@ structure is still docked. A flag that stopped a run would hide the very cases w
 looking at.
 
 TM5-TM6 distance from the frame was a fourth gate condition until 2026-11-12. It is a
-flag now (``fenestration.flag_tm56_rmsd``, provenance in the config): the quantity
+flag now (``route.flag_tm56_rmsd``, provenance in the config): the quantity
 measures distance from SrXR, which *is* the frame, so it tracked family rather than
 opening and excluded proteorhodopsins as a family -- and every structure it ever
 rejected was read correctly as closed anyway.
@@ -41,7 +41,7 @@ from pathlib import Path
 import gemmi
 import numpy as np
 
-from opsinfenster import align, channel, fenestration
+from opsinfenster import align, fenestration, route
 from opsinfenster import clade as clade_mod
 
 FENESTRATION_POSITION = 156      # XR numbering, = BR 138
@@ -180,8 +180,8 @@ class Checks:
     completeness: dict[str, float]
     helix_rmsd: dict[str, float | None]     # CA RMSD to the frame, per helix
     tm56_rmsd: float | None                 # the same over TM5 and TM6 pooled
-    fenestration: fenestration.Fenestration
-    channel: channel.Channel | None         # None: XR 156/160/204 not all aligned
+    route: route.Bottleneck
+    fenestration: fenestration.Fenestration | None   # None: XR 156/160/204 not all aligned
     xr156: str | None                       # the query residue aligned to XR 156
     xr156_query_number: int | None
     turn_position: int                      # XR 160, one helical turn along TM5
@@ -193,6 +193,22 @@ class Checks:
     clade: clade_mod.Call | None = None      # None: DIAMOND was not available
     candidate: Candidate = Candidate(None, ("the candidacy call was not run",))
 
+    def fenestration_columns(self) -> dict:
+        """The ``fenestration*`` columns of ``checks.tsv``, verdict first."""
+        f = self.fenestration
+        if f is None:
+            return {"fenestration": "not measured", "fenestration_clearance": None,
+                    "fenestration_narrowest_offset": None, "fenestration_narrowest_atom": None,
+                    "fenestration_rimmed": None, "fenestration_blockers": None,
+                    "fenestration_plane": None}
+        return {"fenestration": "open" if f.open else "shut",
+                "fenestration_clearance": None if f.clearance is None else round(f.clearance, 2),
+                "fenestration_narrowest_offset": None if f.offset is None else round(f.offset, 2),
+                "fenestration_narrowest_atom": f.lining,
+                "fenestration_rimmed": f.rimmed,
+                "fenestration_blockers": "; ".join(f.blockers) if f.blockers else None,
+                "fenestration_plane": ",".join(f.frame.residues)}
+
     def row(self) -> dict:
         """One flat row for ``checks.tsv``."""
         best = self.clade.best if self.clade is not None else None
@@ -203,18 +219,10 @@ class Checks:
                 **{f"rmsd[{k}]": None if v is None else round(v, 2)
                    for k, v in self.helix_rmsd.items()},
                 "tm56_rmsd": None if self.tm56_rmsd is None else round(self.tm56_rmsd, 2),
-                "bottleneck": round(self.fenestration.bottleneck, 2),
-                "fenestration_route": self.fenestration.route,
-                "bottleneck_residue": self.fenestration.blocked_by,
-                "channel_radius": (None if self.channel is None or self.channel.radius is None
-                                   else round(self.channel.radius, 2)),
-                "channel_offset": (None if self.channel is None or self.channel.offset is None
-                                   else round(self.channel.offset, 2)),
-                "channel_lining": self.channel.lining if self.channel else None,
-                "channel_enclosed": self.channel.enclosed if self.channel else None,
-                "channel_blockers": ("; ".join(self.channel.blockers)
-                                     if self.channel and self.channel.blockers else None),
-                "channel_plane": ",".join(self.channel.frame.residues) if self.channel else None,
+                **self.fenestration_columns(),
+                "route_bottleneck": round(self.route.bottleneck, 2),
+                "route": self.route.route,
+                "route_residue": self.route.blocked_by,
                 "xr156": self.xr156, "xr156_query_number": self.xr156_query_number,
                 f"xr{self.turn_position}": self.turn_residue,
                 f"xr{self.turn_position}_query_number": self.turn_query_number,
@@ -232,33 +240,33 @@ class Checks:
                 "flags": "; ".join(self.flags) or None}
 
 
-def gate(completeness: dict[str, float], fen: fenestration.Fenestration,
-         cfg: dict, chan: channel.Channel | None = None) -> Gate:
+def gate(completeness: dict[str, float], rt: route.Bottleneck,
+         cfg: dict, fen: fenestration.Fenestration | None = None) -> Gate:
     """The conditions that skip docking, and nothing else.
 
     All three are about the protein: no fenestration, TM5 incomplete, TM6 incomplete.
-    Which measure says "no fenestration" is ``gate.fenestration_measure``: the channel
-    through the wall in the query's own frame (``opsinfenster.channel``) or the probe
-    along the reference routes (``opsinfenster.fenestration``). How far TM5-TM6 sits
-    from the frame is a flag, not a condition -- see the module docstring and
-    ``fenestration.flag_tm56_rmsd``.
+    Which measure says "no fenestration" is ``gate.fenestration_measure``: the
+    clearance through the wall in the query's own frame (``opsinfenster.fenestration``)
+    or the bottleneck along the reference routes (``opsinfenster.route``). How far
+    TM5-TM6 sits from the frame is a flag, not a condition -- see the module docstring
+    and ``route.flag_tm56_rmsd``.
     """
     reasons = []
     if cfg["require_fenestration"]:
-        if cfg.get("fenestration_measure", "channel") == "route":
-            if not fen.is_open(float(cfg["min_bottleneck"])):
-                reasons.append(f"no fenestration (bottleneck {fen.bottleneck:.2f} A, "
+        if cfg.get("fenestration_measure", "clearance") == "route":
+            if not rt.is_open(float(cfg["min_bottleneck"])):
+                reasons.append(f"no fenestration (route bottleneck {rt.bottleneck:.2f} A, "
                                f"needs {float(cfg['min_bottleneck']):.2f})")
         else:
-            need = float(cfg["min_channel_radius"])
-            if chan is None:
+            need = float(cfg["min_clearance"])
+            if fen is None:
                 reasons.append("no fenestration measured (XR 156, 160 and 204 are not "
-                               "all aligned, so the channel has no frame)")
-            elif chan.radius is None:
-                reasons.append(f"no fenestration (no channel through the wall, "
+                               "all aligned, so the fenestration has no frame)")
+            elif fen.clearance is None:
+                reasons.append(f"no fenestration (no probe passes the wall, "
                                f"needs {need:.2f} A)")
-            elif not chan.is_open(need):
-                reasons.append(f"no fenestration (channel {chan.radius:.2f} A, "
+            elif not fen.is_open(need):
+                reasons.append(f"no fenestration (clearance {fen.clearance:.2f} A, "
                                f"needs {need:.2f})")
     for helix, key in (("TM5", "min_tm5_completeness"), ("TM6", "min_tm6_completeness")):
         got, need = completeness.get(helix, 0.0), float(cfg[key])
@@ -269,7 +277,7 @@ def gate(completeness: dict[str, float], fen: fenestration.Fenestration,
 
 def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignment,
            retinal_in: str | None, frame: gemmi.Structure,
-           routes: list[fenestration.Route], spans: dict[str, tuple[int, int]],
+           routes: list[route.Route], spans: dict[str, tuple[int, int]],
            cfg: dict, clade: clade_mod.Call | None = None) -> Checks:
     """Everything `check` knows about one structure, already superposed into the frame.
 
@@ -282,12 +290,12 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
     dev = helix_deviations(receptor, chain, frame, aln, spans)
     per_helix = {h: rmsd(d) for h, d in dev.items()}
     tm56 = helix_rmsd(dev)
-    fen = fenestration.measure(receptor, routes, chain)
+    rt = route.measure(receptor, routes, chain)
     mapping = aln.mapping()
     try:
-        chan = channel.measure(receptor, chain, mapping, cfg["channel"])
+        fen = fenestration.measure(receptor, chain, mapping, cfg["fenestration"])
     except KeyError as e:
-        chan, chan_missing = None, str(e).strip("'\"")
+        fen, fen_missing = None, str(e).strip("'\"")
     at156 = mapping.get(FENESTRATION_POSITION)
     at_lys = mapping.get(RETINAL_LYSINE)
     # Read the candidacy residue at the position the config names, which is 156 by
@@ -299,38 +307,44 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
     binder_res = [str(r) for r in cfg["fenestration"]["turn_binder_residues"]]
 
     flags = []
-    if aln.tm_ref < float(cfg["fenestration"]["flag_frame_tm"]):
+    if aln.tm_ref < float(cfg["route"]["flag_frame_tm"]):
         flags.append(f"TM-score to the XR frame {aln.tm_ref:.2f}: a distant structure. The "
                      "route bottleneck and the orientation call are read in that frame "
-                     "(the channel is not, it uses the query's own frame); refitting on "
+                     "(the fenestration is not, it uses the query's own frame); refitting on "
                      "TM5-TM6 does not rescue such calls, so "
                      "read them as distance, not as a known artefact")
-    tm56_limit = float(cfg["fenestration"]["flag_tm56_rmsd"])
+    tm56_limit = float(cfg["route"]["flag_tm56_rmsd"])
     if tm56 is not None and tm56 > tm56_limit:
         flags.append(f"TM5-TM6 sits {tm56:.2f} A CA RMSD from the frame (flagged above "
-                     f"{tm56_limit:.2f}): the bottleneck and the orientation call are "
+                     f"{tm56_limit:.2f}): the route bottleneck and the orientation call are "
                      "both read in that frame, so both are further from their "
                      "calibration here. Every structure measured this far out has been "
                      "closed, so an open call up here is the one to check by hand")
-    if chan is None:
-        flags.append(f"the channel was not measured: {chan_missing}")
+    if fen is None:
+        flags.append(f"the fenestration was not measured: {fen_missing}")
     else:
-        lo, hi = (float(v) for v in cfg["channel"]["frame_spacing"])
-        sp = chan.frame.spacing
+        lo, hi = (float(v) for v in cfg["fenestration"]["frame_spacing"])
+        sp = fen.frame.spacing
         if sp and not all(lo <= d <= hi for d in sp):
-            pos = [int(p) for p in cfg["channel"]["positions"]]
-            flags.append(f"the channel's frame is distorted: CA XR {pos[0]}-{pos[2]} "
+            pos = [int(p) for p in cfg["fenestration"]["positions"]]
+            flags.append(f"the fenestration's frame is distorted: CA XR {pos[0]}-{pos[2]} "
                          f"{sp[0]:.1f} A, XR {pos[1]}-{pos[2]} {sp[1]:.1f} A (calibrated "
-                         f"{lo:.1f}-{hi:.1f}); the channel is read in a frame unlike any "
-                         "calibrated one")
-        if chan.enclosed is False:
-            flags.append("the opening meets the lipid sideways within the wall (a wide, "
-                         "unenclosed opening)")
-        need = float(cfg["gate"]["min_channel_radius"])
-        if (cfg["gate"].get("fenestration_measure", "channel") == "channel"
-                and not chan.is_open(need)):
-            chan = replace(chan, blockers=channel.blockers(
-                receptor, chain, mapping, cfg["channel"], need,
+                         f"{lo:.1f}-{hi:.1f}); the fenestration is read in a frame unlike "
+                         "any calibrated one")
+        need = float(cfg["gate"]["min_clearance"])
+        # Whether a passage narrower than the gate meets the lipid says nothing about
+        # an opening, so it is reported for an open fenestration only.
+        fen = replace(fen, open=fen.is_open(need),
+                      rimmed=fen.rimmed if fen.is_open(need) else None)
+        if fen.rimmed is False:
+            flags.append(f"the open fenestration has no protein rim on its lipid side: past "
+                         f"{float(cfg['fenestration']['enclosed_to']):.1f} A out from the "
+                         "CA plane it opens into the groove along TM5 rather than leaving "
+                         "the wall through a single hole")
+        if (cfg["gate"].get("fenestration_measure", "clearance") == "clearance"
+                and not fen.open):
+            fen = replace(fen, blockers=fenestration.blockers(
+                receptor, chain, mapping, cfg["fenestration"], need,
                 small=tuple(str(r) for r in cfg["candidate"]["residues"])))
     if at156 is None:
         flags.append("no residue aligned to XR 156, the fenestration position")
@@ -339,7 +353,7 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
     elif at_turn.aa not in binder_res:
         flags.append(f"XR {turn_pos} is {at_turn.label()}, not one of {'/'.join(binder_res)}: "
                      "every known antenna binder carries T, G or A one helical turn along "
-                     f"TM5 from 156, and no non-binder does. This does not stop docking")
+                     f"TM5 from 156, and no non-binder does")
     if at_lys is None:
         flags.append("no residue aligned to XR 240, the retinal lysine")
     elif at_lys.aa != "K":
@@ -353,10 +367,10 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                      + ", ".join(f"{k} {v:.2f}" for k, v in sorted(low.items())))
 
     return Checks(name, chain, aln.tm_ref, aln.rmsd, retinal_in, completeness,
-                  per_helix, tm56, fen, chan,
+                  per_helix, tm56, rt, fen,
                   at156.aa if at156 else None, at156.num if at156 else None,
                   turn_pos, at_turn.aa if at_turn else None,
                   at_turn.num if at_turn else None,
                   at_lys.label() if at_lys else None,
-                  gate(completeness, fen, cfg["gate"], chan), tuple(flags),
+                  gate(completeness, rt, cfg["gate"], fen), tuple(flags),
                   clade=clade, candidate=candidacy(at_candidate, clade, cfg["candidate"]))

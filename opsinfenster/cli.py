@@ -126,19 +126,21 @@ def _print_checks(q) -> None:
                + "  ".join(f"{k} {'-' if v is None else format(v, '.2f')}"
                            for k, v in sorted(c.helix_rmsd.items()))
                + (f"   TM5-6 pooled {c.tm56_rmsd:.2f} A" if c.tm56_rmsd is not None else ""))
-    typer.echo(f"    route probe      bottleneck {c.fenestration.bottleneck:5.2f} A "
-               f"along {c.fenestration.route}"
-               + (f", tightest at {c.fenestration.blocked_by}"
-                  if c.fenestration.blocked_by else ""))
-    ch = c.channel
-    typer.echo("    channel          "
-               + ("not measured" if ch is None else
-                  "none through the wall" if ch.radius is None else
-                  f"{ch.radius:5.2f} A, tightest {ch.offset:+.2f} A from the plane"
-                  f" at {ch.lining}" + ("  (unenclosed)" if ch.enclosed is False else ""))
-               + (f", blocked by {'; '.join(ch.blockers)}"
-                  if ch is not None and ch.blockers else "")
-               + (f"  (plane of {', '.join(ch.frame.residues)})" if ch is not None else ""))
+    f = c.fenestration
+    typer.echo("    fenestration     "
+               + ("not measured" if f is None else
+                  ("open" if f.open else "shut") + ", "
+                  + ("no probe passes the wall" if f.clearance is None else
+                     f"clearance {f.clearance:.2f} A, narrowest {f.offset:+.2f} A from "
+                     f"the plane at {f.lining}"
+                     + ("  (no rim on the lipid side)" if f.rimmed is False else "")))
+               + (f", blocked by {'; '.join(f.blockers)}"
+                  if f is not None and f.blockers else "")
+               + (f"  (plane of {', '.join(f.frame.residues)})" if f is not None else ""))
+    typer.echo(f"    route probe      bottleneck {c.route.bottleneck:5.2f} A "
+               f"along {c.route.route}"
+               + (f", tightest at {c.route.blocked_by}"
+                  if c.route.blocked_by else ""))
     typer.echo(f"    XR 156 {c.xr156 or '-'}{c.xr156_query_number or ''}, "
                f"XR {c.turn_position} {c.turn_residue or '-'}{c.turn_query_number or ''}, "
                f"retinal lysine (XR 240) {c.retinal_lysine or 'not aligned'}")

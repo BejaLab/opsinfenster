@@ -195,8 +195,9 @@ def stage_collect(args) -> None:
                            "plausible": ",".join(s["plausible"]) or None, "top": s["top"],
                            "margin": s["margin"], "separated": s["separated"],
                            "note": s["note"]} for q, _, _, s in results])
-    calls = calls.merge(checks[["query", "bottleneck", "tm_to_frame", "tm56_rmsd",
-                                "bottleneck_residue"]], on="query", how="right")
+    calls = calls.merge(checks[["query", "fenestration", "fenestration_clearance",
+                                "route_bottleneck", "tm_to_frame", "tm56_rmsd",
+                                "route_residue"]], on="query", how="right")
     calls.to_csv(out / "calls.tsv", sep="\t", index=False)
     print(f"\nwrote {out}/poses.tsv.gz, {out}/classes.tsv, {out}/calls.tsv")
 

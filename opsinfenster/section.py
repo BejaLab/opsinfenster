@@ -1,16 +1,16 @@
 """The shape of the fenestration: its cross-section in the CA plane, as an outline.
 
-``opsinfenster.channel`` answers whether the fenestration is open. This module describes
+``opsinfenster.fenestration`` answers whether the fenestration is open. This module describes
 **what shape** the opening has, for the exploratory map. It runs only on
 structures that pass the gate; for a shut one there is nothing to draw.
 
-**Where.** In the query's own CA frame (``channel.frame_of``: XR 156, 160 and 204), in
+**Where.** In the query's own CA frame (``fenestration.frame_of``: XR 156, 160 and 204), in
 the plane of the three CAs (t = 0). Everything below is in that frame's x and y, in A:
 y runs along TM5 from CA156 to CA160, x to the right as seen from the lipid.
 
 **The region.** The space a probe of radius ``probe`` (1.2 A) can fill: the points within
 ``probe`` of a probe centre that clears every amino-acid atom (the same atoms and radii
-as the channel), cut at t = 0. At that probe the opening reads as the dumbbell seen in
+as the fenestration's clearance), cut at t = 0. At that probe the opening reads as the dumbbell seen in
 PyMOL: a lower lobe around the axis, an upper lobe along TM5 and a waist between them.
 Of the pieces in the plane, the one holding ``lower_centre`` is taken (or the nearest
 piece, if that point is in the protein and the piece is within ``seed_tolerance``).
@@ -54,7 +54,7 @@ import pandas as pd
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-from opsinfenster import channel, fenestration
+from opsinfenster import fenestration, route
 
 SLIDE = np.linspace(-0.25, 0.25, 51)     # candidate start shifts, fractions of the perimeter
 
@@ -66,7 +66,7 @@ class Section:
     removed: float | None            # A2, cut away as the exit appendix
     outline: np.ndarray | None       # (n, 2) closed polyline in the frame's x, y
     mask: np.ndarray | None          # the region on the grid, indexed [x, y]
-    frame: channel.Frame
+    frame: fenestration.Frame
 
     @property
     def closed(self) -> bool:
@@ -138,14 +138,14 @@ def outline_of(mask: np.ndarray, plane: _Plane) -> np.ndarray:
 
 
 def measure(st: gemmi.Structure, chain: str, mapping: dict, cfg: dict,
-            frame: channel.Frame | None = None) -> Section:
+            frame: fenestration.Frame | None = None) -> Section:
     """The cross-section of the module docstring. ``cfg`` is the config's ``section``.
 
-    ``frame`` is the channel's frame when it is already known; otherwise it is built
+    ``frame`` is the fenestration's frame when it is already known; otherwise it is built
     from ``cfg["positions"]`` (XR numbers).
     """
-    frame = frame or channel.frame_of(st, chain, mapping, cfg["positions"])
-    xyz, rad, _ = fenestration.protein_atoms(st, chain)
+    frame = frame or fenestration.frame_of(st, chain, mapping, cfg["positions"])
+    xyz, rad, _ = route.protein_atoms(st, chain)
     plane = _Plane(cfg)
     lower, upper = np.asarray(cfg["lower_centre"]), np.asarray(cfg["upper_centre"])
     space = region(frame.to_local(xyz), rad, plane, float(cfg["probe"]))
