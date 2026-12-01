@@ -1,6 +1,6 @@
 # opsinfenster
 
-Does this rhodopsin have a carotenoid antenna site?
+Does your rhodopsin have the potential to bind a carotenoid antenna?
 
 `opsinfenster` takes rhodopsin structures — experimental or predicted — and assesses
 each one for its potential to bind a carotenoid antenna the way PR-XR-clade rhodopsins
