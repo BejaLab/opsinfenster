@@ -23,7 +23,9 @@ the images (``views.json``) so a set of pictures records how it was taken.
 **The two views.**
 
 * ``face`` -- from the lipid side, looking along ``-u`` made perpendicular to ``a``, so
-  the antenna path lies in the image plane; cytoplasm up. The reference antenna of the
+  the antenna path lies in the image plane; cytoplasm up (``snapshot.outside: down``,
+  the default, as in the outlines) or the outside up (``outside: up``, a half turn about
+  the line of sight). The reference antenna of the
   frame itself (salinixanthin of 3DDL) is drawn as thin sticks, a yardstick of where a
   bound carotenoid runs. This is close to the view of the prior work's
   ``fenestration.pse`` (lipid side, 89 deg from the antenna axis), which was stored in
@@ -144,10 +146,11 @@ def cameras(data, cfg: dict) -> dict[str, Camera]:
     face_look = -perp(u, a)
     sec_look = -a
     t = lambda v: tuple(float(x) for x in v)
+    flip = 1.0 if s["outside"] == "down" else -1.0      # n points to the cytoplasm
     return {
-        "face": Camera("face", t(c), t(face_look), t(perp(n, face_look)), float(s["field"]),
-                       float(s["face_front"]), float(s["face_back"])),
-        "section": Camera("section", t(c), t(sec_look), t(perp(n, sec_look)),
+        "face": Camera("face", t(c), t(face_look), t(flip * perp(n, face_look)),
+                       float(s["field"]), float(s["face_front"]), float(s["face_back"])),
+        "section": Camera("section", t(c), t(sec_look), t(flip * perp(n, sec_look)),
                           float(s["field"]), 0.0, float(s["section_depth"])),
     }
 

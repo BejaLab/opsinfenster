@@ -63,6 +63,27 @@ def test_cameras_are_orthonormal_and_centred(cfg, data):
     assert cams["face"].field == cams["section"].field  # one scale for both views
 
 
+def test_outside_up_is_a_half_turn_not_a_mirror(cfg, data):
+    g = snapshot.frame_axes(data)
+    down = snapshot.cameras(data, cfg)
+    flipped = {**cfg, "snapshot": {**cfg["snapshot"], "outside": "up"}}
+    up = snapshot.cameras(data, flipped)
+    for k in snapshot.VIEWS:
+        assert down[k].look == up[k].look
+        assert np.allclose(up[k].up, -np.asarray(down[k].up))
+        assert np.dot(down[k].up, g["normal"]) > 0       # default: cytoplasm up
+        assert np.dot(up[k].up, g["normal"]) < 0         # outside up
+        rot = np.array(up[k].pymol_view()[:9]).reshape(3, 3).T
+        assert np.linalg.det(rot) == pytest.approx(1.0)
+
+
+def test_config_rejects_a_bad_outside(tmp_path):
+    c = tmp_path / "c.yaml"
+    c.write_text("snapshot: {outside: sideways}\n")
+    with pytest.raises(config.ConfigError):
+        config.load(c)
+
+
 def test_section_depth(cfg, data):
     cam = snapshot.cameras(data, cfg)["section"]
     at = np.asarray(cam.centre) + 2.5 * np.asarray(cam.look)

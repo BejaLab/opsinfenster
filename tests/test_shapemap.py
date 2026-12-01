@@ -97,3 +97,13 @@ def test_the_references_carry_the_labels_the_map_is_read_by(base):
     assert r["binder"].any() and not r["binder"].all()
     # every binder of the bundled set carries G at 156
     assert set(r.loc[r["binder"], "at_156"]) == {"G"}
+
+
+def test_outside_up_turns_the_outlines_half_a_turn():
+    turn, xlim, ylim, note = shapemap._turned("up")
+    assert np.allclose(turn([[1.0, 2.0]]), [[-1.0, -2.0]])
+    assert xlim == (-3.0, 5.0) and ylim == (-6.0, 4.5) and "outside up" in note
+    turn, xlim, ylim, _ = shapemap._turned("down")
+    assert np.allclose(turn([[1.0, 2.0]]), [[1.0, 2.0]]) and xlim == (-5.0, 3.0)
+    with pytest.raises(ValueError):
+        shapemap._turned("sideways")

@@ -278,8 +278,24 @@ def _annotator(ax):
     return put
 
 
+def _turned(outside: str):
+    """How outlines are drawn for ``snapshot.outside``: the points, the limits, a note.
+
+    ``down`` is the frame's own view (x right, y up towards the cytoplasm). ``up`` is
+    the same picture turned half a turn about the origin: both axes negated, the
+    limits with them, a rotation like the snapshots' and not a mirror image.
+    """
+    if outside not in ("up", "down"):
+        raise ValueError("outside must be 'up' or 'down'")
+    k = 1.0 if outside == "down" else -1.0
+    xlim, ylim = sorted((-5 * k, 3 * k)), sorted((-4.5 * k, 6 * k))
+    note = ("y up along TM5 to CA160, outside down" if k > 0
+            else "y down along TM5 to CA160, outside up")
+    return (lambda xy: np.asarray(xy) * k), tuple(xlim), tuple(ylim), note
+
+
 def draw(scores: pd.DataFrame, labels: pd.DataFrame, ordination, path: Path,
-         title: str = "") -> None:
+         title: str = "", outside: str = "down") -> None:
     """The PC1-PC2 scatter, and the outline at -2 / mean / +2 SD along each axis.
 
     ``scores`` is `section.shape_map`'s table; ``labels`` has, per query, ``family``,
@@ -292,6 +308,9 @@ def draw(scores: pd.DataFrame, labels: pd.DataFrame, ordination, path: Path,
     predicted (an AlphaFold 3 ensemble) is drawn as dots and their hull; otherwise each
     is a star, named, with a dashed line to the fitted structure of the same protein:
     filled when apo, white with a coloured edge when a carotenoid is bound.
+
+    ``outside`` (``snapshot.outside``) turns the outlines of the two insets half a turn
+    when ``up``; the scatter is untouched.
     """
     import matplotlib
 
@@ -375,25 +394,25 @@ def draw(scores: pd.DataFrame, labels: pd.DataFrame, ordination, path: Path,
     a.set_ylabel(f"PC2 ({o.explained[1]:.0%})")
     a.set_title(title, fontsize=9)
 
+    turn, xlim, ylim, note = _turned(outside)
     for k in range(2):
         b = fig.add_axes([0.65, 0.53 - 0.46 * k, 0.32, 0.40])
         sd = fit[f"PC{k + 1}"].std()
         for s, c, lab in ((-2, "tab:blue", "-2 SD"), (0, "k", "mean"), (2, "tab:red", "+2 SD")):
-            ring = (o.mean + s * sd * o.components[k]).reshape(-1, 2)
+            ring = turn((o.mean + s * sd * o.components[k]).reshape(-1, 2))
             b.plot(*np.vstack([ring, ring[:1]]).T, color=c, lw=1.6 if s == 0 else 1.1, label=lab)
         b.plot(0, 0, "k+")
         b.set_aspect("equal")
-        b.set_xlim(-5, 3)
-        b.set_ylim(-4.5, 6)
-        b.legend(fontsize=7, loc="lower right")
-        b.set_title(f"PC{k + 1}: outline at -2 / +2 SD (A; x right, y up along TM5 to CA160)",
-                    fontsize=8)
+        b.set_xlim(*xlim)
+        b.set_ylim(*ylim)
+        b.legend(fontsize=7, loc="lower right" if outside == "down" else "upper left")
+        b.set_title(f"PC{k + 1}: outline at -2 / +2 SD (A; {note})", fontsize=8)
     fig.savefig(path, dpi=90)
     plt.close(fig)
 
 
 def draw_outlines(outlines: dict[str, np.ndarray], sections: pd.DataFrame, path: Path,
-                  title: str = "", columns: int = 6) -> None:
+                  title: str = "", columns: int = 6, outside: str = "down") -> None:
     """One panel per structure: its cross-section outline in its own CA frame.
 
     The picture of what `check` measures for any rhodopsin, beside the two PyMOL views.
@@ -401,12 +420,14 @@ def draw_outlines(outlines: dict[str, np.ndarray], sections: pd.DataFrame, path:
     (x right, y up along TM5 from CA156 to CA160) and the origin is the CA centroid.
     Structures with no closed outline are listed in the caption rather than drawn: an
     empty panel would read as a measurement, and it is the absence of one.
+    ``outside`` (``snapshot.outside``) turns every panel half a turn when ``up``.
     """
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    turn, xlim, ylim, _ = _turned(outside)
     area = sections.set_index("query")["area"].to_dict() if len(sections) else {}
     names = list(outlines)
     n = max(len(names), 1)
@@ -416,15 +437,15 @@ def draw_outlines(outlines: dict[str, np.ndarray], sections: pd.DataFrame, path:
     for ax in axes.ravel():
         ax.set_axis_off()
     for ax, name in zip(axes.ravel(), names):
-        o = outlines[name]
+        o = turn(outlines[name])
         ax.set_axis_on()
         ax.axhline(0, color="0.9", lw=.6)
         ax.axvline(0, color="0.9", lw=.6)
         ax.fill(*np.vstack([o, o[:1]]).T, facecolor="#2a7ab9", alpha=.18, lw=0)
         ax.plot(*np.vstack([o, o[:1]]).T, color="#2a7ab9", lw=1.4)
         ax.set_aspect("equal")
-        ax.set_xlim(-5, 3)
-        ax.set_ylim(-4.5, 6)
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*ylim)
         ax.tick_params(labelsize=6)
         a = area.get(name)
         ax.set_title(f"{name}\n{a:.1f} A2" if a is not None else name, fontsize=7.5)

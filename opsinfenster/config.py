@@ -108,6 +108,8 @@ def validate(cfg: dict[str, Any]) -> None:
     if plane != "bottleneck" and (isinstance(plane, bool)
                                   or not isinstance(plane, int | float)):
         raise ConfigError("snapshot.section_plane must be 'bottleneck' or a number of A")
+    if snap["outside"] not in ("up", "down"):
+        raise ConfigError("snapshot.outside must be 'up' or 'down'")
     if float(cfg["selection"]["min_margin"]) < 0:
         raise ConfigError("selection.min_margin must be >= 0")
     for name, cid in cfg["ligands"].items():
