@@ -345,6 +345,13 @@ snapshot:
   # window centre for every query.
   section_plane: bottleneck
   section_depth: 25.0       # A of protein drawn beyond the section plane
+  # Which way the membrane is drawn in both views and in the outline plots (the
+  # per-structure panels and the PC insets of the shape map). `down` has the outside
+  # (extracellular side) at the bottom, cytoplasm up: the outlines' own orientation,
+  # whose y runs along TM5 from XR 156 to XR 160, towards the cytoplasm. `up` turns the
+  # picture half a turn (about the line of sight; for the outline plots, about their
+  # origin): a rotation, not a mirror image.
+  outside: down
   yardstick: true           # draw the frame's salinixanthin in the face view
   # Draw the bottleneck as the probe that measured it: a sphere of that radius at its
   # point (0.4 A when shut), green at or above the gate's threshold, red below. The

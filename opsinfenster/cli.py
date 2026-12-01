@@ -214,7 +214,8 @@ def _sections(queries, cfg: dict, out: Path, failures: Failures | None = None) -
                 outlines, sections, out / "sections.png",
                 f"Fenestration cross-section in each structure's own CA plane at XR "
                 f"{', '.join(str(p) for p in sec['positions'])} "
-                f"({sec['probe']} A probe, exit appendix cut)")
+                f"({sec['probe']} A probe, exit appendix cut)",
+                outside=cfg["snapshot"]["outside"])
             written += ", sections.png"
         except ImportError:
             typer.secho("no section picture: matplotlib is not installed",
@@ -424,7 +425,8 @@ def fengeom(inputs: Inputs, out: OutOpt, base: BaseOpt = "af3",
     try:
         shapemap.draw_outlines(outlines, sections, out / "sections.png",
                                f"Cross-section in each structure's own CA plane at XR "
-                               f"{', '.join(str(p) for p in sec['positions'])}")
+                               f"{', '.join(str(p) for p in sec['positions'])}",
+                               outside=cfg["snapshot"]["outside"])
         written.append("sections.png")
     except ImportError:
         typer.secho("no section picture: matplotlib is not installed", fg=typer.colors.YELLOW)
@@ -443,11 +445,11 @@ def fengeom(inputs: Inputs, out: OutOpt, base: BaseOpt = "af3",
     _finish(failures, out)
 
 
-def _draw_map(scores, sections, ordination, out: Path, title: str) -> None:
+def _draw_map(scores, sections, ordination, out: Path, title: str, outside: str) -> None:
     from opsinfenster import shapemap
 
     try:
-        shapemap.draw(scores, sections, ordination, out / "shape_map.png", title)
+        shapemap.draw(scores, sections, ordination, out / "shape_map.png", title, outside)
     except ImportError:
         typer.secho("no picture: matplotlib is not installed", fg=typer.colors.YELLOW)
 
@@ -488,7 +490,8 @@ def _place_on_base(name: str, sections, outlines: dict, cfg: dict, out: Path,
     placed_labels = sections.copy()
     placed_labels["fitted"] = False
     labels = pd.concat([_base_labels(refs), placed_labels], ignore_index=True)
-    _draw_map(scores, labels, base.ordination, out, _map_title(cfg, base, len(placed)))
+    _draw_map(scores, labels, base.ordination, out, _map_title(cfg, base, len(placed)),
+              cfg["snapshot"]["outside"])
     return {"axes": axes, "scores": scores, "nearest": base.nearest(placed)}
 
 
@@ -528,7 +531,7 @@ def _fit_on_inputs(sections, outlines: dict, inputs, project, cfg: dict, out: Pa
              + (f", {len(extra)} projected" if extra else "")
              + ".\nColour = family of the nearest bundled reference (DIAMOND; a proxy "
                "for queries)")
-    _draw_map(tabs["scores"], sections, o, out, title)
+    _draw_map(tabs["scores"], sections, o, out, title, cfg["snapshot"]["outside"])
     return tabs
 
 
