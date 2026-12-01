@@ -21,33 +21,58 @@ as in the route measure). A channel exists at ``r`` when
 
 1. the slab from ``inner`` to ``wall`` holds an empty region that touches both faces,
    passes within ``near_axis`` A of the axis through ``c``, and does not reach the sides
-   of the box -- a passage *through* the wall, enclosed by protein; and
+   of the box below ``enclosed_to`` -- a passage *through* the wall, enclosed by protein
+   on its pocket side; and
 2. from that passage's outer face, empty space at the same ``r`` reaches the plane at
    ``outer``, out in the lipid, by any route.
 
 The **radius** is the widest probe for which a channel exists; ``None`` means none at any
-probe size scanned. Without the near-axis condition other crevices of the wall count;
-without enclosure in the wall a path around the residue that shuts the opening counts
-too; and requiring enclosure all the way out instead of only through the wall makes the
-answer depend on exactly where the protein's lipid face lies (an ``outer`` face at 3.0
-A loses AAP5-XR, at 3.5 A twelve binders).
+probe size scanned. Without the near-axis condition other crevices of the wall count.
 
-The radius is found by scanning down from the widest probe, not by bisection: whether a
-channel exists is not monotonic in ``r``, since below some size the passage connects
-sideways through cracks and stops counting as enclosed.
+**Why enclosure stops at ``enclosed_to``.** Requiring the passage to stay off the box
+sides through the whole wall (as up to 2026-12-01) threw out the widest openings: where
+the TM5 face is flat (G at XR 156, 160 and 164), the opening meets the lipid groove
+running along TM5 in the outer 0.5-1 A of the wall, reaches the box sides there, and was
+scored as no channel at all -- 38 AlphaFold 3 PR-XR models with route bottlenecks of up
+to 2.5 A, among 13,207 checked. Above ``enclosed_to`` the passage may now meet the lipid
+sideways; ``Channel.enclosed`` says whether it did. Enclosure on the pocket side is kept:
+a passage that reaches the box sides already at the pocket face is not an opening of the
+wall but a frame or model gone wrong (XR 204 aligned 14 A from XR 156, unknown residues
+at the lining), and those read 2.3-3.7 A without it. On the calibration set enclosure
+never decided a call: the near-axis and both-faces conditions already keep paths around
+the blocking residue out (see the config for the numbers).
 
-**What it measures** (``scripts/measure_fenestration.py``, 2026-11-18, the 66 structures
-of ``fenestration_calibration.tsv``; see the ``channel`` section of the config for the
+The radius is found by scanning down from the widest probe in steps of 0.01 A, not by
+bisection and not on a coarser grid: whether a channel exists is not monotonic in ``r``
+(below some size the passage connects sideways through cracks and stops counting as
+enclosed), and a channel can exist at one probe and at neither 0.05 A step around it.
+
+**What it measures** (``scripts/measure_fenestration.py``, the 66 structures of
+``fenestration_calibration.tsv``; see the ``channel`` section of the config for the
 numbers and the gate threshold). The wall depth is not critical: with ``wall`` anywhere
-from 2.0 to 2.75 A every binder has a channel of at least 1.80 A and no closed structure
-one wider than 1.30 A. The three closed structures with a channel (ASR, Kin4B8 G153F,
-VsPR) have none that stays enclosed out to 3 A, so theirs most likely leaves the wall
-sideways, around the residue that shuts the opening (not traced) -- an opening of a kind,
-but not the one an antenna binds through.
+from 2.0 to 3.5 A the split between binders and closed structures stays the same.
 
 ``at`` is the tightest point of the passage through the wall, found along the path that
 keeps the most clearance (a maximin path, approximated by a shortest path with edges
 weighted against narrow voxels), and ``lining`` the atom nearest it.
+
+**The frame's spacing.** ``Frame.spacing`` holds the CA distances XR 156-204 and
+160-204. Every calibration structure has 6.5-8.5 A, and 99.9 % of 13,187 AlphaFold 3
+PR-XR models stay under 8.8 A; a frame outside ``frame_spacing`` is flagged by
+``checks.assess`` as distorted (the channel is then read in a frame unlike any
+calibrated one).
+
+**Blockers** (``blockers``). For a structure whose channel is under the gate, the
+residues whose side chain shuts it in *this structure*: each residue lining the opening
+is truncated in turn (its side-chain atoms deleted; prolines only at XR 156) and the
+channel measured again. If the residue at XR 156 is not one of the small residues (G, A),
+it alone is truncated to G first, and if that does not
+open the channel, it is truncated to G together with each other residue truncated to A;
+otherwise every lining residue is truncated to A, one at a time. Those that open a
+channel at the gate are listed, widest opening first; when none does, ``complex``. It
+says what blocks the opening here, not that substituting that residue would open the
+real protein: side chains do not repack (the GPR and RS29 openers, F to G at XR 156,
+whose AlphaFold 3 models stay shut, both list F at XR 208).
 """
 
 from __future__ import annotations
@@ -62,7 +87,8 @@ from scipy.spatial import cKDTree
 
 from opsinfenster import fenestration
 
-COARSE, FINE = 0.05, 0.01        # A, the radius scan
+STEP = 0.01                     # A, the radius scan
+BACKBONE = frozenset({"N", "CA", "C", "O", "OXT"})
 
 
 @dataclass(frozen=True)
@@ -74,6 +100,7 @@ class Frame:
     y: np.ndarray
     t: np.ndarray
     residues: tuple[str, ...]     # the query residues the CAs belong to, e.g. ("G153", ...)
+    spacing: tuple[float, ...] = ()   # A, CA distances first-third and second-third
 
     def to_local(self, xyz: np.ndarray) -> np.ndarray:
         return (np.asarray(xyz) - self.centre) @ np.column_stack([self.x, self.y, self.t])
@@ -89,6 +116,8 @@ class Channel:
     offset: float | None                       # its offset along t, A from the CA plane
     lining: str | None                         # the atom nearest that point
     frame: Frame
+    enclosed: bool | None = None               # False: meets the lipid sideways in the wall
+    blockers: tuple[str, ...] | None = None    # set by checks.assess when under the gate
 
     def is_open(self, min_radius: float) -> bool:
         return self.radius is not None and self.radius >= min_radius
@@ -123,7 +152,8 @@ def frame_of(st: gemmi.Structure, chain: str, mapping: dict, positions) -> Frame
         n = -n
     y = (b - a) - ((b - a) @ n) * n
     y /= np.linalg.norm(y)
-    return Frame(centre, np.cross(y, n), y, n, tuple(labels))
+    spacing = (float(np.linalg.norm(a - c3)), float(np.linalg.norm(b - c3)))
+    return Frame(centre, np.cross(y, n), y, n, tuple(labels), spacing)
 
 
 def _sides(lab: np.ndarray) -> set:
@@ -146,6 +176,7 @@ class _Grid:
         d, i = self.tree.query(pts, k=16)
         self.C = np.min(d - rad[i], axis=1).reshape(self.X.shape)
         self.w = int(round((float(cfg["wall"]) - self.inner) / h)) + 1   # layers to the wall
+        self.k = int(round((float(cfg["enclosed_to"]) - self.inner) / h))  # enclosed below
         self.axial = np.hypot(self.X[..., :self.w], self.Y[..., :self.w]) <= float(cfg["near_axis"])
 
     def passage(self, r: float) -> np.ndarray | None:
@@ -154,7 +185,7 @@ class _Grid:
         if n == 0:
             return None
         ids = ((set(np.unique(lab[..., 0])) & set(np.unique(lab[..., -1]))
-                & set(np.unique(lab[self.axial]))) - _sides(lab) - {0})
+                & set(np.unique(lab[self.axial]))) - _sides(lab[..., :self.k]) - {0})
         if not ids:
             return None
         through = np.isin(lab, list(ids))
@@ -169,18 +200,18 @@ class _Grid:
         return np.isin(lab, list(keep))
 
     def widest(self, lo: float) -> float | None:
+        """The widest probe with a channel, scanned down in STEP; None below ``lo``."""
         hi = float(self.C[..., :self.w][self.axial].max())
-        found = None
-        for r in np.arange(np.floor(hi / COARSE) * COARSE, lo - 1e-9, -COARSE):
+        for i in range(int(np.floor(hi / STEP + 1e-9)), int(np.ceil(lo / STEP - 1e-9)) - 1, -1):
+            r = round(i * STEP, 2)
             if self.passage(r) is not None:
-                found = r
-                break
-        if found is None:
-            return None
-        for r in np.arange(found + COARSE - FINE, found - 1e-9, -FINE):
-            if self.passage(r) is not None:
-                return float(round(r, 2))
-        return float(round(found, 2))
+                return float(r)
+        return None
+
+    @staticmethod
+    def touches_sides(region: np.ndarray) -> bool:
+        return bool(region[0].any() or region[-1].any()
+                    or region[:, 0].any() or region[:, -1].any())
 
     def tightest(self, region: np.ndarray, r: float) -> tuple[int, int, int]:
         """The narrowest voxel on the roomiest path from the pocket face to the wall face."""
@@ -225,4 +256,67 @@ def measure(st: gemmi.Structure, chain: str, mapping: dict, cfg: dict) -> Channe
     _, j = grid.tree.query(local, k=16)
     near = j[np.argmin(np.linalg.norm(frame.to_local(xyz[j]) - local, axis=1) - rad[j])]
     at = tuple(float(u) for u in frame.to_model(local))
-    return Channel(r, at, float(local[2]), label[int(near)], frame)
+    return Channel(r, at, float(local[2]), label[int(near)], frame,
+                   enclosed=not grid.touches_sides(region))
+
+
+def blockers(st: gemmi.Structure, chain: str, mapping: dict, cfg: dict,
+             min_radius: float, small=("G", "A")) -> tuple[str, ...]:
+    """What shuts the channel in this structure (module docstring, **Blockers**).
+
+    ``cfg`` is the config's ``channel`` section, ``min_radius`` the gate's threshold and
+    ``small`` the residues that leave XR 156 (the first of ``positions``) open. Returns
+    the blocking residues as "F204 (XR 208)", widest opening first, a pair as
+    "W151 (XR 156) + M155 (XR 160)", or ("complex",) when no truncation tried opens it.
+    """
+    frame = frame_of(st, chain, mapping, cfg["positions"])
+    xyz, rad, label = fenestration.protein_atoms(st, chain)
+    local = frame.to_local(xyz)
+    resid = np.array([s.split(".")[0] for s in label])
+    atom = np.array([s.split(".", 1)[1] for s in label])
+    side = ~np.isin(atom, list(BACKBONE))
+    beyond_cb = side & (atom != "CB")
+    xr = {f"{q.aa}{q.num}": p for p, q in mapping.items()}
+    name = {}
+    for rid in set(resid):
+        name[rid] = f"{rid} (XR {xr[rid]})" if rid in xr else rid
+
+    lateral = np.hypot(local[:, 0], local[:, 1])
+    lining = (side & (lateral <= float(cfg["blocker_reach"]))
+              & (local[:, 2] >= float(cfg["inner"]) - 1.0)
+              & (local[:, 2] <= float(cfg["outer"])))
+    cands = sorted(set(resid[lining]), key=lambda c: lateral[(resid == c) & side].min())
+
+    def opened(drop: np.ndarray) -> float | None:
+        keep = ~drop
+        r = _Grid(local[keep], rad[keep], cfg).widest(min_radius)
+        return r if r is not None and r >= min_radius else None
+
+    # Truncation deletes side-chain atoms and nothing else. Prolines are left alone
+    # (their side chain closes onto the backbone) except at XR 156, where any residue
+    # other than G or A is the first suspect; a residue with nothing past CB (G, A) has
+    # nothing to lose when truncated to A.
+    to_a = [c for c in cands if c[0] not in "PGA"]
+    pos156 = int(cfg["positions"][0])
+    at156 = next((c for c in cands if xr.get(c) == pos156), None)
+    found = []
+    if at156 is not None and at156[0] not in small:
+        g156 = (resid == at156) & side
+        r = opened(g156)
+        if r is not None:
+            found.append((r, name[at156]))
+        else:
+            for c in to_a:
+                if c == at156:
+                    continue
+                r = opened(g156 | ((resid == c) & beyond_cb))
+                if r is not None:
+                    found.append((r, f"{name[at156]} + {name[c]}"))
+    else:
+        for c in to_a:
+            r = opened((resid == c) & beyond_cb)
+            if r is not None:
+                found.append((r, name[c]))
+    if not found:
+        return ("complex",)
+    return tuple(n for _, n in sorted(found, key=lambda f: -f[0]))

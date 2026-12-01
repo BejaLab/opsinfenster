@@ -135,7 +135,9 @@ def _print_checks(q) -> None:
                + ("not measured" if ch is None else
                   "none through the wall" if ch.radius is None else
                   f"{ch.radius:5.2f} A, tightest {ch.offset:+.2f} A from the plane"
-                  f" at {ch.lining}")
+                  f" at {ch.lining}" + ("  (unenclosed)" if ch.enclosed is False else ""))
+               + (f", blocked by {'; '.join(ch.blockers)}"
+                  if ch is not None and ch.blockers else "")
                + (f"  (plane of {', '.join(ch.frame.residues)})" if ch is not None else ""))
     typer.echo(f"    XR 156 {c.xr156 or '-'}{c.xr156_query_number or ''}, "
                f"XR {c.turn_position} {c.turn_residue or '-'}{c.turn_query_number or ''}, "

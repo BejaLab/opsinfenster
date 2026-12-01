@@ -123,6 +123,46 @@ def test_checks_read_the_fenestration_residue_and_the_lysine(frame, frame_st, ro
     assert c.row()["channel_radius"] == pytest.approx(2.00, abs=0.05)
     assert c.row()["channel_plane"].startswith("G153,T157,")
     assert c.row()["rmsd[TM5]"] == pytest.approx(c.helix_rmsd["TM5"], abs=0.005)
+    # open: nothing to name as blocking, and the frame is an ordinary one
+    assert c.row()["channel_blockers"] is None and c.row()["channel_enclosed"] is True
+    assert not any("distorted" in f for f in c.flags)
+
+
+class _Remapped:
+    """An alignment with one XR position pointed at another query residue."""
+
+    def __init__(self, aln, xr, near):
+        m = aln.mapping()
+        to = next(p for p in near if p in m)
+        self._aln, self._map = aln, {**m, xr: m[to]}
+
+    def __getattr__(self, k):
+        return getattr(self._aln, k)
+
+    def mapping(self):
+        return self._map
+
+
+@needs_usalign
+def test_a_distorted_frame_is_flagged(frame, frame_st, routes, spans, cfg, tmp_path):
+    """XR 204 aligned ten residues off (as in a broken model): the CA spacing of the
+    channel's frame leaves the calibrated range and says so."""
+    rec, aln = prep.prepare(frame / "8I2Z_A_protein.pdb", tmp_path / "k.pdb", frame_st,
+                            usalign_exe(), keep_retinal=True)
+    c = checks.assess("Kin4B8", io.read_structure(rec.path), rec.chain,
+                      _Remapped(aln, 204, (214, 213, 215, 212, 194)), rec.retinal_in, frame_st, routes, spans, cfg)
+    assert max(c.channel.frame.spacing) > cfg["channel"]["frame_spacing"][1]
+    assert any(f.startswith("the channel's frame is distorted") for f in c.flags), c.flags
+
+
+@needs_usalign
+def test_a_shut_channel_names_its_blocker(frame_st, routes, spans, cfg, tmp_path):
+    rec, aln = prep.prepare(resources.af3_models(AF3)["HsBR"], tmp_path / "br.pdb",
+                            frame_st, usalign_exe(), keep_retinal=True)
+    c = checks.assess("HsBR", io.read_structure(rec.path), rec.chain, aln,
+                      rec.retinal_in, frame_st, routes, spans, cfg)
+    assert not c.gate.passed
+    assert c.row()["channel_blockers"] == "W151 (XR 156)"
 
 
 def _fen(b):

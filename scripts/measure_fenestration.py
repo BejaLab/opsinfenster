@@ -82,6 +82,10 @@ def main() -> None:
         st = io.read_structure(rec.path)
         f = fenestration.measure(st, routes, rec.chain)
         ch = channel.measure(st, rec.chain, aln.mapping(), cfg["channel"])
+        need = float(cfg["gate"]["min_channel_radius"])
+        blk = (None if ch.is_open(need) else "; ".join(channel.blockers(
+            st, rec.chain, aln.mapping(), cfg["channel"], need,
+            small=tuple(cfg["candidate"]["residues"]))))
         dev = checks.helix_deviations(st, rec.chain, frame, aln, spans)
         comp = checks.tm_completeness(aln, spans)
         tm56 = checks.helix_rmsd(dev)
@@ -91,6 +95,8 @@ def main() -> None:
                      "channel_radius": ch.radius, "channel_offset": (
                          None if ch.offset is None else round(ch.offset, 2)),
                      "channel_lining": ch.lining,
+                     "channel_enclosed": ch.enclosed, "channel_blockers": blk,
+                     "frame_spacing": ",".join(f"{d:.2f}" for d in ch.frame.spacing),
                      "tm_to_frame": rec.tm_to_frame, "rmsd_to_frame": rec.rmsd_to_frame,
                      "tm5_rmsd": round(checks.rmsd(dev["TM5"]), 2),
                      "tm6_rmsd": round(checks.rmsd(dev["TM6"]), 2),

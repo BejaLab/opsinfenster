@@ -87,7 +87,12 @@ def validate(cfg: dict[str, Any]) -> None:
         raise ConfigError("channel.positions must name three XR positions (a plane)")
     if not float(ch["inner"]) < float(ch["wall"]) < float(ch["outer"]):
         raise ConfigError("channel needs inner < wall < outer")
-    for k in ("near_axis", "half_width", "grid"):
+    if not float(ch["inner"]) < float(ch["enclosed_to"]) <= float(ch["wall"]):
+        raise ConfigError("channel needs inner < enclosed_to <= wall")
+    sp = ch["frame_spacing"]
+    if len(sp) != 2 or not 0 < float(sp[0]) < float(sp[1]):
+        raise ConfigError("channel.frame_spacing must be [low, high] with 0 < low < high")
+    for k in ("near_axis", "half_width", "grid", "blocker_reach"):
         if float(ch[k]) <= 0:
             raise ConfigError(f"channel.{k} must be > 0")
     if float(ch["near_axis"]) >= float(ch["half_width"]):
