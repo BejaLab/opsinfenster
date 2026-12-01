@@ -42,17 +42,29 @@ the images (``views.json``) so a set of pictures records how it was taken.
   and ``views.json`` records it per query. A number instead of ``bottleneck`` fixes
   the plane at that many A past the centre for every query.
 
-Both are orthoscopic and share one scale (``snapshot.field`` A over the image height),
-so sizes compare across images and across the two views.
+Both are orthoscopic and share one scale (``snapshot.field`` A over the image height,
+80 by default: the whole protein), so sizes compare across images and across the two
+views. With ``snapshot.centre: protein`` each image is centred on the frame protein's
+outline in that view rather than on the opening -- a shift within the image plane only,
+so the section cut stays where it is. The cameras come from the frame alone, so the
+zoom and position are the same for every query; a protein with long termini or loops
+can run off the edge.
 
-**What is drawn.** Amino-acid atoms only, retinal and every other heteroatom left out,
-and a retinal lysine (``LYR``) reduced to its lysine atoms -- exactly the atoms the
-bottleneck is measured against (``route.protein_atoms``), so the picture shows
-the surface the number came from. The surface is coloured by the Eisenberg consensus
-hydrophobicity scale (Eisenberg et al. 1984, J Mol Biol 179:125), polar blue through
-white to hydrophobic orange, clipped at +/-1. PyMOL marks HETATM residues "ignore" and
-leaves them out of surfaces, so the flag is cleared: a retinal lysine would otherwise be
-a hole in the surface.
+**What is drawn.** The surface of the amino-acid atoms only, retinal and every other
+heteroatom left out and a retinal lysine (``LYR``) reduced to its lysine atoms --
+exactly the atoms the fenestration is measured against (``route.protein_atoms``), so
+the picture shows the surface the number came from. It is coloured by the Eisenberg
+consensus hydrophobicity scale (Eisenberg et al. 1984, J Mol Biol 179:125), polar blue
+through white to hydrophobic orange, clipped at +/-1, and opaque by default
+(``snapshot.surface_transparency``). The retinal is drawn as sticks with green carbons
+(a separate object, so it does not change the surface), seen where the section cuts the
+protein; a light grey cartoon is added only when the surface is made transparent. No
+outlines are drawn (they hid the surface behind the cartoon's). PyMOL
+marks HETATM residues "ignore" and leaves them out of surfaces, so the flag is cleared:
+a retinal lysine would otherwise be a hole in the surface. Where the section plane cuts
+the protein, the inside of the far surface shows as grey, which outlines the cut.
+With ``snapshot.without_antenna`` (``--without-antenna``) the face view is also written
+without the antenna, as ``<query>_face_noantenna.png``.
 
 PyMOL is imported inside the functions: it is needed for pictures only, and its absence
 must not break anything else.
@@ -65,6 +77,8 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
+
+from opsinfenster.io import RETINAL_NAMES
 
 # Eisenberg, Schwarz, Komaromy & Wall (1984), normalised consensus scale.
 EISENBERG = {
@@ -79,8 +93,13 @@ YARDSTICK = "3DDL.A"              # manifest key of the antenna drawn in the fac
 VIEWS = ("face", "section")
 FOV = 20.0                        # PyMOL field_of_view; with orthoscopic it sets the scale
 
-# A retinal lysine keeps its lysine half, as in route.protein_atoms.
+# A retinal lysine keeps its lysine half, as in route.protein_atoms; its retinal is drawn
+# from NZ on.
 _LYS = "N+CA+C+O+CB+CG+CD+CE+NZ"
+_LYS_BACK = "N+CA+C+O+CB+CG+CD+CE"
+CARTOON_COLOUR = "grey80"           # light, against the dark cut face of the section
+RETINAL_COLOUR = "green"          # carbons; the antenna's are magenta
+RETINAL_STICK = 0.3               # A; the antenna's are 0.15, thin as a yardstick
 
 
 @dataclass(frozen=True)
@@ -147,12 +166,36 @@ def cameras(data, cfg: dict) -> dict[str, Camera]:
     sec_look = -a
     t = lambda v: tuple(float(x) for x in v)
     flip = 1.0 if s["outside"] == "down" else -1.0      # n points to the cytoplasm
+    xyz = _frame_protein(data) if s["centre"] == "protein" else None
+
+    def centred(look, up):
+        """The window centre, moved within the image plane to the middle of the frame
+        protein's outline (``centre: protein``); its depth along ``look`` is unchanged,
+        so the section cut is too."""
+        if xyz is None:
+            return c
+        x = np.cross(up, -look)
+        rel = xyz - c
+        px, py = rel @ x, rel @ up
+        return c + x * (px.min() + px.max()) / 2 + up * (py.min() + py.max()) / 2
+
+    face_up, sec_up = flip * perp(n, face_look), flip * perp(n, sec_look)
     return {
-        "face": Camera("face", t(c), t(face_look), t(flip * perp(n, face_look)),
+        "face": Camera("face", t(centred(face_look, face_up)), t(face_look), t(face_up),
                        float(s["field"]), float(s["face_front"]), float(s["face_back"])),
-        "section": Camera("section", t(c), t(sec_look), t(flip * perp(n, sec_look)),
+        "section": Camera("section", t(centred(sec_look, sec_up)), t(sec_look), t(sec_up),
                           float(s["field"]), 0.0, float(s["section_depth"])),
     }
+
+
+def _frame_protein(data) -> np.ndarray:
+    """The amino-acid atoms of the frame structure (SrXR, 3DDL), in the XR frame."""
+    import gemmi
+
+    return np.array([a.pos.tolist() for r in data.frame[0][0]
+                     if gemmi.find_tabulated_residue(r.name) is not None
+                     and gemmi.find_tabulated_residue(r.name).is_amino_acid()
+                     for a in r if a.element.name != "H"])
 
 
 def cut_at(cam: Camera, depth: float) -> Camera:
@@ -177,64 +220,37 @@ def section_depth(cam: Camera, plane, bottleneck_at) -> float:
 def _settings(cmd) -> None:
     cmd.bg_color("white")
     for k, v in {"orthoscopic": 1, "field_of_view": FOV, "depth_cue": 0,
-                 "ray_opaque_background": 1, "ray_shadows": 0, "ray_trace_mode": 1,
+                 "ray_opaque_background": 1, "ray_shadows": 0, "ray_trace_mode": 0,
                  "ray_trace_gain": 0.05, "specular": 0.15, "surface_quality": 1,
                  "ray_interior_color": "grey30", "stick_radius": 0.15}.items():
         cmd.set(k, v)
 
 
-@dataclass(frozen=True)
-class Marker:
-    """The bottleneck drawn as the probe that measured it: a sphere at its point.
-
-    The measure is the one the gate reads (``gate.fenestration_measure``): the
-    fenestration's narrowest point in the wall, or the route bottleneck. A query where no
-    probe passes the wall gets no marker -- there is no point to put it at.
+def cut_point(checks, cfg: dict) -> tuple[float, float, float] | None:
+    """Where the section plane goes at ``section_plane: bottleneck``: the narrowest point
+    of the measure the gate reads (``gate.fenestration_measure``) -- the fenestration's
+    narrowest point in the wall, or the route bottleneck. None when there is no such
+    point (no checks, or no probe passes the wall); the cut then falls back to the centre.
     """
-
-    at: tuple[float, float, float]
-    radius: float          # the probe, floored at MARKER_MIN so a shut one shows
-    open: bool             # at or above the gate's threshold for that measure
-
-    @classmethod
-    def of(cls, rt, min_bottleneck: float) -> Marker | None:
-        """The route bottleneck (``opsinfenster.route``)."""
-        if rt is None or rt.at is None:
-            return None
-        return cls(tuple(rt.at), max(float(rt.bottleneck), MARKER_MIN),
-                   float(rt.bottleneck) >= min_bottleneck)
-
-    @classmethod
-    def of_fenestration(cls, fen, min_clearance: float) -> Marker | None:
-        """The fenestration's narrowest point (``opsinfenster.fenestration``); none, no marker."""
-        if fen is None or fen.clearance is None or fen.at is None:
-            return None
-        return cls(tuple(fen.at), max(float(fen.clearance), MARKER_MIN),
-                   fen.is_open(min_clearance))
-
-    @classmethod
-    def for_checks(cls, checks, cfg: dict) -> Marker | None:
-        """Whichever measure the gate reads (``gate.fenestration_measure``)."""
-        if checks is None:
-            return None
-        g = cfg["gate"]
-        if g.get("fenestration_measure", "clearance") == "route":
-            return cls.of(checks.route, float(g["min_bottleneck"]))
-        return cls.of_fenestration(getattr(checks, "fenestration", None),
-                                   float(g["min_clearance"]))
-
-
-MARKER_MIN = 0.4                  # A, the smallest sphere drawn for a closed groove
-MARKER_COLOURS = {True: "green", False: "red"}
+    if checks is None:
+        return None
+    if cfg["gate"].get("fenestration_measure", "clearance") == "route":
+        rt = getattr(checks, "route", None)
+        return None if rt is None or rt.at is None else tuple(rt.at)
+    fen = getattr(checks, "fenestration", None)
+    if fen is None or fen.clearance is None or fen.at is None:
+        return None
+    return tuple(fen.at)
 
 
 def render(receptor: Path, out_dir: Path, name: str, cams: dict[str, Camera],
-           yardstick_sdf: Path | None, size: int = 900,
-           marker: Marker | None = None) -> dict[str, Path]:
+           yardstick_sdf: Path | None, size: int = 900, transparency: float = 0.0,
+           without_antenna: bool = False) -> dict[str, Path]:
     """``<out_dir>/<name>_<view>.png`` for each camera. ``receptor`` must be in the frame.
 
     The surface is computed once and both cameras look at it; only the yardstick, drawn
-    in the face view alone, changes between them.
+    in the face view alone, changes between them. With ``without_antenna`` the face view
+    is also written without it, as ``<name>_face_noantenna.png``.
     """
     from pymol import cmd
 
@@ -242,6 +258,11 @@ def render(receptor: Path, out_dir: Path, name: str, cams: dict[str, Camera],
     cmd.reinitialize()
     _settings(cmd)
     cmd.load(str(receptor), "query")
+    # The retinal, drawn as sticks, is its own object so that the surface, computed per
+    # object, stays the surface of the amino-acid atoms alone. For a retinal lysine it
+    # keeps NZ, which ties the sticks to the lysine.
+    cmd.create("retinal", f"query and not hydro and (resn {'+'.join(RETINAL_NAMES)} "
+                          f"or (resn LYR and not name {_LYS_BACK}))")
     cmd.remove(f"query and (hydro or (het and not resn LYR) "
                f"or (resn LYR and not name {_LYS}))")
     # PyMOL flags HETATM ligands as "ignore", and ignored atoms are left out of every
@@ -251,46 +272,40 @@ def render(receptor: Path, out_dir: Path, name: str, cams: dict[str, Camera],
         raise ValueError(f"{receptor}: no amino-acid atoms to draw")
     cmd.alter("query", "b = scale.get('LYS' if resn == 'LYR' else resn, 0.0)",
               space={"scale": EISENBERG})
+    # a retinal lysine as an ordinary residue, so the cartoon does not break at it
+    cmd.alter("query and resn LYR", "type = 'ATOM'")
+    cmd.dss("query")
     cmd.hide("everything")
     cmd.show("surface", "query")
     cmd.spectrum("b", HYDRO_PALETTE, "query", minimum=HYDRO_RANGE[0],
                  maximum=HYDRO_RANGE[1])
+    if transparency > 0:                  # behind an opaque surface it is not wanted
+        cmd.set("transparency", float(transparency), "query")
+        cmd.show("cartoon", "query")
+        cmd.set("cartoon_color", CARTOON_COLOUR, "query")
+    if cmd.count_atoms("retinal"):
+        cmd.show_as("sticks", "retinal")
+        cmd.set("stick_radius", RETINAL_STICK, "retinal")
+        cmd.color("atomic", "retinal and not elem C")
+        cmd.color(RETINAL_COLOUR, "retinal and elem C")
     if yardstick_sdf is not None:
         cmd.load(str(yardstick_sdf), "yardstick")
         cmd.show_as("sticks", "yardstick")
         cmd.color("magenta", "yardstick and elem C")
     cmd.viewport(size, size)
+    shots = [(view, cam, view == "face") for view, cam in cams.items()]
+    if without_antenna and yardstick_sdf is not None and "face" in cams:
+        shots.append(("face_noantenna", cams["face"], False))
     written = {}
-    for view, cam in cams.items():
+    for view, cam, antenna in shots:
         if yardstick_sdf is not None:
-            (cmd.enable if view == "face" else cmd.disable)("yardstick")
-        if marker is not None:
-            _place_marker(cmd, marker, cam)
+            (cmd.enable if antenna else cmd.disable)("yardstick")
         cmd.set_view(cam.pymol_view())
         png = out_dir / f"{name}_{view}.png"
         cmd.ray(size, size)
         cmd.png(str(png))
         written[view] = png
     return written
-
-
-def _place_marker(cmd, marker: Marker, cam: Camera) -> None:
-    """The bottleneck sphere, kept whole when the camera's near plane would cut it.
-
-    A sphere the near plane cuts is drawn as a dark disc, the colour of every other cut
-    face, which is the case in the section, where the plane goes through the bottleneck
-    point itself. The projection is orthoscopic, so moving the sphere along the viewing
-    direction until it lies just behind the plane leaves where it appears unchanged.
-    """
-    at = np.asarray(marker.at)
-    look = np.asarray(cam.look)
-    plane = (at - np.asarray(cam.centre)) @ look + cam.front     # A from the near plane
-    if plane < marker.radius:
-        at = at + look * (marker.radius - plane + 0.05)
-    cmd.delete("bottleneck")
-    cmd.pseudoatom("bottleneck", pos=[float(x) for x in at], vdw=marker.radius)
-    cmd.show_as("spheres", "bottleneck")
-    cmd.color(MARKER_COLOURS[marker.open], "bottleneck")
 
 
 def yardstick(cfg_snapshot: dict) -> Path | None:
@@ -337,12 +352,12 @@ def snapshot_queries(queries, data, cfg: dict, out: Path, log=print,
     for q in queries:
         # the input path for errors.tsv; a query needs no more than its receptor here
         with guard(failures, q.name, getattr(q, "path", q.receptor.path), "snapshot", log):
-            found = Marker.for_checks(q.checks, cfg)
-            at = found.at if found is not None else None
+            at = cut_point(q.checks, cfg)
             depth = round(section_depth(cams["section"], s["section_plane"], at), 2)
             mine = {**cams, "section": cut_at(cams["section"], depth)}
-            mark = found if s["marker"] else None
-            written += render(q.receptor.path, d, q.name, mine, stick, size, mark).values()
+            written += render(q.receptor.path, d, q.name, mine, stick, size,
+                              float(s["surface_transparency"]),
+                              bool(s["without_antenna"])).values()
             depths[q.name] = depth
             log(f"{q.name}: snapshots in {d}")
     write_views(cams, depths, d, size)

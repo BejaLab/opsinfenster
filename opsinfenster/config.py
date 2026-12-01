@@ -22,6 +22,9 @@ RENAMED = {
        for k in ("position", "window", "step", "flag_frame_tm", "flag_tm56_rmsd")},
 }
 
+# Keys that no longer exist, with why.
+REMOVED = {"snapshot.marker": "the snapshots no longer draw a sphere, since 2026-12-01"}
+
 
 class ConfigError(ValueError):
     pass
@@ -42,7 +45,8 @@ def merge(base: dict[str, Any], override: dict[str, Any], path: str = "") -> dic
                 out[key] = value
                 continue
             raise ConfigError(f"unknown config key '{where}'" + (
-                f" (renamed '{RENAMED[where]}' on 2026-12-01)" if where in RENAMED else ""))
+                f" (renamed '{RENAMED[where]}' on 2026-12-01)" if where in RENAMED else
+                f" ({REMOVED[where]})" if where in REMOVED else ""))
         if isinstance(base[key], dict):
             if not isinstance(value, dict):
                 raise ConfigError(f"'{where}' must be a mapping")
@@ -123,6 +127,10 @@ def validate(cfg: dict[str, Any]) -> None:
         raise ConfigError("snapshot.section_plane must be 'bottleneck' or a number of A")
     if snap["outside"] not in ("up", "down"):
         raise ConfigError("snapshot.outside must be 'up' or 'down'")
+    if snap["centre"] not in ("protein", "opening"):
+        raise ConfigError("snapshot.centre must be 'protein' or 'opening'")
+    if not 0 <= float(snap["surface_transparency"]) < 1:
+        raise ConfigError("snapshot.surface_transparency must be in [0, 1)")
     if float(cfg["selection"]["min_margin"]) < 0:
         raise ConfigError("selection.min_margin must be >= 0")
     for name, cid in cfg["ligands"].items():
