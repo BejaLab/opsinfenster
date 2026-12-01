@@ -11,7 +11,8 @@ Three commands share these stages, and differ only in which they run:
 1. **Prepare.** Each input is reduced to one chain in the XR frame, keeping retinal
    (``docking.keep_retinal``; measured 2026-11-09 to matter). The anchor that orients a
    carotenoid is read from the reference frame, never from the query.
-2. **Check.** Per-TM completeness, the fenestration bottleneck, the residue at XR 156
+2. **Check.** Per-TM completeness, the fenestration's clearance and the route
+   bottleneck, the residue at XR 156
    and the retinal lysine (``opsinfenster.checks``), plus the PR-XR clade call, made for
    every query in **one** DIAMOND batch (``opsinfenster.clade``) because the database is
    what costs, not the query. What is still missing: the TM3 motif and the critical
@@ -43,7 +44,7 @@ import gemmi
 import numpy as np
 import pandas as pd
 
-from opsinfenster import align, checks, clade, fenestration, io, resources, section
+from opsinfenster import align, checks, clade, io, resources, route, section
 from opsinfenster.failures import Failures, guard
 from opsinfenster.dock import confs, flex, poses, prep, run, select
 from opsinfenster.dock.box import Box
@@ -64,7 +65,7 @@ class FrameData:
     backbone: poses.Backbone
     anchor: np.ndarray
     spec: confs.ChainSpec
-    routes: list[fenestration.Route]
+    routes: list[route.Route]
     spans: dict[str, tuple[int, int]]
 
     @classmethod
@@ -74,13 +75,13 @@ class FrameData:
         backbone = poses.Backbone.from_config(cfg["backbone"])
         anchor = np.asarray(cfg["anchor"]["xyz"], dtype=float)
         spec = confs.ChainSpec.from_config(cfg)
-        fen = cfg["fenestration"]
-        centre = fenestration.frame_position(frame, int(fen["position"]))
+        rt = cfg["route"]
+        centre = route.frame_position(frame, int(rt["position"]))
         return cls(frame, Box.from_manifest(d / "manifest.json")[0],
                    poses.load_references(d / "manifest.json", backbone, anchor),
                    backbone, anchor, spec,
-                   fenestration.routes(d / "manifest.json", spec, centre,
-                                       float(fen["window"]), float(fen["step"])),
+                   route.routes(d / "manifest.json", spec, centre,
+                                float(rt["window"]), float(rt["step"])),
                    checks.load_spans(resources.data_path("xr_tm_spans.tsv")))
 
 
@@ -217,17 +218,18 @@ def assess(queries: list[Query], cfg: dict, data: FrameData,
         c = q.checks
         if c is None:
             continue
-        chan = ("-" if c.channel is None else "none" if c.channel.radius is None
-                else f"{c.channel.radius:.2f} A")
-        log(f"{q.name}: channel {chan}, route bottleneck {c.fenestration.bottleneck:.2f} A "
-            f"(via {c.fenestration.route}), TM5-6 RMSD "
+        f = c.fenestration_columns()
+        fen = (f["fenestration"] if f["fenestration_clearance"] is None
+               else f"{f['fenestration']} ({f['fenestration_clearance']:.2f} A)")
+        log(f"{q.name}: fenestration {fen}, route bottleneck {c.route.bottleneck:.2f} A "
+            f"(via {c.route.route}), TM5-6 RMSD "
             f"{'-' if c.tm56_rmsd is None else format(c.tm56_rmsd, '.2f')} A "
             f"-> gate {c.gate.why()}")
     return [q for q in queries if q.checks is not None]
 
 
-SECTION_COLUMNS = ["query", "candidate", "gate", "channel_radius", "at_156", "at_160",
-                   "section", "area", "removed_as_exit"]
+SECTION_COLUMNS = ["query", "candidate", "gate", "fenestration", "fenestration_clearance",
+                   "at_156", "at_160", "section", "area", "removed_as_exit"]
 
 
 def measure_sections(queries: list[Query], cfg: dict,
@@ -254,15 +256,16 @@ def measure_sections(queries: list[Query], cfg: dict,
         mapping = q.alignment.mapping()
         at160 = mapping.get(int(sec["positions"][1]))
         row = {"query": q.name, "candidate": c.candidate.passed, "gate": c.gate.why(),
-               "channel_radius": c.row()["channel_radius"],
+               "fenestration": c.row()["fenestration"],
+               "fenestration_clearance": c.row()["fenestration_clearance"],
                "at_156": c.xr156, "at_160": None if at160 is None else at160.aa,
                "section": None, "area": None, "removed_as_exit": None}
-        if c.channel is None:
+        if c.fenestration is None:
             row["section"] = "no frame"
         else:
             row["section"] = "failed"
             with guard(failures, q.name, q.path, "section", log):
-                s = section.measure(st, q.receptor.chain, mapping, sec, c.channel.frame)
+                s = section.measure(st, q.receptor.chain, mapping, sec, c.fenestration.frame)
                 row.update(section=s.status,
                            area=None if s.area is None else round(s.area, 2),
                            removed_as_exit=None if s.removed is None else round(s.removed, 2))
@@ -447,10 +450,11 @@ def write_outputs(queries: list[Query], out: Path) -> None:
                       "margin": s["margin"] if s else None,
                       "separated": s["separated"] if s else None,
                       "note": s["note"] if s else f"docking skipped: {q.skipped}",
-                      "channel_radius": (q.checks.row()["channel_radius"]
-                                         if q.checks else None),
-                      "bottleneck": (round(q.checks.fenestration.bottleneck, 2)
-                                     if q.checks else None),
+                      "fenestration": q.checks.row()["fenestration"] if q.checks else None,
+                      "fenestration_clearance": (q.checks.row()["fenestration_clearance"]
+                                                 if q.checks else None),
+                      "route_bottleneck": (round(q.checks.route.bottleneck, 2)
+                                           if q.checks else None),
                       "retinal_in": q.receptor.retinal_in,
                       "tm_to_frame": q.receptor.tm_to_frame,
                       "rmsd_to_frame": q.receptor.rmsd_to_frame})

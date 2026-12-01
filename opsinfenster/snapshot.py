@@ -9,7 +9,7 @@ the images (``views.json``) so a set of pictures records how it was taken.
 **The geometry** (all in the XR frame, from ``pipeline.FrameData``):
 
 * **centre** -- the mean of the reference antenna routes inside the fenestration window
-  (``fenestration.window`` around XR 156), i.e. the opening the bottleneck is measured
+  (``route.window`` around XR 156), i.e. the opening the bottleneck is measured
   over, not the CA of XR 156 itself (which sits ~6 A off it, on TM5);
 * **antenna axis** ``a`` -- the first principal axis of those same route points: the
   direction a carotenoid passes the opening. It runs ~40 deg from the membrane normal
@@ -47,7 +47,7 @@ so sizes compare across images and across the two views.
 
 **What is drawn.** Amino-acid atoms only, retinal and every other heteroatom left out,
 and a retinal lysine (``LYR``) reduced to its lysine atoms -- exactly the atoms the
-bottleneck is measured against (``fenestration.protein_atoms``), so the picture shows
+bottleneck is measured against (``route.protein_atoms``), so the picture shows
 the surface the number came from. The surface is coloured by the Eisenberg consensus
 hydrophobicity scale (Eisenberg et al. 1984, J Mol Biol 179:125), polar blue through
 white to hydrophobic orange, clipped at +/-1. PyMOL marks HETATM residues "ignore" and
@@ -79,7 +79,7 @@ YARDSTICK = "3DDL.A"              # manifest key of the antenna drawn in the fac
 VIEWS = ("face", "section")
 FOV = 20.0                        # PyMOL field_of_view; with orthoscopic it sets the scale
 
-# A retinal lysine keeps its lysine half, as in fenestration.protein_atoms.
+# A retinal lysine keeps its lysine half, as in route.protein_atoms.
 _LYS = "N+CA+C+O+CB+CG+CD+CE+NZ"
 
 
@@ -187,9 +187,9 @@ def _settings(cmd) -> None:
 class Marker:
     """The bottleneck drawn as the probe that measured it: a sphere at its point.
 
-    The measure is the one the gate reads (``gate.fenestration_measure``): the channel's
-    tightest point in the wall, or the route bottleneck. A query with no channel at all
-    gets no marker -- there is no point to put it at.
+    The measure is the one the gate reads (``gate.fenestration_measure``): the
+    fenestration's narrowest point in the wall, or the route bottleneck. A query where no
+    probe passes the wall gets no marker -- there is no point to put it at.
     """
 
     at: tuple[float, float, float]
@@ -197,20 +197,20 @@ class Marker:
     open: bool             # at or above the gate's threshold for that measure
 
     @classmethod
-    def of(cls, fen, min_bottleneck: float) -> Marker | None:
-        """The route bottleneck (``opsinfenster.fenestration``)."""
-        if fen is None or fen.at is None:
+    def of(cls, rt, min_bottleneck: float) -> Marker | None:
+        """The route bottleneck (``opsinfenster.route``)."""
+        if rt is None or rt.at is None:
             return None
-        return cls(tuple(fen.at), max(float(fen.bottleneck), MARKER_MIN),
-                   float(fen.bottleneck) >= min_bottleneck)
+        return cls(tuple(rt.at), max(float(rt.bottleneck), MARKER_MIN),
+                   float(rt.bottleneck) >= min_bottleneck)
 
     @classmethod
-    def of_channel(cls, chan, min_radius: float) -> Marker | None:
-        """The channel's tightest point (``opsinfenster.channel``); none, no marker."""
-        if chan is None or chan.radius is None or chan.at is None:
+    def of_fenestration(cls, fen, min_clearance: float) -> Marker | None:
+        """The fenestration's narrowest point (``opsinfenster.fenestration``); none, no marker."""
+        if fen is None or fen.clearance is None or fen.at is None:
             return None
-        return cls(tuple(chan.at), max(float(chan.radius), MARKER_MIN),
-                   chan.is_open(min_radius))
+        return cls(tuple(fen.at), max(float(fen.clearance), MARKER_MIN),
+                   fen.is_open(min_clearance))
 
     @classmethod
     def for_checks(cls, checks, cfg: dict) -> Marker | None:
@@ -218,10 +218,10 @@ class Marker:
         if checks is None:
             return None
         g = cfg["gate"]
-        if g.get("fenestration_measure", "channel") == "route":
-            return cls.of(checks.fenestration, float(g["min_bottleneck"]))
-        return cls.of_channel(getattr(checks, "channel", None),
-                              float(g["min_channel_radius"]))
+        if g.get("fenestration_measure", "clearance") == "route":
+            return cls.of(checks.route, float(g["min_bottleneck"]))
+        return cls.of_fenestration(getattr(checks, "fenestration", None),
+                                   float(g["min_clearance"]))
 
 
 MARKER_MIN = 0.4                  # A, the smallest sphere drawn for a closed groove

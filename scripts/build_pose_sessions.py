@@ -313,8 +313,8 @@ def build_doubles(d: Path, out: Path, natives: Path, n_edge: int) -> None:
         for col in ("xr156_query_number", "xr160_query_number"):
             if pd.notna(row.get(col)):
                 sites.append(int(row[col]))
-        if isinstance(row.get("bottleneck_residue"), str):
-            digits = "".join(c for c in row["bottleneck_residue"].split(".")[0] if c.isdigit())
+        if isinstance(row.get("route_residue"), str):
+            digits = "".join(c for c in row["route_residue"].split(".")[0] if c.isdigit())
             if digits:
                 sites.append(int(digits))
         if sites:

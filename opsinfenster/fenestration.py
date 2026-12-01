@@ -1,191 +1,329 @@
-"""Is the carotenoid groove open? The bottleneck along the reference antenna routes.
+"""Is the antenna fenestration open? Its clearance through the TM5-TM6 wall, in the query's own frame.
 
-The fenestration is the lipid-facing opening through which a carotenoid antenna reaches
-the retinal pocket, between TM5 and TM6 at **XR 156** (= BR 138). It is detected with a
-probe traced along the reference carotenoid axis.
+``opsinfenster.route`` asks whether a probe can follow the reference antennas' routes,
+which are fixed in the XR frame: it needs a good superposition, and of the nineteen
+W/F->G opener constructs it read only the seven that sit close to XR as open. This
+module asks the same question of the query's own atoms, in a frame built from them, so
+the superposition only has to say *which* residues are XR 156, 160 and 204.
 
-**The measurement.** Every reference antenna of the frame traces a route through the
-groove. Those routes are fixed in the XR frame, so they are the same for every query:
-the query supplies only its atoms. Along each route, sampled every ``step`` angstrom,
-the clearance at a point is ``min over protein atoms of (distance - that atom's van der
-Waals radius)`` -- the radius of the largest sphere that fits there. The **bottleneck**
-of a route is the smallest clearance within ``window`` angstrom of XR 156, i.e. over the
-fenestration itself rather than over the whole groove, and a query's bottleneck is the
-**largest** over the routes: the question is whether *some* reference route is open, not
-whether all of them are.
+**The frame.** The CA atoms of the query residues aligned to **XR 156, 160 and 204**
+(TM5, one turn along TM5, TM6 -- the three residues the prior work's
+``fenestration.pse`` cut through) define a plane. Its centre ``c`` is their centroid,
+``t`` its normal pointing away from the TM core (towards the lipid), ``y`` the direction
+CA156 -> CA160 within the plane (along TM5, towards the cytoplasm), and ``x = y x t``,
+to the right as seen from the lipid side: a right-handed frame.
+Offsets are along ``t``, in A from the plane, positive towards the lipid.
 
-Only amino-acid atoms count. Retinal is excluded even when the input carries it, so that
-structures with and without it are measured identically, and
-so is every other heteroatom -- including, in a reference complex, the antenna itself,
-which otherwise fills the channel it defines.
+**The passage.** Empty space is where a probe of radius ``r`` fits: clearance >= ``r``,
+clearance being the distance to the nearest amino-acid atom minus its van der Waals
+radius (``route.protein_atoms``: retinal and every other heteroatom out, as in the
+route measure). A probe ``r`` passes through the wall when
 
-**What it measures, on the structures where the answer is known**
-(`scripts/measure_fenestration.py`, 2026-11-11, 66 structures through this same code
-path: the nine frame complexes and all 57 bundled models):
+1. the slab from ``inner`` to ``wall`` holds an empty region that touches both faces,
+   passes within ``near_axis`` A of the axis through ``c``, and does not reach the sides
+   of the box below ``enclosed_to`` -- a passage *through* the wall, enclosed by protein
+   on its pocket side; and
+2. from that passage's outer face, empty space at the same ``r`` reaches the plane at
+   ``outer``, out in the lipid, by any route.
 
-* the nine crystal complexes that hold an antenna: **1.59-2.41 A**;
-* AlphaFold 3 models of the twelve known binders: **1.16-1.95 A**;
-* everything known to be closed -- five non-PR-XR rhodopsins, nineteen non-fenestrated
-  wild-type PRs and XRs, and the Kin4B8 G153F closing control: **-0.88 to 0.03 A**.
+The fenestration's **clearance** is the widest probe that passes. It is a width, not a
+verdict: the wall is never packed tight, so many shut structures still pass a probe
+smaller than a water molecule (0.5-1.3 A on the calibration set). The fenestration is
+**open** when the clearance reaches the gate's ``min_clearance``; ``None`` means that no
+probe down to ``min_probe`` passes at all. Without the near-axis condition other
+crevices of the wall count.
 
-The labelled classes are separated by a gap of 1.13 A and the threshold belongs inside
-it; ``gate.min_bottleneck`` starts at **1.0**, nearer the binders, because a model packs
-its side chains without a ligand present and reads tighter than its own crystal (Kin4B8
-1.71 as a model against 2.12 as 8I2Z). Section 7 calibrates it.
+**Why enclosure stops at ``enclosed_to``.** Requiring the passage to stay off the box
+sides through the whole wall (as up to 2026-12-01) threw out the widest openings: where
+the TM5 face is flat (G at XR 156, 160 and 164), the opening meets the lipid groove
+running along TM5 in the outer 0.5-1 A of the wall, reaches the box sides there, and was
+scored as shut -- 38 AlphaFold 3 PR-XR models with route bottlenecks of up to 2.5 A,
+among 13,207 checked. Above ``enclosed_to`` the passage may now run into that groove;
+``Fenestration.rimmed`` says whether it stayed rimmed by protein. It is reported only
+for an open fenestration: for a shut one it says nothing about an opening. Enclosure on
+the pocket side is kept: a passage that reaches the box sides already at the pocket face
+is not an opening of the wall but a frame or model gone wrong (XR 204 aligned 14 A from
+XR 156, unknown residues at the lining), and those read 2.3-3.7 A without it. On the
+calibration set enclosure never decided a call: the near-axis and both-faces conditions
+already keep paths around the blocking residue out (see the config for the numbers).
 
-**The measure responds to the substitution that causes the opening**: over the nineteen
-non-fenestrated wild types and their W/F156->G openers -- one substitution apart -- the
-bottleneck rises in **19 of 19** pairs (median +0.85 A, up to +2.34), and the one closing
-variant reverses it (Kin4B8 1.71 -> -0.18). That is the evidence that it reads the
-fenestration and not something else.
+The clearance is found by scanning down from the widest probe in steps of 0.01 A, not by
+bisection and not on a coarser grid: whether a probe passes is not monotonic in ``r``
+(below some size the passage connects sideways through cracks and stops counting as
+enclosed), and a probe can pass at one size and at neither 0.05 A step around it.
 
-**It needs a well-superposed query.** The routes live in the XR frame, so a query that
-aligns poorly puts its groove somewhere the routes do not run. Of the nineteen opener
-constructs the seven that cross 1.0 all have TM-score >= 0.908 to the frame and the
-twelve that do not all have TM-score <= 0.852. ``checks`` flags both the global
-TM-score (``fenestration.flag_frame_tm``) and the targeted version -- the CA RMSD over
-TM5 and TM6 (``fenestration.flag_tm56_rmsd``). Neither stops a run: the TM5-TM6 distance
-was a gate condition until 2026-11-12 and turned out to track family rather than
-readability, since the frame is SrXR.
+**What it measures** (``scripts/measure_fenestration.py``, the 66 structures of
+``fenestration_calibration.tsv``; see the ``fenestration`` section of the config for the
+numbers and the gate threshold). The wall depth is not critical: with ``wall`` anywhere
+from 2.0 to 3.5 A the split between binders and closed structures stays the same.
 
-**Superposing on TM5-TM6 instead would not fix it** (`scripts/exp_local_fit.py`,
-2026-11-11): it leaves the binders at 21/21 open with smaller margins, takes the opener
-arm from 7/19 to 5/19, and moves the retinal lysine 0.72 -> 1.25 A from the frame
-(2.7-2.8 A for the most distant binders), which is the end of the groove the docking box
-and the orientation references are anchored at. The bottleneck is set by a side chain in
-the groove, and no rigid fit removes a tryptophan.
+``at`` is the narrowest point of the passage through the wall, found along the path that
+keeps the most clearance (a maximin path, approximated by a shortest path with edges
+weighted against narrow voxels), ``offset`` its distance from the CA plane and
+``lining`` the atom nearest it -- in a shut fenestration, the atom that pinches it.
+
+**The frame's spacing.** ``Frame.spacing`` holds the CA distances XR 156-204 and
+160-204. Every calibration structure has 6.5-8.5 A, and 99.9 % of 13,187 AlphaFold 3
+PR-XR models stay under 8.8 A; a frame outside ``frame_spacing`` is flagged by
+``checks.assess`` as distorted (the fenestration is then read in a frame unlike any
+calibrated one).
+
+**Blockers** (``blockers``). For a shut fenestration, the residues whose side chain
+shuts it in *this structure*: each residue lining the opening is truncated in turn (its
+side-chain atoms deleted; prolines only at XR 156) and the clearance measured again. If
+the residue at XR 156 is not one of the small residues (G, A), it alone is truncated to
+G first, and if that does not open the fenestration, it is truncated to G together with
+each other residue truncated to A; otherwise every lining residue is truncated to A, one
+at a time. Those that open it at the gate are listed, widest opening first; when none
+does, ``complex``. It says what blocks the opening here, not that substituting that
+residue would open the real protein: side chains do not repack (the GPR and RS29
+openers, F to G at XR 156, whose AlphaFold 3 models stay shut, both list F at XR 208).
 """
 
 from __future__ import annotations
 
-import itertools
-import json
 from dataclasses import dataclass
-from pathlib import Path
 
 import gemmi
 import numpy as np
+from scipy import ndimage, sparse
+from scipy.sparse.csgraph import dijkstra
+from scipy.spatial import cKDTree
 
-from opsinfenster.dock.confs import ChainSpec
-from opsinfenster.dock.poses import read_sdf
-from opsinfenster.dock.prep import LYS_ATOMS
-from opsinfenster.io import RETINYL_LYSINE_NAMES
+from opsinfenster import route
+
+STEP = 0.01                     # A, the clearance scan
+BACKBONE = frozenset({"N", "CA", "C", "O", "OXT"})
 
 
 @dataclass(frozen=True)
-class Route:
-    """One reference antenna's path through the groove, sampled, in the XR frame."""
+class Frame:
+    """The plane of three CA atoms, as an orthonormal frame (module docstring)."""
 
-    name: str
-    points: np.ndarray        # (n, 3), only the part inside the fenestration window
+    centre: np.ndarray
+    x: np.ndarray
+    y: np.ndarray
+    t: np.ndarray
+    residues: tuple[str, ...]     # the query residues the CAs belong to, e.g. ("G153", ...)
+    spacing: tuple[float, ...] = ()   # A, CA distances first-third and second-third
+
+    def to_local(self, xyz: np.ndarray) -> np.ndarray:
+        return (np.asarray(xyz) - self.centre) @ np.column_stack([self.x, self.y, self.t])
+
+    def to_model(self, local: np.ndarray) -> np.ndarray:
+        return self.centre + np.asarray(local) @ np.vstack([self.x, self.y, self.t])
 
 
 @dataclass(frozen=True)
 class Fenestration:
-    bottleneck: float         # A, the widest probe that passes; negative means blocked
-    route: str | None         # the reference route it passed along
-    at: tuple[float, float, float] | None     # where the bottleneck sits, XR frame
-    per_route: dict[str, float]
-    blocked_by: str | None = None             # the residue that forms the bottleneck
+    clearance: float | None                    # A, widest probe through; None: none passes
+    at: tuple[float, float, float] | None      # narrowest point in the wall, model coords
+    offset: float | None                       # its offset along t, A from the CA plane
+    lining: str | None                         # the atom nearest that point
+    frame: Frame
+    open: bool | None = None                   # set by checks.assess against the gate
+    rimmed: bool | None = None                 # False: runs into the TM5 groove; assess
+                                               # keeps it for an open fenestration only
+    blockers: tuple[str, ...] | None = None    # set by checks.assess when shut
 
-    def is_open(self, min_bottleneck: float) -> bool:
-        return self.bottleneck >= min_bottleneck
-
-
-def frame_position(frame: gemmi.Structure, number: int, chain: str = "A",
-                   atom: str = "CA") -> np.ndarray:
-    """A numbered residue's atom in the frame -- the centre of the fenestration window."""
-    for res in frame[0][chain]:
-        if res.seqid.num == number:
-            at = res.find_atom(atom, "*")
-            if at is None:
-                break
-            return np.array([at.pos.x, at.pos.y, at.pos.z])
-    raise ValueError(f"the frame has no {atom} of residue {number} in chain {chain}")
+    def is_open(self, min_clearance: float) -> bool:
+        return self.clearance is not None and self.clearance >= min_clearance
 
 
-def routes(manifest: Path, spec: ChainSpec, centre: np.ndarray, window: float,
-           step: float) -> list[Route]:
-    """The reference antennas' main chains, resampled, cut to the fenestration window."""
-    manifest = Path(manifest)
-    out = []
-    for name, entry in json.loads(manifest.read_text())["references"].items():
-        if "duplicate_of" in entry:
-            continue
-        mol = read_sdf(manifest.parent / entry["ligand_sdf"])[0]
-        idx = spec.indices(mol)
-        if idx is None:
-            raise ValueError(f"{name}: the backbone SMARTS does not match the reference")
-        xyz = mol.GetConformer().GetPositions()[idx]
-        pts = []
-        for a, b in itertools.pairwise(xyz):
-            n = max(int(np.linalg.norm(b - a) / step), 1)
-            pts += [a + (b - a) * t / n for t in range(n)]
-        pts.append(xyz[-1])
-        pts = np.array(pts)
-        inside = pts[np.linalg.norm(pts - centre, axis=1) <= window]
-        if len(inside):
-            out.append(Route(name, inside))
-    if not out:
-        raise ValueError("no reference route passes through the fenestration window")
-    return out
+def frame_of(st: gemmi.Structure, chain: str, mapping: dict, positions) -> Frame:
+    """The CA frame of the query residues aligned to ``positions`` (XR numbers).
 
-
-def protein_atoms(st: gemmi.Structure, chain: str | None = None
-                  ) -> tuple[np.ndarray, np.ndarray, list[str]]:
-    """Heavy amino-acid atoms of the first model, with their van der Waals radii.
-
-    Retinal and every other heteroatom are left out on purpose -- see the module
-    docstring. A retinal lysine (``LYR``) is **not** an amino acid to the chemical
-    component table but is one here, contributing its lysine atoms only: otherwise a
-    structure that carries retinal merged into the lysine would lose that residue
-    altogether while one carrying free ``RET`` keeps its ``LYS``, and the two would not
-    be measured alike.
+    ``mapping`` is ``Alignment.mapping()``: XR number -> aligned query residue. Raises
+    ``KeyError`` naming the XR positions that have no aligned residue or no CA.
     """
-    if len(st) == 0:
-        raise ValueError("no amino-acid atoms to measure against: the structure is empty")
-    xyz, rad, label = [], [], []
-    for ch in st[0]:
-        if chain is not None and ch.name != chain:
+    res = {(r.seqid.num, r.seqid.icode): r for r in st[0][chain]}
+    ca, labels, missing = [], [], []
+    for p in positions:
+        q = mapping.get(int(p))
+        r = res.get((q.num, q.icode)) if q is not None else None
+        at = r.find_atom("CA", "*") if r is not None else None
+        if at is None:
+            missing.append(int(p))
             continue
-        for res in ch:
-            lyr = res.name in RETINYL_LYSINE_NAMES
-            info = gemmi.find_tabulated_residue(res.name)
-            if not lyr and (info is None or not info.is_amino_acid()):
-                continue
-            one = (info.one_letter_code.upper() if info and info.one_letter_code.strip()
-                   else res.name)
-            for at in res:
-                if at.element == gemmi.Element("H"):
-                    continue
-                if lyr and at.name not in LYS_ATOMS:        # the retinal half of LYR
-                    continue
-                xyz.append([at.pos.x, at.pos.y, at.pos.z])
-                rad.append(at.element.vdw_r)
-                label.append(f"{one}{res.seqid.num}.{at.name}")
-    if not xyz:
-        raise ValueError("no amino-acid atoms to measure against")
-    return np.array(xyz), np.array(rad), label
+        ca.append(np.array(at.pos.tolist()))
+        labels.append(q.label())
+    if missing:
+        raise KeyError(f"no CA aligned to XR {', '.join(map(str, missing))}")
+    a, b, c3 = ca
+    centre = (a + b + c3) / 3
+    n = np.cross(b - a, c3 - a)
+    n /= np.linalg.norm(n)
+    core = np.array([r.find_atom("CA", "*").pos.tolist() for r in st[0][chain]
+                     if r.find_atom("CA", "*") is not None]).mean(axis=0)
+    if (centre - core) @ n < 0:          # t points away from the TM core, to the lipid
+        n = -n
+    y = (b - a) - ((b - a) @ n) * n
+    y /= np.linalg.norm(y)
+    spacing = (float(np.linalg.norm(a - c3)), float(np.linalg.norm(b - c3)))
+    return Frame(centre, np.cross(y, n), y, n, tuple(labels), spacing)
 
 
-def measure(st: gemmi.Structure, routes: list[Route], chain: str | None = None
-            ) -> Fenestration:
-    """The query's bottleneck, and the residue that forms it.
+def _sides(lab: np.ndarray) -> set:
+    return (set(np.unique(lab[0])) | set(np.unique(lab[-1]))
+            | set(np.unique(lab[:, 0])) | set(np.unique(lab[:, -1])))
 
-    ``st`` must already be in the XR frame. ``blocked_by`` names the atom closest to the
-    narrowest point of the best route -- what a carotenoid would have to get past. On an
-    open groove it is simply the tightest contact, which is the same thing a bound
-    antenna makes; on a closed one it is what shut it, and that is often not the residue
-    at XR 156: a query can carry the glycine and still be blocked by a neighbour.
+
+class _Grid:
+    """Clearance on a box in the frame: x, y in [-half, half], t in [inner, outer]."""
+
+    def __init__(self, local_xyz, rad, cfg):
+        h = float(cfg["grid"])
+        half = float(cfg["half_width"])
+        self.inner, self.outer = float(cfg["inner"]), float(cfg["outer"])
+        ax = np.arange(-half, half + 1e-9, h)
+        tz = np.arange(self.inner, self.outer + 1e-9, h)
+        self.X, self.Y, self.T = np.meshgrid(ax, ax, tz, indexing="ij")
+        pts = np.stack([self.X, self.Y, self.T], axis=-1).reshape(-1, 3)
+        self.tree = cKDTree(local_xyz)
+        d, i = self.tree.query(pts, k=16)
+        self.C = np.min(d - rad[i], axis=1).reshape(self.X.shape)
+        self.w = int(round((float(cfg["wall"]) - self.inner) / h)) + 1   # layers to the wall
+        self.k = int(round((float(cfg["enclosed_to"]) - self.inner) / h))  # enclosed below
+        self.axial = np.hypot(self.X[..., :self.w], self.Y[..., :self.w]) <= float(cfg["near_axis"])
+
+    def passage(self, r: float) -> np.ndarray | None:
+        """The through-wall passage at probe ``r`` that also reaches the lipid, or None."""
+        lab, n = ndimage.label(self.C[..., :self.w] >= r)
+        if n == 0:
+            return None
+        ids = ((set(np.unique(lab[..., 0])) & set(np.unique(lab[..., -1]))
+                & set(np.unique(lab[self.axial]))) - _sides(lab[..., :self.k]) - {0})
+        if not ids:
+            return None
+        through = np.isin(lab, list(ids))
+        lab2, _ = ndimage.label(self.C[..., self.w - 1:] >= r)
+        out = (set(np.unique(lab2[..., 0][through[..., -1]]))
+               & set(np.unique(lab2[..., -1]))) - {0}
+        if not out:
+            return None
+        # keep only the passages whose outer face leads out
+        top = np.isin(lab2[..., 0], list(out)) & through[..., -1]
+        keep = set(np.unique(lab[..., -1][top])) - {0}
+        return np.isin(lab, list(keep))
+
+    def widest(self, lo: float) -> float | None:
+        """The widest probe that passes, scanned down in STEP; None below ``lo``."""
+        hi = float(self.C[..., :self.w][self.axial].max())
+        for i in range(int(np.floor(hi / STEP + 1e-9)), int(np.ceil(lo / STEP - 1e-9)) - 1, -1):
+            r = round(i * STEP, 2)
+            if self.passage(r) is not None:
+                return float(r)
+        return None
+
+    @staticmethod
+    def touches_sides(region: np.ndarray) -> bool:
+        return bool(region[0].any() or region[-1].any()
+                    or region[:, 0].any() or region[:, -1].any())
+
+    def tightest(self, region: np.ndarray, r: float) -> tuple[int, int, int]:
+        """The narrowest voxel on the roomiest path from the pocket face to the wall face."""
+        idx = -np.ones(region.shape, dtype=np.int64)
+        flat = np.flatnonzero(region)
+        idx.flat[flat] = np.arange(len(flat))
+        c = self.C[..., :self.w].ravel()[flat]
+        rows, cols, wts = [], [], []
+        for axis in range(3):
+            a = np.moveaxis(idx, axis, 0)
+            u, v = a[:-1].ravel(), a[1:].ravel()
+            k = (u >= 0) & (v >= 0)
+            u, v = u[k], v[k]
+            rows.append(u)
+            cols.append(v)
+            wts.append(1.0 / (np.minimum(c[u], c[v]) - r + 0.05))
+        g = sparse.coo_matrix((np.concatenate(wts), (np.concatenate(rows), np.concatenate(cols))),
+                              shape=(len(flat), len(flat))).tocsr()
+        src = idx[..., 0][region[..., 0]]
+        dst = idx[..., -1][region[..., -1]]
+        dist, pred, _ = dijkstra(g, directed=False, indices=src, min_only=True,
+                              return_predecessors=True)
+        end = dst[np.argmin(dist[dst])]
+        path = [end]
+        while pred[path[-1]] >= 0:
+            path.append(pred[path[-1]])
+        k = min(path, key=lambda j: c[j])
+        return np.unravel_index(flat[k], region.shape)
+
+
+def measure(st: gemmi.Structure, chain: str, mapping: dict, cfg: dict) -> Fenestration:
+    """The fenestration of the module docstring. ``cfg`` is the config's ``fenestration`` section."""
+    frame = frame_of(st, chain, mapping, cfg["positions"])
+    xyz, rad, label = route.protein_atoms(st, chain)
+    grid = _Grid(frame.to_local(xyz), rad, cfg)
+    r = grid.widest(float(cfg["min_probe"]))
+    if r is None:
+        return Fenestration(None, None, None, None, frame)
+    region = grid.passage(r)
+    v = grid.tightest(region, r)
+    local = np.array([grid.X[v], grid.Y[v], grid.T[v]])
+    _, j = grid.tree.query(local, k=16)
+    near = j[np.argmin(np.linalg.norm(frame.to_local(xyz[j]) - local, axis=1) - rad[j])]
+    at = tuple(float(u) for u in frame.to_model(local))
+    return Fenestration(r, at, float(local[2]), label[int(near)], frame,
+                        rimmed=not grid.touches_sides(region))
+
+
+def blockers(st: gemmi.Structure, chain: str, mapping: dict, cfg: dict,
+             min_clearance: float, small=("G", "A")) -> tuple[str, ...]:
+    """What shuts the fenestration in this structure (module docstring, **Blockers**).
+
+    ``cfg`` is the config's ``fenestration`` section, ``min_clearance`` the gate's threshold and
+    ``small`` the residues that leave XR 156 (the first of ``positions``) open. Returns
+    the blocking residues as "F204 (XR 208)", widest opening first, a pair as
+    "W151 (XR 156) + M155 (XR 160)", or ("complex",) when no truncation tried opens it.
     """
-    xyz, rad, label = protein_atoms(st, chain)
-    best, per = (-np.inf, None, None, None), {}
-    for route in routes:
-        d = np.linalg.norm(route.points[:, None, :] - xyz[None, :, :], axis=2) - rad[None, :]
-        clear = d.min(axis=1)
-        k = int(np.argmin(clear))
-        per[route.name] = float(clear[k])
-        if clear[k] > best[0]:
-            best = (float(clear[k]), route.name, tuple(float(x) for x in route.points[k]),
-                    label[int(np.argmin(d[k]))])
-    return Fenestration(best[0], best[1], best[2], per, best[3])
+    frame = frame_of(st, chain, mapping, cfg["positions"])
+    xyz, rad, label = route.protein_atoms(st, chain)
+    local = frame.to_local(xyz)
+    resid = np.array([s.split(".")[0] for s in label])
+    atom = np.array([s.split(".", 1)[1] for s in label])
+    side = ~np.isin(atom, list(BACKBONE))
+    beyond_cb = side & (atom != "CB")
+    xr = {f"{q.aa}{q.num}": p for p, q in mapping.items()}
+    name = {}
+    for rid in set(resid):
+        name[rid] = f"{rid} (XR {xr[rid]})" if rid in xr else rid
+
+    lateral = np.hypot(local[:, 0], local[:, 1])
+    lining = (side & (lateral <= float(cfg["blocker_reach"]))
+              & (local[:, 2] >= float(cfg["inner"]) - 1.0)
+              & (local[:, 2] <= float(cfg["outer"])))
+    cands = sorted(set(resid[lining]), key=lambda c: lateral[(resid == c) & side].min())
+
+    def opened(drop: np.ndarray) -> float | None:
+        keep = ~drop
+        r = _Grid(local[keep], rad[keep], cfg).widest(min_clearance)
+        return r if r is not None and r >= min_clearance else None
+
+    # Truncation deletes side-chain atoms and nothing else. Prolines are left alone
+    # (their side chain closes onto the backbone) except at XR 156, where any residue
+    # other than G or A is the first suspect; a residue with nothing past CB (G, A) has
+    # nothing to lose when truncated to A.
+    to_a = [c for c in cands if c[0] not in "PGA"]
+    pos156 = int(cfg["positions"][0])
+    at156 = next((c for c in cands if xr.get(c) == pos156), None)
+    found = []
+    if at156 is not None and at156[0] not in small:
+        g156 = (resid == at156) & side
+        r = opened(g156)
+        if r is not None:
+            found.append((r, name[at156]))
+        else:
+            for c in to_a:
+                if c == at156:
+                    continue
+                r = opened(g156 | ((resid == c) & beyond_cb))
+                if r is not None:
+                    found.append((r, f"{name[at156]} + {name[c]}"))
+    else:
+        for c in to_a:
+            r = opened((resid == c) & beyond_cb)
+            if r is not None:
+                found.append((r, name[c]))
+    if not found:
+        return ("complex",)
+    return tuple(n for _, n in sorted(found, key=lambda f: -f[0]))

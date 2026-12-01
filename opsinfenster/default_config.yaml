@@ -171,10 +171,12 @@ docking:
   # every core on the machine, so no call site should pass None (2026-11-26, user).
   cpu: null
 
-# Fenestration detection. A probe is traced along the
-# reference antennas' own routes through the groove, which are fixed in the XR frame,
-# and the bottleneck is the widest probe that still passes over the opening itself.
-fenestration:
+# The route bottleneck (opsinfenster/route.py), reported alongside the fenestration's
+# clearance. A probe is traced along the reference antennas' own routes through the
+# groove, which are fixed in the XR frame, and the bottleneck is the widest probe that
+# still passes over the opening itself. Until 2026-11-18 this was the fenestration
+# measure; this section was called `fenestration` until 2026-12-01.
+route:
   position: 156             # XR numbering (= BR 138): where the fenestration is
   window: 9.0               # A around that residue's CA -- the opening, not the groove
   step: 0.4                 # A, how finely each reference route is sampled
@@ -183,24 +185,6 @@ fenestration:
   # observed split (2026-11-11): of the 19 opener constructs the 7 that read open have
   # TM >= 0.908 and the 12 that do not have TM <= 0.852.
   flag_frame_tm: 0.85
-  # The second residue of the opening: **XR 160**, one helical turn along TM5 from the
-  # fenestration position. Reported as a check of its own and flagged when it is not
-  # what antenna binders carry; never a reason to skip docking (2026-11-12, user).
-  #
-  # Measured over the 70 structures of scripts/measure_fenestration.py plus the four
-  # closed PR crystals (2026-11-12). It separates the classes completely:
-  #   binders (21)               T x10, G x10, A x1  -- never M, never C
-  #   openers + wild types (38)  M x32, C x6         -- never T, G or A
-  #   closed PR crystals (4)     M x3, C x1
-  # It is also what stops the openers that fail: checks.tsv names it as the bottleneck
-  # residue in 7 of the 9 PR openers that stay shut, and in three of those (ABL4, APR,
-  # Med12) it was already the bottleneck before the 156 substitution.
-  #
-  # T and G are both compatible because the split is by family: XR-family binders carry
-  # T (SrXR, Kin4B8, psXR, GR, NM-R3, ActR-13023; AAP5-XR has A) and every PR antenna
-  # binder carries G (NM-R1, KR1, EinA29G6, TsPR; HeimdallR1 too).
-  turn_position: 160
-  turn_binder_residues: [T, G, A]
   # A, CA RMSD to the XR frame over TM5 and TM6 pooled, as superposed. Above this the
   # two helices that form the fenestration are not where the frame puts them, so the
   # bottleneck (routes fixed in the frame) and the orientation call (reference ligands
@@ -224,37 +208,38 @@ fenestration:
   # structure measured up there is closed -- which is what the flag says.
   flag_tm56_rmsd: 2.6
 
-# The antenna fenestration as a channel through the TM5-TM6 wall, measured in the
-# query's own frame (opsinfenster/channel.py, 2026-11-18). The plane of the CAs at
-# XR 156/160/204, offsets along its normal towards the lipid; a channel must cross the
-# slab inner..wall near the axis, enclosed by protein below enclosed_to, then reach
-# `outer` in the lipid by any route. Its radius is the widest probe that makes it,
-# scanned in 0.01 A steps.
+# The antenna fenestration: its clearance through the TM5-TM6 wall, measured in the
+# query's own frame (opsinfenster/fenestration.py, 2026-11-18; this section was called
+# `channel` until 2026-12-01). The plane of the CAs at XR 156/160/204, offsets along its
+# normal towards the lipid; a probe passes when it crosses the slab inner..wall near the
+# axis, enclosed by protein below enclosed_to, then reaches `outer` in the lipid by any
+# route. The clearance is the widest probe that passes, scanned in 0.01 A steps; the
+# fenestration is open when it reaches gate.min_clearance.
 #
 # Measured on the 66 structures of fenestration_calibration.tsv
 # (scripts/measure_fenestration.py, 2026-12-01):
-#   binders (21)   all have a channel, 1.80-2.25 A, all enclosed through the wall
-#   closed (25)    12 have none; the other 13 reach 0.52-1.30 A (Kin4B8 G153F 1.30,
+#   binders (21)   1.80-2.25 A, all rimmed through the wall
+#   closed (25)    12 pass no probe; the other 13 0.52-1.30 A (Kin4B8 G153F 1.30,
 #                  HsHR 1.28, NpHR 1.22, ASR 1.21, the rest under 1.0)
-#   openers (19)   17 have one, 1.52-1.96; GPR F152G and RS29 F153G none (both
+#   openers (19)   17 pass one, 1.52-1.96; GPR F152G and RS29 F153G none (both
 #                  blocked by F at XR 208)
 #   DeNaR          1.88 (unknown)
 # Up to 2026-12-01 enclosure was required through the whole wall, and the scan ran in
 # 0.05 A steps. That gate split the calibration set the same way, but read wide
-# openings as no channel: where the TM5 face is flat (G at XR 156, 160, 164) the
+# openings as shut: where the TM5 face is flat (G at XR 156, 160, 164) the
 # opening meets the lipid groove in the outer part of the wall and reached the box
 # sides there (38 of 13,207 AlphaFold 3 PR-XR models, route bottlenecks up to 2.5 A).
 # With enclosure only below enclosed_to, 33 of those 38 open, the split above does not
 # move for enclosed_to 0.5-1.5 or wall 2.0-3.5, and models whose passage reaches the
 # box sides already at the pocket face (broken frames) stay shut.
-channel:
+fenestration:
   positions: [156, 160, 204]  # XR numbering: the CAs that define the plane
   inner: -0.5                 # A, the pocket face of the wall
   wall: 2.5                   # A, the lipid face of the wall: the passage must reach it
   enclosed_to: 1.0            # A; below it the passage must not reach the box sides,
-                              # above it it may meet the lipid sideways (a wide opening)
-  outer: 6.0                  # A, a plane out in the lipid the channel must reach
-  near_axis: 3.0              # A, the channel passes this close to the axis in the wall
+                              # above it it may run into the groove along TM5
+  outer: 6.0                  # A, a plane out in the lipid the passage must reach
+  near_axis: 3.0              # A, the passage runs this close to the axis in the wall
   half_width: 10.0            # A, the box around the axis; reaching its sides = not enclosed
   grid: 0.25                  # A, voxel size
   min_probe: -1.0             # A, the smallest probe scanned before calling it shut
@@ -263,14 +248,32 @@ channel:
   # models under 8.8 (2026-12-01). A flag, not a gate condition.
   frame_spacing: [6.5, 9.0]
   # A; residues with a side-chain atom this close to the axis (and within the box
-  # depth) are the ones truncated when looking for what blocks a shut channel.
+  # depth) are the ones truncated when looking for what blocks a shut fenestration.
   blocker_reach: 7.0
+  # The second residue of the opening: **XR 160**, one helical turn along TM5 from the
+  # fenestration position. Reported as a check of its own and flagged when it is not
+  # what antenna binders carry; never a reason to skip docking (2026-11-12, user).
+  #
+  # Measured over the 70 structures of scripts/measure_fenestration.py plus the four
+  # closed PR crystals (2026-11-12). It separates the classes completely:
+  #   binders (21)               T x10, G x10, A x1  -- never M, never C
+  #   openers + wild types (38)  M x32, C x6         -- never T, G or A
+  #   closed PR crystals (4)     M x3, C x1
+  # It is also what stops the openers that fail: checks.tsv named it as the route
+  # bottleneck residue in 7 of the 9 PR openers that stay shut, and in three of those
+  # (ABL4, APR, Med12) it was already the bottleneck before the 156 substitution.
+  #
+  # T and G are both compatible because the split is by family: XR-family binders carry
+  # T (SrXR, Kin4B8, psXR, GR, NM-R3, ActR-13023; AAP5-XR has A) and every PR antenna
+  # binder carries G (NM-R1, KR1, EinA29G6, TsPR; HeimdallR1 too).
+  turn_position: 160
+  turn_binder_residues: [T, G, A]
 
 # The shape of the fenestration (opsinfenster/section.py): its
-# cross-section in the plane of the channel's CAs, for the exploratory map. Settled
+# cross-section in the plane of the fenestration's CAs, for the exploratory map. Settled
 # 2026-11-19 on the AlphaFold 3 best models of the binders and the test query set.
 section:
-  positions: [156, 160, 204]  # XR numbering: the same CA frame as the channel
+  positions: [156, 160, 204]  # XR numbering: the same CA frame as the fenestration
   probe: 1.2                  # A; at 1.4 some waists pinch shut, larger misses the upper lobe
   grid: 0.15                  # A, pixel size of the plane
   half_width: 8.0             # A, the square around the axis
@@ -307,13 +310,13 @@ candidate:
 # Docking gate: only these three skip docking.
 gate:
   require_fenestration: true
-  # Which measure decides "no fenestration": `channel` (opsinfenster/channel.py, in
-  # the query's own frame) or `route` (opsinfenster/fenestration.py, along the
-  # reference antennas' routes in the XR frame). Both are reported either way.
-  fenestration_measure: channel
-  # A, the narrowest channel that counts. Binders 1.80-2.25, closed <= 1.30
+  # Which measure decides "no fenestration": `clearance` (opsinfenster/fenestration.py,
+  # in the query's own frame) or `route` (opsinfenster/route.py, along the reference
+  # antennas' routes in the XR frame). Both are reported either way.
+  fenestration_measure: clearance
+  # A, the smallest clearance that counts as open. Binders 1.80-2.25, closed <= 1.30
   # (2026-11-18, above); 1.55 is the middle of that gap. Section 7 calibrates it.
-  min_channel_radius: 1.55
+  min_clearance: 1.55
   # A, the smallest bottleneck that counts as fenestrated. Measured 2026-11-11 on
   # every bundled structure whose answer is known (scripts/measure_fenestration.py):
   # the nine crystal complexes holding an antenna give 1.59-2.41, AlphaFold 3 models
@@ -353,9 +356,9 @@ snapshot:
   # origin): a rotation, not a mirror image.
   outside: down
   yardstick: true           # draw the frame's salinixanthin in the face view
-  # Draw the bottleneck as the probe that measured it: a sphere of that radius at its
+  # Draw the narrowest point as the probe that measured it: a sphere of that radius at its
   # point (0.4 A when shut), green at or above the gate's threshold, red below. The
-  # measure is the gate's (gate.fenestration_measure); no channel, no marker.
+  # measure is the gate's (gate.fenestration_measure); no passage, no marker.
   marker: true
 
 # External programs. null means: discover (see `opsinfenster doctor`).

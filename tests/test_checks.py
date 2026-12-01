@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from conftest import AF3_REFS, make_unk_model, needs_file, needs_usalign, usalign_exe
 
-from opsinfenster import checks, fenestration, io, resources
+from opsinfenster import checks, io, resources, route
 from opsinfenster.dock import confs, prep
 
 AF3 = "af3_opsinfenster_refs"
@@ -25,11 +25,11 @@ def frame_st(frame):
 
 @pytest.fixture(scope="session")
 def routes(frame, frame_st, cfg):
-    fen = cfg["fenestration"]
-    centre = fenestration.frame_position(frame_st, int(fen["position"]))
-    return fenestration.routes(frame / "manifest.json",
-                               confs.ChainSpec.from_config(cfg), centre,
-                               float(fen["window"]), float(fen["step"]))
+    rt = cfg["route"]
+    centre = route.frame_position(frame_st, int(rt["position"]))
+    return route.routes(frame / "manifest.json",
+                        confs.ChainSpec.from_config(cfg), centre,
+                        float(rt["window"]), float(rt["step"]))
 
 
 def test_the_spans_are_seven_and_hold_the_landmarks(spans):
@@ -39,11 +39,11 @@ def test_the_spans_are_seven_and_hold_the_landmarks(spans):
 
 
 def test_every_route_stays_inside_the_fenestration_window(routes, frame_st, cfg):
-    centre = fenestration.frame_position(frame_st, int(cfg["fenestration"]["position"]))
+    centre = route.frame_position(frame_st, int(cfg["route"]["position"]))
     assert len(routes) == 8
     for r in routes:
         assert len(r.points) > 5
-        assert np.linalg.norm(r.points - centre, axis=1).max() <= cfg["fenestration"]["window"]
+        assert np.linalg.norm(r.points - centre, axis=1).max() <= cfg["route"]["window"]
 
 
 def test_a_retinal_lysine_contributes_its_lysine_and_not_its_retinal():
@@ -54,7 +54,7 @@ def test_a_retinal_lysine_contributes_its_lysine_and_not_its_retinal():
     kept = {at.name for at in lyr[0] if at.name in prep.LYS_ATOMS}
     assert "NZ" in kept and len(kept) < len(lyr[0])
 
-    xyz, _, label = fenestration.protein_atoms(st)
+    xyz, _, label = route.protein_atoms(st)
     heavy = sum(1 for ch in st[0] for res in ch for at in res
                 if at.element != gemmi.Element("H")
                 and (res.name == "LYR" or (gemmi.find_tabulated_residue(res.name)
@@ -72,7 +72,7 @@ def test_a_complex_is_not_closed_by_its_own_groove(frame, routes):
     """The reference proteins are the open end of the scale, every one of them."""
     for pdb in sorted(frame.glob("*_protein.pdb")):
         st = io.read_structure(pdb)
-        assert fenestration.measure(st, routes).bottleneck > 1.0, pdb.name
+        assert route.measure(st, routes).bottleneck > 1.0, pdb.name
 
 
 @needs_usalign
@@ -80,7 +80,7 @@ def test_the_blocking_residue_is_named(frame_st, routes, tmp_path):
     """Bacteriorhodopsin is shut by the tryptophan at the fenestration position."""
     rec, aln = prep.prepare(resources.af3_models(AF3)["HsBR"], tmp_path / "br.pdb",
                             frame_st, usalign_exe(), keep_retinal=True)
-    f = fenestration.measure(io.read_structure(rec.path), routes, rec.chain)
+    f = route.measure(io.read_structure(rec.path), routes, rec.chain)
     assert f.bottleneck < 0
     # XR 156 maps to W151 in HsBR (the checks read it off the same alignment)
     assert f.blocked_by is not None
@@ -98,7 +98,7 @@ def test_a_binder_is_open_and_bacteriorhodopsin_is_closed(frame, frame_st, route
         rec, aln = prep.prepare(path, tmp_path / f"{name}.pdb", frame_st, usalign_exe(),
                                 keep_retinal=True)
         st = io.read_structure(rec.path)
-        out[name] = (fenestration.measure(st, routes, rec.chain), aln, rec)
+        out[name] = (route.measure(st, routes, rec.chain), aln, rec)
     assert out["Kin4B8"][0].bottleneck >= cfg["gate"]["min_bottleneck"]
     assert out["HsBR"][0].bottleneck < 0
     assert out["Kin4B8"][0].route in {r.name for r in routes}
@@ -116,15 +116,16 @@ def test_checks_read_the_fenestration_residue_and_the_lysine(frame, frame_st, ro
     assert c.retinal_lysine == "K233"
     assert c.completeness["TM5"] == 1.0 and c.completeness["TM6"] == 1.0
     assert c.gate.passed and c.gate.why() == "passed"
-    assert c.tm56_rmsd < cfg["fenestration"]["flag_tm56_rmsd"]
+    assert c.tm56_rmsd < cfg["route"]["flag_tm56_rmsd"]
     assert set(c.helix_rmsd) == set(spans)
     assert "query" in c.row() and c.row()["gate_passed"] is True
-    assert c.channel is not None and c.channel.frame.residues[:2] == ("G153", "T157")
-    assert c.row()["channel_radius"] == pytest.approx(2.00, abs=0.05)
-    assert c.row()["channel_plane"].startswith("G153,T157,")
+    assert c.fenestration is not None and c.fenestration.frame.residues[:2] == ("G153", "T157")
+    assert c.row()["fenestration"] == "open"
+    assert c.row()["fenestration_clearance"] == pytest.approx(2.00, abs=0.05)
+    assert c.row()["fenestration_plane"].startswith("G153,T157,")
     assert c.row()["rmsd[TM5]"] == pytest.approx(c.helix_rmsd["TM5"], abs=0.005)
     # open: nothing to name as blocking, and the frame is an ordinary one
-    assert c.row()["channel_blockers"] is None and c.row()["channel_enclosed"] is True
+    assert c.row()["fenestration_blockers"] is None and c.row()["fenestration_rimmed"] is True
     assert not any("distorted" in f for f in c.flags)
 
 
@@ -146,34 +147,38 @@ class _Remapped:
 @needs_usalign
 def test_a_distorted_frame_is_flagged(frame, frame_st, routes, spans, cfg, tmp_path):
     """XR 204 aligned ten residues off (as in a broken model): the CA spacing of the
-    channel's frame leaves the calibrated range and says so."""
+    fenestration's frame leaves the calibrated range and says so."""
     rec, aln = prep.prepare(frame / "8I2Z_A_protein.pdb", tmp_path / "k.pdb", frame_st,
                             usalign_exe(), keep_retinal=True)
     c = checks.assess("Kin4B8", io.read_structure(rec.path), rec.chain,
                       _Remapped(aln, 204, (214, 213, 215, 212, 194)), rec.retinal_in, frame_st, routes, spans, cfg)
-    assert max(c.channel.frame.spacing) > cfg["channel"]["frame_spacing"][1]
-    assert any(f.startswith("the channel's frame is distorted") for f in c.flags), c.flags
+    assert max(c.fenestration.frame.spacing) > cfg["fenestration"]["frame_spacing"][1]
+    assert any(f.startswith("the fenestration's frame is distorted") for f in c.flags), c.flags
 
 
 @needs_usalign
-def test_a_shut_channel_names_its_blocker(frame_st, routes, spans, cfg, tmp_path):
+def test_a_shut_fenestration_names_its_blocker(frame_st, routes, spans, cfg, tmp_path):
     rec, aln = prep.prepare(resources.af3_models(AF3)["HsBR"], tmp_path / "br.pdb",
                             frame_st, usalign_exe(), keep_retinal=True)
     c = checks.assess("HsBR", io.read_structure(rec.path), rec.chain, aln,
                       rec.retinal_in, frame_st, routes, spans, cfg)
     assert not c.gate.passed
-    assert c.row()["channel_blockers"] == "W151 (XR 156)"
+    row = c.row()
+    assert row["fenestration"] == "shut"
+    assert row["fenestration_blockers"] == "W151 (XR 156)"
+    # whether a shut fenestration is rimmed is not reported
+    assert row["fenestration_rimmed"] is None
 
 
 def _fen(b):
-    return fenestration.Fenestration(b, "8I2Z.A", (0.0, 0.0, 0.0), {"8I2Z.A": b})
+    return route.Bottleneck(b, "8I2Z.A", (0.0, 0.0, 0.0), {"8I2Z.A": b})
 
 
 FULL = {f"TM{i}": 1.0 for i in range(1, 8)}
 
 
 def _route_gate(cfg):
-    """The gate reading the route bottleneck; the channel has tests of its own."""
+    """The gate reading the route bottleneck; the fenestration's clearance has tests of its own."""
     return {**cfg["gate"], "fenestration_measure": "route"}
 
 
@@ -252,9 +257,9 @@ def test_the_binders_clear_the_bottleneck_cutoff(cfg):
     d = pd.read_csv(resources.data_path("fenestration_calibration.tsv"), sep="\t")
     binders = d[d.label == "binder"]
     assert len(binders) == 21
-    assert (binders.bottleneck >= cfg["gate"]["min_bottleneck"]).all()
+    assert (binders.route_bottleneck >= cfg["gate"]["min_bottleneck"]).all()
     closed = d[d.label == "closed"]
-    assert (closed.bottleneck < cfg["gate"]["min_bottleneck"]).all()
+    assert (closed.route_bottleneck < cfg["gate"]["min_bottleneck"]).all()
 
 
 def test_the_gate_can_be_turned_off(cfg):
@@ -294,7 +299,7 @@ def test_tm_completeness_counts_the_xr_span(spans):
 
 def test_protein_atoms_needs_something_to_measure():
     with pytest.raises(ValueError, match="no amino-acid atoms"):
-        fenestration.protein_atoms(gemmi.Structure())
+        route.protein_atoms(gemmi.Structure())
 
 
 def test_query_names_use_the_directory_for_alphafold_models():

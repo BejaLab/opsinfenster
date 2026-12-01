@@ -88,15 +88,15 @@ def build(checks_dir: Path, out: Path, min_bottleneck: float) -> None:
             cmd.color("grey50", obj)
             groups["wt"].append(obj)
         else:
-            cmd.color(OPEN_COLOUR if row.bottleneck >= min_bottleneck else SHUT_COLOUR, obj)
+            cmd.color(OPEN_COLOUR if row.route_bottleneck >= min_bottleneck else SHUT_COLOUR, obj)
             groups[f"openers_{fam}"].append(obj)
 
         # the fenestration position, and whatever actually blocks the route
         shown = []
         if pd.notna(row.xr156_query_number):
             shown.append(f"resi {int(row.xr156_query_number)}")
-        if isinstance(row.bottleneck_residue, str):          # e.g. "M157.SD"
-            resi = "".join(c for c in row.bottleneck_residue.split(".")[0] if c.isdigit())
+        if isinstance(row.route_residue, str):          # e.g. "M157.SD"
+            resi = "".join(c for c in row.route_residue.split(".")[0] if c.isdigit())
             if resi:
                 shown.append(f"resi {resi}")
         if shown:

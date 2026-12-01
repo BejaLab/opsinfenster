@@ -27,11 +27,16 @@ def test_user_override_merges(tmp_path):
     ({"docking": {"num_modes": 0}}, "num_modes"),
     ({"ligands": {"X": "abc"}}, "PubChem CID"),
     ({"backbone": {"core_atoms": ["C99"]}}, "core_atoms not in"),
-    ({"channel": {"enclosed_to": 3.0}}, "inner < enclosed_to <= wall"),
-    ({"channel": {"enclosed_to": -0.5}}, "inner < enclosed_to <= wall"),
-    ({"channel": {"frame_spacing": [9.0, 6.5]}}, "frame_spacing"),
-    ({"channel": {"frame_spacing": [7.0]}}, "frame_spacing"),
-    ({"channel": {"blocker_reach": 0}}, "channel.blocker_reach must be > 0"),
+    ({"fenestration": {"enclosed_to": 3.0}}, "inner < enclosed_to <= wall"),
+    ({"fenestration": {"enclosed_to": -0.5}}, "inner < enclosed_to <= wall"),
+    ({"fenestration": {"frame_spacing": [9.0, 6.5]}}, "frame_spacing"),
+    ({"fenestration": {"frame_spacing": [7.0]}}, "frame_spacing"),
+    ({"fenestration": {"blocker_reach": 0}}, "fenestration.blocker_reach must be > 0"),
+    # a config written before the renaming of 2026-12-01 is told where its keys went
+    ({"channel": {"wall": 2.5}}, "unknown config key 'channel' (renamed 'fenestration'"),
+    ({"gate": {"min_channel_radius": 1.5}}, "renamed 'gate.min_clearance'"),
+    ({"fenestration": {"window": 9.0}}, "renamed 'route.window'"),
+    ({"gate": {"fenestration_measure": "channel"}}, "'channel' was renamed 'clearance'"),
 ])
 def test_bad_overrides_rejected(tmp_path, override, msg):
     p = tmp_path / "c.yaml"
