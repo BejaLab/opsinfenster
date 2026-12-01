@@ -77,6 +77,23 @@ def test_outside_up_is_a_half_turn_not_a_mirror(cfg, data):
         assert np.linalg.det(rot) == pytest.approx(1.0)
 
 
+def test_the_whole_frame_protein_is_in_the_picture(cfg, data):
+    """`centre: protein` moves each image within its own plane to the frame protein, and
+    the field holds all of it; the section cut (depth along `look`) does not move."""
+    xyz = snapshot._frame_protein(data)
+    near = {**cfg, "snapshot": {**cfg["snapshot"], "centre": "opening"}}
+    at_opening = snapshot.cameras(data, near)
+    for k, cam in snapshot.cameras(data, cfg).items():
+        look, up = np.asarray(cam.look), np.asarray(cam.up)
+        x = np.cross(up, -look)
+        rel = xyz - np.asarray(cam.centre)
+        half = cam.field / 2
+        assert np.abs(rel @ x).max() < half and np.abs(rel @ up).max() < half, k
+        shift = np.asarray(cam.centre) - np.asarray(at_opening[k].centre)
+        assert shift @ look == pytest.approx(0, abs=1e-9)
+        assert np.linalg.norm(shift) > 1.0                  # it did move
+
+
 def test_config_rejects_a_bad_outside(tmp_path):
     c = tmp_path / "c.yaml"
     c.write_text("snapshot: {outside: sideways}\n")
@@ -93,25 +110,23 @@ def test_section_depth(cfg, data):
     assert snapshot.cut_at(cam, 2.5).front == -2.5
 
 
-def test_marker_floors_a_shut_groove():
-    fen = NS(at=(0.0, 0.0, 0.0), bottleneck=-0.6)
-    m = snapshot.Marker.of(fen, 1.0)
-    assert m.radius == snapshot.MARKER_MIN and m.open is False
-    m = snapshot.Marker.of(NS(at=(0.0, 0.0, 0.0), bottleneck=1.7), 1.0)
-    assert m.radius == 1.7 and m.open is True
-    assert snapshot.Marker.of(None, 1.0) is None
-
-
-def test_the_marker_follows_the_gates_measure(cfg):
+def test_the_cut_follows_the_gates_measure(cfg):
     rt = NS(at=(1.0, 1.0, 1.0), bottleneck=-0.6)
-    wide = NS(clearance=1.9, at=(0.0, 0.0, 0.0), is_open=lambda need: 1.9 >= need)
-    m = snapshot.Marker.for_checks(NS(route=rt, fenestration=wide), cfg)
-    assert m.at == (0.0, 0.0, 0.0) and m.open is True
-    none = NS(clearance=None, at=None, is_open=lambda need: False)
-    assert snapshot.Marker.for_checks(NS(route=rt, fenestration=none), cfg) is None
+    wide = NS(clearance=1.9, at=(0.0, 0.0, 0.0))
+    assert snapshot.cut_point(NS(route=rt, fenestration=wide), cfg) == (0.0, 0.0, 0.0)
+    # no probe passes the wall: no point, and the cut falls back to the centre
+    none = NS(clearance=None, at=None)
+    assert snapshot.cut_point(NS(route=rt, fenestration=none), cfg) is None
+    assert snapshot.cut_point(None, cfg) is None
     by_route = {**cfg, "gate": {**cfg["gate"], "fenestration_measure": "route"}}
-    m = snapshot.Marker.for_checks(NS(route=rt, fenestration=wide), by_route)
-    assert m.at == (1.0, 1.0, 1.0) and m.open is False
+    assert snapshot.cut_point(NS(route=rt, fenestration=wide), by_route) == (1.0, 1.0, 1.0)
+
+
+def test_the_marker_key_is_gone(tmp_path):
+    c = tmp_path / "c.yaml"
+    c.write_text("snapshot: {marker: true}\n")
+    with pytest.raises(config.ConfigError, match="no longer draw a sphere"):
+        config.load(c)
 
 
 def test_config_rejects_a_bad_section_plane(tmp_path):
@@ -125,7 +140,8 @@ def test_config_rejects_a_bad_section_plane(tmp_path):
 
 @needs_pymol
 def test_render_the_frame_itself(cfg, data, frame, tmp_path):
-    """3DDL is the frame: no superposition, an open groove, a green marker in both views."""
+    """3DDL is the frame: no superposition, an open groove, cut at its narrowest point;
+    the antenna in the face view, and with `without_antenna` a copy without it."""
     from PIL import Image
 
     pdb = frame / "3DDL_A_protein.pdb"
@@ -136,16 +152,22 @@ def test_render_the_frame_itself(cfg, data, frame, tmp_path):
     fen = fenestration.measure(st, st[0][0].name, ident, cfg["fenestration"])
     assert fen.is_open(cfg["gate"]["min_clearance"])
     q = NS(name="3DDL", receptor=NS(path=pdb), checks=NS(route=rt, fenestration=fen))
-    small = {**cfg, "snapshot": {**cfg["snapshot"], "size": 120}}
+    small = {**cfg, "snapshot": {**cfg["snapshot"], "size": 200, "without_antenna": True}}
     written = snapshot.snapshot_queries([q], data, small, tmp_path, lambda _: None)
-    assert sorted(p.name for p in written) == ["3DDL_face.png", "3DDL_section.png"]
+    assert sorted(p.name for p in written) == [
+        "3DDL_face.png", "3DDL_face_noantenna.png", "3DDL_section.png"]
+    ims = {}
     for p in written:
-        im = np.asarray(Image.open(p).convert("RGB")).astype(int)
-        assert im.shape[:2] == (120, 120)
-        green = (im[..., 1] > 150) & (im[..., 0] < 100) & (im[..., 2] < 100)
-        assert green.sum() > 5, f"{p.name}: no bottleneck marker visible"
+        ims[p.name] = np.asarray(Image.open(p).convert("RGB")).astype(int)
+        assert ims[p.name].shape[:2] == (200, 200)
+    # an opaque surface (the default) has no cartoon inside it
+    from pymol import cmd
+    assert cmd.count_atoms("query and rep cartoon") == 0
+    # the same picture but for the antenna
+    differ = np.abs(ims["3DDL_face.png"] - ims["3DDL_face_noantenna.png"]).sum(axis=2) > 30
+    assert 20 < differ.sum() < 0.1 * differ.size
     rec = json.loads((tmp_path / "snapshots" / "views.json").read_text())
-    assert rec["px_per_A"]["face"] == pytest.approx(120 / cfg["snapshot"]["field"])
+    assert rec["px_per_A"]["face"] == pytest.approx(200 / cfg["snapshot"]["field"])
     assert rec["section_plane_A_past_centre"]["3DDL"] == pytest.approx(
         snapshot.section_depth(snapshot.cameras(data, cfg)["section"], "bottleneck",
                                fen.at), abs=0.01)

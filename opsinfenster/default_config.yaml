@@ -333,21 +333,33 @@ gate:
 
 # Fenestration snapshots. Two fixed
 # cameras in the XR frame, derived from bundled frame data only, so every query is
-# pictured the same way: `face` from the lipid side across the antenna path, `section`
-# down the antenna axis with the protein cut at the opening. Surface coloured by
-# hydrophobicity (Eisenberg). Written by `check` and `run` when PyMOL is available.
+# pictured the same way, at the same scale and position: `face` from the lipid side
+# across the antenna path, `section` down the antenna axis with the protein cut at the
+# opening. The whole protein: an opaque surface coloured by hydrophobicity
+# (Eisenberg) and the retinal as sticks (green carbons), seen where the section cuts.
+# Written by `check` and `run` when PyMOL is available.
 snapshot:
   enabled: true
   size: 900                 # px, square
-  field: 32.0               # A over the image height, the same in both views
+  # A over the image height, the same in both views and for every query. The frame
+  # protein spans about 66 A by 34 A in the face view and 62 A by 41 A in the section
+  # (2026-12-01); 80 leaves a margin for longer loops and termini. 32 is the close-up
+  # of the opening used until then (with `centre: opening`).
+  field: 80.0
+  # What the image is centred on: `protein`, the middle of the frame protein's outline
+  # in each view, or `opening`, the fenestration window itself. Only the position
+  # within the image plane moves; the section cut is the same either way.
+  centre: protein
   face_front: 40.0          # A before the window centre: the camera is outside
-  face_back: 40.0           # A behind it: nothing of the protein is clipped away
+  face_back: 50.0           # A behind it: nothing of the protein is clipped away
   # Where the section cuts: `bottleneck` puts the plane through the query's own
-  # bottleneck point (the window spans only ~+/-2.7 A along the antenna axis and the
-  # bottleneck sits near either end); a number fixes it at that many A past the
-  # window centre for every query.
+  # narrowest point, of the measure the gate reads (the window spans only ~+/-2.7 A
+  # along the antenna axis and the narrowest point sits near either end); a number
+  # fixes it at that many A past the window centre for every query.
   section_plane: bottleneck
-  section_depth: 25.0       # A of protein drawn beyond the section plane
+  section_depth: 45.0       # A of protein drawn beyond the section plane: all of it
+  # 0 opaque .. 1 invisible. Above 0 a light grey cartoon is drawn inside the surface.
+  surface_transparency: 0.0
   # Which way the membrane is drawn in both views and in the outline plots (the
   # per-structure panels and the PC insets of the shape map). `down` has the outside
   # (extracellular side) at the bottom, cytoplasm up: the outlines' own orientation,
@@ -356,10 +368,9 @@ snapshot:
   # origin): a rotation, not a mirror image.
   outside: down
   yardstick: true           # draw the frame's salinixanthin in the face view
-  # Draw the narrowest point as the probe that measured it: a sphere of that radius at its
-  # point (0.4 A when shut), green at or above the gate's threshold, red below. The
-  # measure is the gate's (gate.fenestration_measure); no passage, no marker.
-  marker: true
+  # Also write the face view without it, as <query>_face_noantenna.png
+  # (`--without-antenna` on `check` and `run`).
+  without_antenna: false
 
 # External programs. null means: discover (see `opsinfenster doctor`).
 tools:

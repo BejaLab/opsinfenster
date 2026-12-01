@@ -37,6 +37,8 @@ def test_user_override_merges(tmp_path):
     ({"gate": {"min_channel_radius": 1.5}}, "renamed 'gate.min_clearance'"),
     ({"fenestration": {"window": 9.0}}, "renamed 'route.window'"),
     ({"gate": {"fenestration_measure": "channel"}}, "'channel' was renamed 'clearance'"),
+    ({"snapshot": {"centre": "middle"}}, "snapshot.centre must be"),
+    ({"snapshot": {"surface_transparency": 1.0}}, "surface_transparency"),
 ])
 def test_bad_overrides_rejected(tmp_path, override, msg):
     p = tmp_path / "c.yaml"

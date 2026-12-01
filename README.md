@@ -99,7 +99,7 @@ another ~3–6 min per carotenoid, once per run. Use `-L` while exploring.
 | file | one row per | holds |
 |---|---|---|
 | `checks.tsv` | query | chain, TM-score and RMSD to the frame, retinal, per-TM completeness and CA RMSD, the fenestration (`open` or `shut`; its clearance, where it is narrowest and the atom there, for an open one whether it keeps a protein rim, for a shut one the residues that block it; the plane residues), the route bottleneck and its residue, XR 156, XR 160, the retinal lysine, the gate decision, flags |
-| `snapshots/<query>_face.png`, `_section.png` | query | the fenestration from the lipid side and in cross-section through the bottleneck, same camera and scale for every query; `views.json` holds the cameras and each section's cut depth |
+| `snapshots/<query>_face.png`, `_section.png` | query | the whole protein from the lipid side, with the frame's antenna drawn as a yardstick, and in cross-section through the fenestration's narrowest point: opaque hydrophobicity-coloured surface, with the retinal (sticks) showing where the section cuts (a cartoon too when `snapshot.surface_transparency` is above 0); same camera and scale for every query; `views.json` holds the cameras and each section's cut depth. `--without-antenna` also writes `<query>_face_noantenna.png` |
 | `calls.tsv` | query | whether it was docked and why not, the plausible classes, the leader, the margin, whether they are separated, the fenestration and its clearance, the route bottleneck |
 | `classes.tsv` | query × orientation class | pose count, best affinity and RMSD, which reference it matched, the gap to the leader |
 | `poses.tsv.gz` | pose | every pose with its class assignment and distances to every reference |

@@ -29,14 +29,20 @@ ChainOpt = Annotated[str | None, typer.Option(
 ResumeOpt = Annotated[bool, typer.Option(
     "--resume", help="Reuse the conformers and docked poses already in OUT. Refused if "
                      "OUT was built with other parameters.")]
+NoAntennaOpt = Annotated[bool, typer.Option(
+    "--without-antenna", help="Also write the face snapshot without the transplanted "
+                              "antenna, as <query>_face_noantenna.png.")]
 
 
-def _load_config(path: Path | None) -> dict:
+def _load_config(path: Path | None, without_antenna: bool = False) -> dict:
     try:
-        return cfgmod.load(path)
+        cfg = cfgmod.load(path)
     except cfgmod.ConfigError as exc:
         typer.secho(f"config error: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(2) from exc
+    if without_antenna:
+        cfg["snapshot"]["without_antenna"] = True
+    return cfg
 
 
 def _not_yet(command: str, what: str) -> None:
@@ -61,7 +67,7 @@ def main(version: Annotated[bool, typer.Option("--version", callback=_version,
 @app.command()
 def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1,
         ligand: LigandOpt = None, chain: ChainOpt = None,
-        resume: ResumeOpt = False) -> None:
+        resume: ResumeOpt = False, without_antenna: NoAntennaOpt = False) -> None:
     """Checks, then the gate, then docking of whatever passed it.
 
     The gate stops three things and nothing else: no
@@ -73,7 +79,7 @@ def run(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1
     `report.xlsx` is not written yet: this command
     stops at the per-class report and the TSVs.
     """
-    cfg = _load_config(config)
+    cfg = _load_config(config, without_antenna)
     failures = Failures()
     try:
         queries, data = _dock(inputs, out, cfg, jobs, chain, resume, ligand, gate=True,
@@ -190,7 +196,10 @@ def _snapshots(queries, cfg: dict, data, out: Path, failures: Failures | None = 
     from opsinfenster import snapshot
 
     snapshot.snapshot_queries(queries, data, cfg, out, lambda _: None, failures)
-    typer.echo(f"wrote {out}/snapshots/ (<query>_face.png, <query>_section.png, views.json)")
+    extra = (", <query>_face_noantenna.png" if cfg["snapshot"]["without_antenna"]
+             and cfg["snapshot"]["yardstick"] else "")
+    typer.echo(f"wrote {out}/snapshots/ (<query>_face.png{extra}, <query>_section.png, "
+               "views.json)")
 
 
 def _sections(queries, cfg: dict, out: Path, failures: Failures | None = None) -> None:
@@ -228,7 +237,7 @@ def _sections(queries, cfg: dict, out: Path, failures: Failures | None = None) -
 
 @app.command()
 def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt = 1,
-          chain: ChainOpt = None) -> None:
+          chain: ChainOpt = None, without_antenna: NoAntennaOpt = False) -> None:
     """Checks only, no docking: TM completeness, fenestration and what the gate decides.
 
     Also the PR-XR candidacy call -- the clade and the residue at XR 156 -- which says
@@ -241,7 +250,7 @@ def check(inputs: Inputs, out: OutOpt, config: ConfigOpt = None, jobs: JobsOpt =
     """
     from opsinfenster.dock import pipeline
 
-    cfg = _load_config(config)
+    cfg = _load_config(config, without_antenna)
     failures = Failures()
     try:
         exes, data, queries = _prepared(inputs, out, cfg, chain, typer.echo, ("usalign",),
