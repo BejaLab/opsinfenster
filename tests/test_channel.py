@@ -1,5 +1,7 @@
 """The channel through the TM5-TM6 wall, in the query's own frame (opsinfenster/channel.py)."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -93,10 +95,12 @@ def test_the_calibration_set_is_split_by_the_channel(cfg):
     assert (binders.channel_radius >= need).all()
     closed = d[d.label == "closed"]
     assert not (closed.channel_radius.fillna(-np.inf) >= need).any()
+    assert closed.channel_radius.max() <= 1.30
+    assert binders.channel_radius.min() >= 1.80
     # The W/F->G openers are constructs whose true state is unknown, not positives
     # (the positives are the wild-type binders above), so this only records what the
-    # measure does with them: 17 of 19 have a channel, and ESR Y147G (1.52 A) sits just
-    # under the threshold (2026-11-18).
+    # measure does with them: 17 of 19 have a channel, and PsPR F140G (1.52 A) sits just
+    # under the threshold (2026-12-01).
     openers = d[d.label == "opener"]
     assert openers.channel_radius.notna().sum() == 17
     assert (openers.channel_radius.fillna(-np.inf) >= need).sum() >= 16
@@ -117,3 +121,66 @@ def test_the_gate_reads_the_channel_by_default(cfg):
     # the route measure is still there to be chosen
     route = {**g, "fenestration_measure": "route"}
     assert checks.gate(full, fen_open, route, shut).passed
+
+
+DATA = Path(__file__).parent / "data"
+
+
+def test_the_scan_finds_a_channel_between_coarse_steps(monkeypatch):
+    """Whether a channel exists is not monotonic in the probe: a channel that exists only
+    at 2.02 A (neither 2.00 nor 2.05) must still be found (Logan SRR5720290, 2026-12-01)."""
+    g = channel._Grid.__new__(channel._Grid)
+    g.w = 2
+    g.C = np.full((3, 3, 2), 3.0)
+    g.axial = np.ones((3, 3, 2), dtype=bool)
+    monkeypatch.setattr(channel._Grid, "passage",
+                        lambda self, r: np.ones((1,)) if abs(r - 2.02) < 1e-9 else None)
+    assert g.widest(-1.0) == pytest.approx(2.02)
+    assert g.widest(2.03) is None
+
+
+@pytest.fixture(scope="module")
+def prepared(frame, frame_st, tmp_path_factory):
+    if not usalign_exe():
+        pytest.skip("US-align not installed")
+    out = tmp_path_factory.mktemp("prepared")
+
+    def run(path, name):
+        rec, aln = prep.prepare(path, out / f"{name}.pdb", frame_st, usalign_exe(),
+                                keep_retinal=True)
+        return io.read_structure(rec.path), rec.chain, aln
+    return run
+
+
+def test_a_wide_opening_that_meets_the_lipid_is_a_channel(prepared, cfg):
+    """The bug of 2026-12-01: with G at XR 156, 160 and 164 the opening meets the lipid
+    groove in the outer part of the wall. Enclosed through the whole wall it read as no
+    channel at all; its F164 homolog, narrower, had 1.91 A."""
+    st, chain, aln = prepared(DATA / "SRR16531664_model.cif", "srr16531664")
+    c = channel.measure(st, chain, aln.mapping(), cfg["channel"])
+    assert c.is_open(cfg["gate"]["min_channel_radius"])
+    assert c.radius == pytest.approx(1.96, abs=0.05)
+    assert c.enclosed is False
+    # and with enclosure required through the whole wall it is gone, as it was
+    whole = {**cfg["channel"], "enclosed_to": cfg["channel"]["wall"] + 0.25}
+    assert channel.measure(st, chain, aln.mapping(), whole).radius is None
+
+
+def test_what_shuts_the_channel_is_named(prepared, cfg):
+    need = cfg["gate"]["min_channel_radius"]
+    st, chain, aln = prepared(resources.af3_models(AF3)["HsBR"], "hsbr")
+    # W at XR 156, not a small residue: truncated to G alone, it opens
+    assert channel.blockers(st, chain, aln.mapping(), cfg["channel"], need) == ("W151 (XR 156)",)
+    # the GPR F152G opener stays shut in its model, held by F at XR 208
+    st, chain, aln = prepared(resources.af3_models("af3_opsinfenster")["GPR_F152G"], "gpr")
+    got = channel.blockers(st, chain, aln.mapping(), cfg["channel"], need)
+    assert got[0].endswith("(XR 208)") and got[0].startswith("F"), got
+    # truncation deletes side-chain atoms only, and a proline's only at XR 156
+    assert not any(b.startswith("P") for b in got), got
+
+
+def test_the_frame_spacing_is_measured(kin4b8, cfg):
+    st, chain, aln = kin4b8
+    f = channel.frame_of(st, chain, aln.mapping(), cfg["channel"]["positions"])
+    lo, hi = cfg["channel"]["frame_spacing"]
+    assert len(f.spacing) == 2 and all(lo <= d <= hi for d in f.spacing)

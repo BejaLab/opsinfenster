@@ -98,7 +98,7 @@ another ~3–6 min per carotenoid, once per run. Use `-L` while exploring.
 
 | file | one row per | holds |
 |---|---|---|
-| `checks.tsv` | query | chain, TM-score and RMSD to the frame, retinal, per-TM completeness and CA RMSD, the channel (radius, tightest point, lining atom, plane residues), the route bottleneck, XR 156, XR 160, the retinal lysine, the gate decision, flags |
+| `checks.tsv` | query | chain, TM-score and RMSD to the frame, retinal, per-TM completeness and CA RMSD, the channel (radius, tightest point, lining atom, whether it stays enclosed, the residues that block it when shut, plane residues), the route bottleneck, XR 156, XR 160, the retinal lysine, the gate decision, flags |
 | `snapshots/<query>_face.png`, `_section.png` | query | the fenestration from the lipid side and in cross-section through the bottleneck, same camera and scale for every query; `views.json` holds the cameras and each section's cut depth |
 | `calls.tsv` | query | whether it was docked and why not, the plausible classes, the leader, the margin, whether they are separated |
 | `classes.tsv` | query × orientation class | pose count, best affinity and RMSD, which reference it matched, the gap to the leader |
@@ -118,12 +118,24 @@ unless `--resume`, and a resume into a directory built with other parameters is 
 **The channel** (`opsinfenster/channel.py`, what the gate reads). The CAs of the query's
 residues at XR 156, 160 and 204 define a plane, in the query's own coordinates. A channel
 exists when empty space crosses the wall from 0.5 Å inside that plane to 2.5 Å outside
-it, near the axis and enclosed by protein, and from there reaches the lipid. Its radius
-is the widest probe that makes it through. Over the 66 structures whose answer is known,
-the 21 known binders all have one at 1.80–2.25 Å, while 22 of 25 known closed structures
-have none and the other three reach only 1.30 Å. The default cutoff is 1.55 Å. The
-superposition only has to say which residues are XR 156, 160 and 204, so the measure does
-not depend on how close the query is to XR.
+it, near the axis and enclosed by protein on its pocket side, and from there reaches the
+lipid. Past 1.0 Å a wide opening may meet the lipid sideways (`channel_enclosed` is then
+false); requiring enclosure all the way through used to read such openings as no channel
+at all. Its radius is the widest probe that makes it through, scanned in 0.01 Å steps.
+Over the 66 structures whose answer is known, the 21 known binders all have one at
+1.80–2.25 Å, while no known closed structure reaches more than 1.30 Å. The default
+cutoff is 1.55 Å. The superposition only has to say which residues are XR 156, 160 and
+204, so the measure does not depend on how close the query is to XR; a frame whose CAs
+sit unusually far apart (XR 156–204 or 160–204 outside 6.5–9.0 Å) is flagged as
+distorted.
+
+**What blocks a shut channel** (`channel_blockers`). Each residue lining the opening is
+truncated in turn by deleting side-chain atoms — XR 156 to G when it is not G or A,
+everything else to A, prolines only at XR 156 — and the
+channel measured again; the residues whose truncation opens it at the cutoff are listed,
+the widest opening first, or `complex` when none does. It names what shuts the opening
+in that structure, not a substitution predicted to open the protein (side chains are not
+repacked).
 
 **The route bottleneck** (`opsinfenster/fenestration.py`, reported alongside; the gate
 reads it with `gate.fenestration_measure: route`). Every reference antenna traces a route

@@ -227,28 +227,44 @@ fenestration:
 # The antenna fenestration as a channel through the TM5-TM6 wall, measured in the
 # query's own frame (opsinfenster/channel.py, 2026-11-18). The plane of the CAs at
 # XR 156/160/204, offsets along its normal towards the lipid; a channel must cross the
-# slab inner..wall enclosed by protein and near the axis, then reach `outer` in the
-# lipid by any route. Its radius is the widest probe that makes it.
+# slab inner..wall near the axis, enclosed by protein below enclosed_to, then reach
+# `outer` in the lipid by any route. Its radius is the widest probe that makes it,
+# scanned in 0.01 A steps.
 #
-# Measured on the 66 structures of fenestration_calibration.tsv (wall 2.5,
-# scripts/measure_fenestration.py, 2026-11-18):
-#   binders (21)   all have a channel, 1.80-2.25 A
-#   closed (25)    22 have none; ASR 1.21, Kin4B8 G153F 1.30 and VsPR 0.55, none of
-#                  them enclosed out to 3 A (most likely around the blocking residue)
-#   openers (19)   17 have one, 1.52-1.96; GPR F152G and RS29 F153G have none
+# Measured on the 66 structures of fenestration_calibration.tsv
+# (scripts/measure_fenestration.py, 2026-12-01):
+#   binders (21)   all have a channel, 1.80-2.25 A, all enclosed through the wall
+#   closed (25)    12 have none; the other 13 reach 0.52-1.30 A (Kin4B8 G153F 1.30,
+#                  HsHR 1.28, NpHR 1.22, ASR 1.21, the rest under 1.0)
+#   openers (19)   17 have one, 1.52-1.96; GPR F152G and RS29 F153G none (both
+#                  blocked by F at XR 208)
 #   DeNaR          1.88 (unknown)
-# The wall depth is not critical: from 2.0 to 2.75 binders stay >= 1.80 and closed
-# <= 1.30. At 3.0 AAP5-XR's opening already reaches the lipid inside the slab and it
-# loses its channel; at 3.5 twelve binders do.
+# Up to 2026-12-01 enclosure was required through the whole wall, and the scan ran in
+# 0.05 A steps. That gate split the calibration set the same way, but read wide
+# openings as no channel: where the TM5 face is flat (G at XR 156, 160, 164) the
+# opening meets the lipid groove in the outer part of the wall and reached the box
+# sides there (38 of 13,207 AlphaFold 3 PR-XR models, route bottlenecks up to 2.5 A).
+# With enclosure only below enclosed_to, 33 of those 38 open, the split above does not
+# move for enclosed_to 0.5-1.5 or wall 2.0-3.5, and models whose passage reaches the
+# box sides already at the pocket face (broken frames) stay shut.
 channel:
   positions: [156, 160, 204]  # XR numbering: the CAs that define the plane
   inner: -0.5                 # A, the pocket face of the wall
-  wall: 2.5                   # A, how far out the channel must stay enclosed
+  wall: 2.5                   # A, the lipid face of the wall: the passage must reach it
+  enclosed_to: 1.0            # A; below it the passage must not reach the box sides,
+                              # above it it may meet the lipid sideways (a wide opening)
   outer: 6.0                  # A, a plane out in the lipid the channel must reach
   near_axis: 3.0              # A, the channel passes this close to the axis in the wall
   half_width: 10.0            # A, the box around the axis; reaching its sides = not enclosed
   grid: 0.25                  # A, voxel size
   min_probe: -1.0             # A, the smallest probe scanned before calling it shut
+  # A, the CA distances XR 156-204 and 160-204 outside which the frame is flagged as
+  # distorted: 6.5-8.5 over the calibration set, 99.9 % of 13,187 AlphaFold 3 PR-XR
+  # models under 8.8 (2026-12-01). A flag, not a gate condition.
+  frame_spacing: [6.5, 9.0]
+  # A; residues with a side-chain atom this close to the axis (and within the box
+  # depth) are the ones truncated when looking for what blocks a shut channel.
+  blocker_reach: 7.0
 
 # The shape of the fenestration (opsinfenster/section.py): its
 # cross-section in the plane of the channel's CAs, for the exploratory map. Settled

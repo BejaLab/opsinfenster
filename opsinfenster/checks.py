@@ -35,7 +35,7 @@ rejected was read correctly as closed anyway.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import gemmi
@@ -211,6 +211,9 @@ class Checks:
                 "channel_offset": (None if self.channel is None or self.channel.offset is None
                                    else round(self.channel.offset, 2)),
                 "channel_lining": self.channel.lining if self.channel else None,
+                "channel_enclosed": self.channel.enclosed if self.channel else None,
+                "channel_blockers": ("; ".join(self.channel.blockers)
+                                     if self.channel and self.channel.blockers else None),
                 "channel_plane": ",".join(self.channel.frame.residues) if self.channel else None,
                 "xr156": self.xr156, "xr156_query_number": self.xr156_query_number,
                 f"xr{self.turn_position}": self.turn_residue,
@@ -311,6 +314,24 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                      "closed, so an open call up here is the one to check by hand")
     if chan is None:
         flags.append(f"the channel was not measured: {chan_missing}")
+    else:
+        lo, hi = (float(v) for v in cfg["channel"]["frame_spacing"])
+        sp = chan.frame.spacing
+        if sp and not all(lo <= d <= hi for d in sp):
+            pos = [int(p) for p in cfg["channel"]["positions"]]
+            flags.append(f"the channel's frame is distorted: CA XR {pos[0]}-{pos[2]} "
+                         f"{sp[0]:.1f} A, XR {pos[1]}-{pos[2]} {sp[1]:.1f} A (calibrated "
+                         f"{lo:.1f}-{hi:.1f}); the channel is read in a frame unlike any "
+                         "calibrated one")
+        if chan.enclosed is False:
+            flags.append("the opening meets the lipid sideways within the wall (a wide, "
+                         "unenclosed opening)")
+        need = float(cfg["gate"]["min_channel_radius"])
+        if (cfg["gate"].get("fenestration_measure", "channel") == "channel"
+                and not chan.is_open(need)):
+            chan = replace(chan, blockers=channel.blockers(
+                receptor, chain, mapping, cfg["channel"], need,
+                small=tuple(str(r) for r in cfg["candidate"]["residues"])))
     if at156 is None:
         flags.append("no residue aligned to XR 156, the fenestration position")
     if at_turn is None:
