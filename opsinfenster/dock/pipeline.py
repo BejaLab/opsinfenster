@@ -427,7 +427,11 @@ def write_outputs(queries: list[Query], out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     rows = [q.checks.row() for q in queries if q.checks is not None]
     if rows:
-        pd.DataFrame(rows).to_csv(out / "checks.tsv", sep="\t", index=False)
+        df = pd.DataFrame(rows)
+        # ints with a missing value would become float64 and be written as "133.0"
+        for col in [c for c in df.columns if c.endswith("_query_number")]:
+            df[col] = df[col].astype("Int64")
+        df.to_csv(out / "checks.tsv", sep="\t", index=False)
     frames = [q.poses for q in queries if not q.poses.empty]
     if frames:
         pd.concat(frames, ignore_index=True).to_csv(out / "poses.tsv.gz", sep="\t", index=False)

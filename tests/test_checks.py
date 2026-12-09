@@ -329,3 +329,21 @@ def test_prep_writes_unk_residues_as_protein(frame_st, tmp_path):
     het = {r.name for r in st[0][rec.chain] if r.het_flag == "H"}
     assert "UNK" in {r.name for r in st[0][rec.chain]}
     assert het <= set(io.RETINYL_LYSINE_NAMES)
+
+
+def test_checks_tsv_writes_query_numbers_as_integers(tmp_path):
+    import pandas as pd
+    from types import SimpleNamespace
+    from opsinfenster.dock.pipeline import write_outputs
+
+    def q(name, n):
+        row = {"query": name, "xr156_query_number": n, "xr160_query_number": None if n is None else n + 4}
+        return SimpleNamespace(checks=SimpleNamespace(row=lambda: row), poses=pd.DataFrame(),
+                               report=pd.DataFrame(), summary=None, clade_calls=None)
+
+    try:
+        write_outputs([q("a", 133), q("b", None)], tmp_path)
+    except AttributeError:
+        pass  # later outputs need a fuller Query; checks.tsv is written first
+    text = (tmp_path / "checks.tsv").read_text()
+    assert "133\t137" in text and "133.0" not in text
