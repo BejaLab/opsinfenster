@@ -334,31 +334,43 @@ def write_views(cams: dict[str, Camera], depths: dict[str, float], out_dir: Path
     return path
 
 
+def _snapshot_one(name: str, receptor: Path, checks, cams: dict[str, Camera],
+                  stick: Path | None, d: Path, cfg: dict,
+                  log=print) -> tuple[float, list[Path]]:
+    """One query's views; the depth of its section cut and the files written."""
+    s = cfg["snapshot"]
+    at = cut_point(checks, cfg)
+    depth = round(section_depth(cams["section"], s["section_plane"], at), 2)
+    mine = {**cams, "section": cut_at(cams["section"], depth)}
+    written = render(receptor, d, name, mine, stick, int(s["size"]),
+                     float(s["surface_transparency"]), bool(s["without_antenna"]))
+    log(f"{name}: snapshots in {d}")
+    return depth, list(written.values())
+
+
 def snapshot_queries(queries, data, cfg: dict, out: Path, log=print,
-                     failures=None) -> list[Path]:
+                     failures=None, pool=None) -> list[Path]:
     """Render every query's two views into ``<out>/snapshots``.
 
     With ``failures`` (``opsinfenster.failures.Failures``), a query that cannot be
-    rendered is recorded there and the others are still drawn.
+    rendered is recorded there and the others are still drawn. ``pool``
+    (``opsinfenster.parallel.pool``) renders several at once, one PyMOL per process.
     """
-    from opsinfenster.failures import guard
+    from opsinfenster import parallel
 
     s = cfg["snapshot"]
     cams = cameras(data, cfg)
     stick = yardstick(s)
     d = out / "snapshots"
     size = int(s["size"])
+    # the input path for errors.tsv; a query needs no more than its receptor here
+    jobs = [(q.name, getattr(q, "path", q.receptor.path),
+             (q.name, q.receptor.path, q.checks, cams, stick, d, cfg)) for q in queries]
     written, depths = [], {}
-    for q in queries:
-        # the input path for errors.tsv; a query needs no more than its receptor here
-        with guard(failures, q.name, getattr(q, "path", q.receptor.path), "snapshot", log):
-            at = cut_point(q.checks, cfg)
-            depth = round(section_depth(cams["section"], s["section_plane"], at), 2)
-            mine = {**cams, "section": cut_at(cams["section"], depth)}
-            written += render(q.receptor.path, d, q.name, mine, stick, size,
-                              float(s["surface_transparency"]),
-                              bool(s["without_antenna"])).values()
-            depths[q.name] = depth
-            log(f"{q.name}: snapshots in {d}")
+    for q, r in zip(queries, parallel.each(pool, _snapshot_one, jobs, "snapshot",
+                                           failures, log)):
+        if r is not None:
+            depths[q.name], files = r
+            written += files
     write_views(cams, depths, d, size)
     return written

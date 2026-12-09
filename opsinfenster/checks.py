@@ -361,7 +361,8 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
     if retinal_in is None:
         flags.append("the input carries no retinal: docked without it, unlike the "
                      "reference complexes")
-    low = {k: v for k, v in completeness.items() if v < 0.9 and k not in ("TM5", "TM6")}
+    # the same bar as the gate's for TM5 and TM6 (default_config.yaml), as a flag only
+    low = {k: v for k, v in completeness.items() if v < 0.85 and k not in ("TM5", "TM6")}
     if low:
         flags.append("incomplete outside the gate: "
                      + ", ".join(f"{k} {v:.2f}" for k, v in sorted(low.items())))

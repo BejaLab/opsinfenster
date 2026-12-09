@@ -327,9 +327,9 @@ gate:
   min_bottleneck: 1.0
   # Fraction of the XR span of each helix with an aligned counterpart (the
   # step 2). Below the threshold the helix counts as incomplete and docking is
-  # skipped. 0.9 for both (2026-11-08, user).
-  min_tm5_completeness: 0.9
-  min_tm6_completeness: 0.9
+  # skipped. 0.85 for both (2026-12-09, user; 0.9 from 2026-11-08).
+  min_tm5_completeness: 0.85
+  min_tm6_completeness: 0.85
 
 # Fenestration snapshots. Two fixed
 # cameras in the XR frame, derived from bundled frame data only, so every query is

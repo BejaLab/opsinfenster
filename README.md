@@ -79,6 +79,9 @@ opsinfenster run my_model.cif -o out -j 8
 # checks only -- fast, no docking, says what the gate would decide
 opsinfenster check *.cif -o out
 
+# many models: 8 at a time, each in its own process (docking: 8 x 4 cores in all)
+opsinfenster run *.cif -o out -w 8 -j 4
+
 # docking only, for structures already checked elsewhere
 opsinfenster dock my_model.cif -o out -L ZEA -L LUT
 
@@ -155,7 +158,7 @@ The **gate** is the only thing here that stops work rather than annotating it, s
 deliberately narrow — three conditions skip docking:
 
 - no fenestration;
-- TM5 incomplete (< 0.9 of the XR span aligned);
+- TM5 incomplete (< 0.85 of the XR span aligned);
 - TM6 incomplete.
 
 Everything else — a distant structure, TM5–TM6 far from the frame, a missing retinal
