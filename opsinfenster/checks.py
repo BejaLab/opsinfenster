@@ -29,10 +29,18 @@ looking at.
 **Where XR 156 is.** The fenestration is read on the residues the alignment calls XR
 156, 160 and 204, so it is only as right as the alignment. A fragment of two or three
 helices can be aligned a whole helix away (its TM4-TM5 on XR TM5-TM6) and still look
-like a good fit by TM-score and per-helix RMSD. Its residue pairs over TM4-TM6 do not:
-below ``fenestration.min_placement_score`` (mean BLOSUM62 per pair, near what unrelated
-sequences score) the fenestration is not measured -- which the gate then reads as no fenestration -- and the candidacy call
-is left undetermined (2026-12-14; the numbers are in the config).
+like a good fit by TM-score and per-helix RMSD. Two checks catch it, and either one
+withholds the fenestration -- which the gate then reads as no fenestration -- and leaves
+the candidacy call undetermined (2026-12-14; the numbers are in the config):
+
+* **the sequence** (``sequence_placement``): the clade call's alignment to the nearest
+  atlas representative, whose own BR 138 is known, places XR 156 independently of the
+  structure, and the two must agree within ``fenestration.max_register_offset``;
+* **the residue pairs** (``placement_score``): over TM4-TM6 they must score above
+  ``fenestration.min_placement_score`` (mean BLOSUM62), which they do not when the
+  register is wrong -- the check that still works without DIAMOND or a close hit.
+
+The TM completeness comes from the same alignment, so the flag says so when it is refused.
 
 TM5-TM6 distance from the frame was a fourth gate condition until 2026-11-12. It is a
 flag now (``route.flag_tm56_rmsd``, provenance in the config): the quantity
@@ -236,6 +244,8 @@ class Checks:
     clade: clade_mod.Call | None = None      # None: DIAMOND was not available
     candidate: Candidate = Candidate(None, ("the candidacy call was not run",))
     fenestration_why: str | None = None     # why the fenestration was not measured
+    xr156_by_sequence: str | None = None    # XR 156 as the clade hit's alignment places it
+    xr156_offset: int | None = None         # the structural XR 156, in residues from it
 
     def fenestration_columns(self) -> dict:
         """The ``fenestration*`` columns of ``checks.tsv``, verdict first."""
@@ -270,6 +280,8 @@ class Checks:
                 "route": self.route.route,
                 "route_residue": self.route.blocked_by,
                 "xr156": self.xr156, "xr156_query_number": self.xr156_query_number,
+                "xr156_by_sequence": self.xr156_by_sequence,
+                "xr156_offset": self.xr156_offset,
                 f"xr{self.turn_position}": self.turn_residue,
                 f"xr{self.turn_position}_query_number": self.turn_query_number,
                 "retinal_lysine": self.retinal_lysine,
@@ -284,6 +296,43 @@ class Checks:
                 "candidate_why": self.candidate.why(),
                 "gate_passed": self.gate.passed, "gate": self.gate.why(),
                 "flags": "; ".join(self.flags) or None}
+
+
+def sequence_placement(receptor: gemmi.Structure, chain: str, at156: align.Residue | None,
+                       call: clade_mod.Call | None, cfg: dict
+                       ) -> tuple[str | None, int | None, str | None]:
+    """XR 156 by sequence, against the structural placement.
+
+    The clade call aligns the query's sequence to its nearest atlas representative, whose
+    own BR 138 (= XR 156) is known; that places XR 156 independently of the structure.
+    Returns the query residue the sequence places there (or None), the structural XR 156's
+    offset from it in residues (or None), and why the structural placement is refused
+    (None when it stands or cannot be checked).
+
+    It is checked only against a hit at ``min_sequence_identity`` or more, and it is
+    refused when the offset exceeds ``max_register_offset`` plus the residues it had to be
+    extrapolated past the aligned segment (``clade.Hit.offset``).
+    """
+    hit = call.placing() if call is not None else None
+    if hit is None or at156 is None or hit.pident < float(cfg["min_sequence_identity"]):
+        return None, None, None
+    residues = align.chain_residues(receptor, chain)
+    index = next((i for i, r in enumerate(residues, 1)
+                  if (r.num, r.icode.strip()) == (at156.num, at156.icode.strip())), None)
+    q = hit.query_at_br138()
+    by_seq = residues[q - 1].label() if q is not None and q <= len(residues) else None
+    got = hit.offset(index) if index is not None else None
+    if got is None:
+        return by_seq, None, None
+    off, slack = got
+    if abs(off) <= int(cfg["max_register_offset"]) + slack:
+        return by_seq, off, None
+    where = (f"the sequence places it at {by_seq}" if by_seq else
+             f"by sequence {at156.label()} is {abs(off)} residues "
+             f"{'after' if off > 0 else 'before'} it")
+    return by_seq, off, (f"the structure places XR 156 at {at156.label()}, but {where} "
+                         f"(aligned to the atlas representative {hit.record}, "
+                         f"{hit.pident:.0f}% identical, whose own BR 138 is known)")
 
 
 def gate(completeness: dict[str, float], rt: route.Bottleneck,
@@ -350,6 +399,10 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                     f"{'-'.join(dict.fromkeys((helices[0], helices[-1])))} score "
                     f"{score:.2f} on average (BLOSUM62, needs {floor:.2f}), as unrelated "
                     "sequences do: XR 156, 160 and 204 may be placed a helix away")
+    at156 = mapping.get(FENESTRATION_POSITION)
+    by_seq, offset, misplaced = sequence_placement(receptor, chain, at156, clade, fcfg)
+    if misplaced is not None:
+        unplaced = misplaced
     fen, fen_missing = None, None
     if unplaced is not None:
         fen_missing = unplaced
@@ -358,7 +411,6 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
             fen = fenestration.measure(receptor, chain, mapping, fcfg)
         except KeyError as e:
             fen_missing = str(e).strip("'\"")
-    at156 = mapping.get(FENESTRATION_POSITION)
     at_lys = mapping.get(RETINAL_LYSINE)
     # Read the candidacy residue at the position the config names, which is 156 by
     # default but need not be: the message and the residue must come from the same place.
@@ -384,8 +436,9 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                      "closed, so an open call up here is the one to check by hand")
     if fen is None:
         flags.append(f"the fenestration was not measured: {fen_missing}"
-                     + ("; the residues reported at XR 156, 160 and 240 come from the "
-                        "same alignment" if unplaced is not None else ""))
+                     + ("; the TM completeness and the residues reported at XR 156, 160 "
+                        "and 240 come from the same alignment" if unplaced is not None
+                        else ""))
     else:
         lo, hi = (float(v) for v in cfg["fenestration"]["frame_spacing"])
         sp = fen.frame.spacing
@@ -440,4 +493,5 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                   gate(completeness, rt, cfg["gate"], fen, fen_missing), tuple(flags),
                   clade=clade,
                   candidate=candidacy(at_candidate, clade, cfg["candidate"], unplaced),
-                  fenestration_why=fen_missing)
+                  fenestration_why=fen_missing, xr156_by_sequence=by_seq,
+                  xr156_offset=offset)

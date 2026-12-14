@@ -114,3 +114,43 @@ def test_the_databases_are_built_beside_the_cache_not_in_tmp(tmp_path, monkeypat
         clade.databases.cache_clear()
     assert all(p.is_file() for p in dbs.values())
     assert not list(next(iter(dbs.values())).parent.glob(".build-*"))   # cleaned up
+
+
+def test_a_hit_places_br138_through_its_alignment():
+    # query 11-17 on representative 101-108, with a gap each way; BR 138 is rep 104
+    h = clade.Hit(clade.PR_XR_CLASS, "XR", "src|rec/1-200", 80.0, 90.0, 1e-90, br138=104,
+                  qstart=11, sstart=101, qaln="ACD-EFGH", saln="ACDKE-GH")
+    #   q: 11 12 13  - 14 15 16 17
+    #   s: 101 102 103 104 105 - 106 107
+    assert h.query_at_br138() is None            # BR 138 faces a gap in the query
+    assert h.offset(13) == (-1, 0)
+    assert h.offset(14) == (1, 0)
+    assert h.offset(15) == (1, 1)                # a gap in the representative: the one before
+    assert h.offset(17) == (3, 0)
+    assert h.offset(20) == (6, 3)                # past the end: extrapolated, with slack
+    assert h.offset(5) == (-9, 6)
+    h2 = clade.Hit(clade.PR_XR_CLASS, "XR", "r", 80.0, 90.0, 1e-90, br138=103,
+                   qstart=11, sstart=101, qaln="ACD", saln="ACD")
+    assert h2.query_at_br138() == 13
+    assert clade.Hit(clade.PR_XR_CLASS, "XR", "r", 80.0, 90.0, 1e-90).offset(5) is None
+
+
+def test_the_placing_hit_is_the_nearer_one_with_a_br138():
+    near = clade.Hit(clade.PR_XR_CLASS, "XR", "a", 70.0, 90.0, 1e-90, br138=5,
+                     qstart=1, sstart=1, qaln="A", saln="A")
+    far = clade.Hit("BR-like_rhodopsins", "BR", "b", 40.0, 90.0, 1e-50, br138=5,
+                    qstart=1, sstart=1, qaln="A", saln="A")
+    assert clade.Call(near, far).placing() is near
+    assert clade.Call(hit(pident=90.0), far).placing() is far     # no BR 138 on the first
+    assert clade.Call(hit(), None).placing() is None
+
+
+@needs_diamond
+def test_the_bundled_set_carries_br138_and_the_search_returns_the_alignment():
+    seqs = {n: r.sequence for n, r in shapemap.bundled_references().items()}
+    calls = clade.call(seqs, diamond_exe())
+    placed = {n: c.placing() for n, c in calls.items()}
+    assert all(h is not None for h in placed.values()), [n for n, h in placed.items() if h is None]
+    for n, h in placed.items():
+        assert h.qaln.replace("-", "") in seqs[n]
+        assert h.query_at_br138() is not None, n

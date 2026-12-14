@@ -2,11 +2,12 @@
 """Validate the bundled clade representative set on atlas members held out by construction.
 
 This is needed before the call is trusted: the set holds one
-representative per 50% protein cluster, so every *other* atlas member is a held-out
-test case, and the question is whether the nearest representative carries the member's
-own class. The set guarantees each member a representative within its own 50% cluster;
-what it does not guarantee is that the nearest hit comes from that cluster, and a 50%
-cluster can mix classes.
+representative per 90% protein cluster for PR-XR-like domains and per 50% cluster for
+the rest (``build_clade_set.py``), so every *other* atlas member is a held-out test case,
+and the question is whether the nearest representative carries the member's own class.
+The set guarantees each member a representative within its own cluster; what it does
+not guarantee is that the nearest hit comes from that cluster, and a cluster can mix
+classes.
 
 The sample is taken deterministically by `domain_id % --every`, not by `ORDER BY RAND()`
 over 6.3 M rows, so a rerun tests the same domains. Both sides are sampled separately so
@@ -49,7 +50,9 @@ SELECT CONCAT(p.source_database, '|', p.record_id, '/', d.start_pos, '-', d.end_
        SUBSTRING(p.protein_seq, d.start_pos, d.end_pos - d.start_pos + 1) AS seq
 FROM proteins p
 JOIN domains d ON d.proteins_protein_id = p.protein_id AND d.domain_type = 'rhodopsin'
-WHERE p.protein_cluster_id_50 <> CONCAT(p.source_database, '|', p.record_id)
+WHERE IF(d.classification_class = 'PR-XR-like_rhodopsins',
+         p.protein_cluster_id_90, p.protein_cluster_id_50)
+      <> CONCAT(p.source_database, '|', p.record_id)
   AND d.domain_id %% %(every)d = %(offset)d
   AND d.classification_class %(side)s '%(prxr)s'
 LIMIT %(limit)d

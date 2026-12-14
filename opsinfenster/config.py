@@ -110,6 +110,10 @@ def validate(cfg: dict[str, Any]) -> None:
             fen["min_placement_score"], (int, float)):
         raise ConfigError("fenestration.min_placement_score must be a number "
                           "(a mean BLOSUM62 score)")
+    if not isinstance(fen["max_register_offset"], int) or fen["max_register_offset"] < 0:
+        raise ConfigError("fenestration.max_register_offset must be a whole number >= 0")
+    if not 0 <= float(fen["min_sequence_identity"]) <= 100:
+        raise ConfigError("fenestration.min_sequence_identity must be a percentage, 0-100")
     if not fen["placement_helices"]:
         raise ConfigError("fenestration.placement_helices must name at least one helix")
     for k in ("near_axis", "half_width", "grid", "blocker_reach"):

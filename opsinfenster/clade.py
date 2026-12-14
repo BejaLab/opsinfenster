@@ -10,11 +10,18 @@ atlas matched it at 100%. So the call is made against a set drawn
 from the atlas at build time (`scripts/build_clade_set.py`) and bundled with the
 package; the atlas is never contacted at run time.
 
-**The set** is one representative per 50% protein cluster, for every class: 52 053
-rhodopsin domains, of which 27 020 are PR-XR-like (2026-11-26, user, who chose the
-smaller of the two sets considered -- at 90% clusters the PR-XR side
-alone would be 126 042 sequences and ~37 MB). `scripts/validate_clade_set.py` measures
-what the coarser sampling costs on atlas members held out by construction.
+**The set** is one representative per 90% protein cluster for PR-XR-like domains and per
+50% cluster for every other class, from atlas data commit 223b51d (2026-12-08): 89 269 rhodopsin
+domains, of which 71 028 are PR-XR-like (2026-12-14, user; until then 50% clusters for
+every class, 52 053 domains of an earlier release, which this one clusters far more
+coarsely -- see `scripts/build_clade_set.py`). `scripts/validate_clade_set.py` measures
+what the sampling costs on atlas members held out by construction.
+
+**Where XR 156 is, from the sequence.** Each representative carries its own BR 138
+(= XR 156), read from the atlas's master alignment when the set was built. The hit's
+alignment then says where the query's XR 156 is by sequence alone (``Hit.offset``),
+which ``checks.assess`` holds against the structural alignment: a fragment of two or
+three helices can be superposed a whole helix away, and its sequence cannot.
 
 **Both sides are always reported.** The two classes are searched as separate databases,
 one hit each, so the best PR-XR-like and the best non-PR-XR-like hit come back side by
@@ -45,6 +52,16 @@ PR_XR_CLASS = "PR-XR-like_rhodopsins"
 FAR = 30.0          # % identity below which the query is outside what the atlas knows
 SIDES = ("pr_xr", "other")
 BUNDLED = "clade_representatives.faa.gz"
+# How hard DIAMOND searches, and with what. `--ultra-sensitive` until 2026-12-14: over the
+# PR-XR side of this set (71 028 sequences) its seed index alone held 4.6-5.1 GB whatever
+# the block size, and a test run that searched it repeatedly left a 30 GB workstation
+# unusable. `--very-sensitive` holds 0.9 GB and gives the same best hit for 35 of the 37
+# bundled references; the other two are out-groups (ASR, HsBR) whose nearest PR-XR-like
+# hit moves by under 2.5 identity points. Queries go in chunks: at `--ultra-sensitive`
+# 5 871 queries in one call exhausted 42 GB of temporary space (PLAN.md).
+SENSITIVITY = "very-sensitive"
+THREADS = min(8, os.cpu_count() or 1)
+CHUNK = 500
 
 
 @dataclass(frozen=True)
@@ -56,6 +73,11 @@ class Hit:
     pident: float
     qcov: float
     evalue: float
+    br138: int | None = None    # the representative's own BR 138, 1-based in its sequence
+    qstart: int = 0             # 1-based starts of the aligned segments
+    sstart: int = 0
+    qaln: str = ""              # the alignment, with gaps
+    saln: str = ""
 
     @property
     def pr_xr(self) -> bool:
@@ -63,6 +85,50 @@ class Hit:
 
     def label(self) -> str:
         return f"{self.family} ({self.record}) {self.pident:.1f}% id, {self.qcov:.0f}% cov"
+
+    def _pairs(self) -> list[tuple[int | None, int | None]]:
+        """The alignment as (query, subject) positions, 1-based, None for a gap."""
+        out, q, s = [], self.qstart, self.sstart
+        for a, b in zip(self.qaln, self.saln):
+            out.append((q if a != "-" else None, s if b != "-" else None))
+            q += a != "-"
+            s += b != "-"
+        return out
+
+    def query_at_br138(self) -> int | None:
+        """The query position aligned to the representative's BR 138, if one is."""
+        if self.br138 is None:
+            return None
+        return next((q for q, s in self._pairs() if s == self.br138 and q is not None), None)
+
+    def offset(self, query_pos: int) -> tuple[int, int] | None:
+        """Where ``query_pos`` sits relative to the representative's BR 138.
+
+        Returns ``(offset, slack)``: the representative position the query residue is
+        aligned to, minus its BR 138, and how far that had to be carried past the aligned
+        segment (0 inside it; outside, the offset is extrapolated residue by residue and
+        every extrapolated residue is one an unseen gap could absorb). A query residue
+        aligned to a gap takes the representative position before it, with slack 1.
+        None without a BR 138 or an alignment.
+        """
+        pairs = self._pairs()
+        if self.br138 is None or not pairs:
+            return None
+        aligned = [(q, s) for q, s in pairs if q is not None and s is not None]
+        if not aligned:
+            return None
+        (q0, s0), (q1, s1) = aligned[0], aligned[-1]
+        if query_pos < q0:
+            return s0 - (q0 - query_pos) - self.br138, q0 - query_pos
+        if query_pos > q1:
+            return s1 + (query_pos - q1) - self.br138, query_pos - q1
+        last = None
+        for q, s in pairs:
+            if s is not None:
+                last = s
+            if q == query_pos:
+                return (s - self.br138, 0) if s is not None else (last - self.br138, 1)
+        return None
 
 
 @dataclass(frozen=True)
@@ -74,6 +140,12 @@ class Call:
     @property
     def best(self) -> Hit | None:
         hits = [h for h in (self.best_pr_xr, self.best_other) if h is not None]
+        return max(hits, key=lambda h: h.pident) if hits else None
+
+    def placing(self) -> Hit | None:
+        """The hit that places XR 156 from the sequence: the nearer one with a BR 138."""
+        hits = [h for h in (self.best_pr_xr, self.best_other)
+                if h is not None and h.br138 is not None and h.qaln]
         return max(hits, key=lambda h: h.pident) if hits else None
 
     @property
@@ -170,24 +242,40 @@ def databases(diamond: Path, faa: Path | None = None) -> dict[str, Path]:
 
 def _search(sequences: dict[str, str], db: Path, diamond: Path,
             sensitivity: str) -> dict[str, Hit]:
+    names = list(sequences)
+    out = {}
+    for i in range(0, len(names), CHUNK):
+        out.update(_search_chunk({n: sequences[n] for n in names[i:i + CHUNK]}, db,
+                                 diamond, sensitivity))
+    return out
+
+
+def _search_chunk(sequences: dict[str, str], db: Path, diamond: Path,
+                  sensitivity: str) -> dict[str, Hit]:
     with tempfile.TemporaryDirectory() as tmp:
         q = Path(tmp) / "q.faa"
         q.write_text("".join(f">{n}\n{s}\n" for n, s in sequences.items()))
         hits = Path(tmp) / "hits.tsv"
         subprocess.run([str(diamond), "blastp", f"--{sensitivity}", "-k", "1", "--quiet",
+                        "--threads", str(THREADS), "--tmpdir", tmp,
                         "-q", str(q), "-d", str(db), "-o", str(hits), "--outfmt", "6",
-                        "qseqid", "stitle", "pident", "qcovhsp", "evalue"], check=True)
+                        "qseqid", "stitle", "pident", "qcovhsp", "evalue", "qstart",
+                        "sstart", "qseq_gapped", "sseq_gapped"], check=True)
         out = {}
         for line in hits.read_text().splitlines():
-            name, title, pident, qcov, evalue = line.split("\t")
+            name, title, pident, qcov, evalue, qstart, sstart, qaln, saln = line.split("\t")
             fields = title.split()
+            # the sixth header field, since 2026-12-14: the representative's BR 138
+            br = fields[5] if len(fields) > 5 else "-"
             out[name] = Hit(cls=fields[1], family=fields[2], record=fields[3],
-                            pident=float(pident), qcov=float(qcov), evalue=float(evalue))
+                            pident=float(pident), qcov=float(qcov), evalue=float(evalue),
+                            br138=int(br) if br.isdigit() else None,
+                            qstart=int(qstart), sstart=int(sstart), qaln=qaln, saln=saln)
     return out
 
 
 def call(sequences: dict[str, str], diamond: Path, faa: Path | None = None,
-         sensitivity: str = "ultra-sensitive") -> dict[str, Call]:
+         sensitivity: str = SENSITIVITY) -> dict[str, Call]:
     """Per sequence: the best PR-XR-like and best non-PR-XR-like representative."""
     dbs = databases(Path(diamond), faa)
     found = {s: _search(sequences, dbs[s], Path(diamond), sensitivity) for s in SIDES}

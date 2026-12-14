@@ -34,6 +34,8 @@ def test_user_override_merges(tmp_path):
     ({"fenestration": {"blocker_reach": 0}}, "fenestration.blocker_reach must be > 0"),
     ({"fenestration": {"min_placement_score": "high"}}, "min_placement_score must be a number"),
     ({"fenestration": {"placement_helices": []}}, "placement_helices"),
+    ({"fenestration": {"max_register_offset": -1}}, "max_register_offset"),
+    ({"fenestration": {"min_sequence_identity": 130}}, "min_sequence_identity"),
     # a config written before the renaming of 2026-12-01 is told where its keys went
     ({"channel": {"wall": 2.5}}, "unknown config key 'channel' (renamed 'fenestration'"),
     ({"gate": {"min_channel_radius": 1.5}}, "renamed 'gate.min_clearance'"),

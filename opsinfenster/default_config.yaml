@@ -274,6 +274,24 @@ fenestration:
   # 0.112), and 15 % of the slid alignments reach 0.10.
   placement_helices: [TM4, TM5, TM6]
   min_placement_score: -0.45
+  # XR 156 by sequence: the clade call aligns the query to its nearest atlas
+  # representative, whose own BR 138 (= XR 156) is known (clade.py). When the structural
+  # XR 156 is more than max_register_offset residues from where that alignment puts it
+  # (plus any residues the offset is carried past the aligned segment), the fenestration
+  # is not measured. Checked only against a hit of min_sequence_identity % or more.
+  # Measured 2026-12-14 (atlas data commit 223b51d, 90% PR-XR representatives):
+  #   136 Antarctic SimpleFold models   offset 0 for 106; 1-4 for 15, where opsinmaphmm
+  #                                     agrees with the structure up to 4 (k141_207461,
+  #                                     open, -4 here and 0 there); 6 and up for 15, which
+  #                                     opsinmaphmm also puts away from BR 138 wherever
+  #                                     it places BR 138 at all (6-150 residues)
+  #   1000 AlphaFold 3 PR-XR models     0 for 997; -4 for the 193-aa model under the
+  #                                     placement_score floor; 2 with no residue
+  #                                     aligned to XR 156 at all
+  # 5 is the middle of the gap between 4 and 6. Every hit there was 47 % identical or
+  # more; 30 % is the clade call's own floor for a hit it trusts (clade.FAR).
+  max_register_offset: 5
+  min_sequence_identity: 30
   # A; residues with a side-chain atom this close to the axis (and within the box
   # depth) are the ones truncated when looking for what blocks a shut fenestration.
   blocker_reach: 7.0

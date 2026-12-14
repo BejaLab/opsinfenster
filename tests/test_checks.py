@@ -5,7 +5,15 @@ from pathlib import Path
 import gemmi
 import numpy as np
 import pytest
-from conftest import AF3_REFS, make_unk_model, needs_file, needs_usalign, usalign_exe
+from conftest import (
+    AF3_REFS,
+    diamond_exe,
+    make_unk_model,
+    needs_diamond,
+    needs_file,
+    needs_usalign,
+    usalign_exe,
+)
 
 from opsinfenster import checks, io, resources, route
 from opsinfenster.dock import confs, prep
@@ -218,6 +226,33 @@ def test_an_alignment_a_helix_away_is_not_read_as_a_fenestration(frame, frame_st
 
 
 @needs_usalign
+@needs_diamond
+def test_the_sequence_places_xr156_where_the_structure_does(frame, frame_st, routes, spans,
+                                                            cfg, tmp_path):
+    """Kin4B8: its nearest atlas representative puts XR 156 at G153, as the structure
+    does. Slid by 30 residues the structure no longer agrees, and the sequence says so
+    before the residue pairs are even scored."""
+    from opsinfenster import align, clade
+
+    rec, aln = prep.prepare(frame / "8I2Z_A_protein.pdb", tmp_path / "k.pdb", frame_st,
+                            usalign_exe(), keep_retinal=True)
+    st = io.read_structure(rec.path)
+    seq = "".join(r.aa for r in align.chain_residues(st, rec.chain))
+    call = clade.call({"Kin4B8": seq}, diamond_exe())["Kin4B8"]
+    good = checks.assess("Kin4B8", st, rec.chain, aln, rec.retinal_in, frame_st, routes,
+                         spans, cfg, clade=call)
+    assert (good.xr156_by_sequence, good.xr156_offset) == ("G153", 0)
+    assert good.fenestration is not None
+    assert good.row()["xr156_by_sequence"] == "G153"
+    slid = checks.assess("Kin4B8", st, rec.chain, _Shifted(aln, -30), rec.retinal_in,
+                         frame_st, routes, spans, cfg, clade=call)
+    assert slid.xr156_by_sequence == "G153" and slid.xr156_offset == -30
+    assert slid.fenestration is None
+    assert slid.fenestration_why.startswith("the structure places XR 156 at ")
+    assert "the sequence places it at G153" in slid.fenestration_why
+
+
+@needs_usalign
 def test_a_shut_fenestration_names_its_blocker(frame_st, routes, spans, cfg, tmp_path):
     rec, aln = prep.prepare(resources.af3_models(AF3)["HsBR"], tmp_path / "br.pdb",
                             frame_st, usalign_exe(), keep_retinal=True)
@@ -393,8 +428,10 @@ def test_prep_writes_unk_residues_as_protein(frame_st, tmp_path):
 
 
 def test_checks_tsv_writes_query_numbers_as_integers(tmp_path):
-    import pandas as pd
     from types import SimpleNamespace
+
+    import pandas as pd
+
     from opsinfenster.dock.pipeline import write_outputs
 
     def q(name, n):
