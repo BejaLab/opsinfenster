@@ -42,10 +42,10 @@ anchor:
   source: "3DDL chain A, RET 1301, atom C18"
   xyz: [48.368, -1.510, 51.160]
 
-# Pose selection. These are the prior work's cutoffs (25th percentiles under
-# gnina) and are STARTING POINTS ONLY: calibration recalibrates them under smina,
-# and calibration.yaml will refuse to apply thresholds derived under other
-# docking parameters.
+# Pose selection. Each cutoff below was measured on the reference ligands or the
+# native pairs under smina, as its own comment records, and all are STARTING POINTS
+# ONLY: calibration recalibrates them, and calibration.yaml will refuse to apply
+# thresholds derived under other docking parameters.
 selection:
   # Orientation call: RMSD over ALL backbone atoms to the
   # nearest reference of a class. Starting value from the eight reference ligands
@@ -73,11 +73,6 @@ selection:
   # -- `ensemble.envelope.min_span_trans` keeps such conformers out in the first place,
   # and this is the filter that cleans up a run already docked.
   min_span_trans: 90.0
-  # The prior work's two tiers, for reproducing it only.
-  max_core_rmsd: 3.20       # A, RMSD over backbone.core_atoms
-  max_anchor_dist: 4.79     # A, ring-A C1 to the anchor. NB every native reference
-                            # carotenoid sits at 7.0-8.1 A from the 3DDL anchor, so
-                            # this tier rejects all of them as measured here.
 
 # Conformer ensemble. The conjugated chain is docked rigid,
 # so the chain's own conformations come from docking an ensemble instead. Only

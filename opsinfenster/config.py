@@ -23,7 +23,12 @@ RENAMED = {
 }
 
 # Keys that no longer exist, with why.
-REMOVED = {"snapshot.marker": "the snapshots no longer draw a sphere, since 2026-12-01"}
+REMOVED = {
+    "snapshot.marker": "the snapshots no longer draw a sphere, since 2026-12-01",
+    **{f"selection.{k}": "the prior work's two-tier pose filter was removed on "
+                         "2026-12-15; the orientation call replaces it"
+       for k in ("max_core_rmsd", "max_anchor_dist")},
+}
 
 
 class ConfigError(ValueError):

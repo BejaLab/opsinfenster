@@ -24,16 +24,6 @@ Two things live here:
 * ``winner`` -- the single best assigned pose. Kept because the native-pair
   experiments are scored with it, but it is not what the workflow reports: it
   collapses the two facts above into one label and hides how close the runner-up was.
-* ``prior_tiers`` -- the prior work's two-tier filter, kept verbatim in logic so
-  its results can be reproduced while calibration replaces it:
-  per ligand, poses within ``max_core_rmsd`` sorted by affinity then RMSD; if
-  none, poses within ``max_anchor_dist`` of the anchor sorted by that distance
-  then affinity; otherwise the ligand is dropped.
-
-Fixed in the port: the prior script used ``groupby('Ligand').apply(...)``, which
-under pandas >= 3 no longer passes the grouping column to the function, so the
-``Ligand`` column vanished from its output. The tiers are written as a plain
-loop here.
 """
 
 from __future__ import annotations
@@ -171,20 +161,3 @@ def winner(assigned: pd.DataFrame) -> pd.Series | None:
     if ok.empty:
         return None
     return ok.sort_values([AFFINITY, "rmsd"], ascending=[True, True]).iloc[0]
-
-
-def prior_tiers(scores: pd.DataFrame, max_core_rmsd: float,
-                max_anchor_dist: float) -> pd.DataFrame:
-    """The prior work's per-ligand two-tier selection, over all (pose, reference) rows."""
-    kept = []
-    for lig, g in scores.groupby("ligand", sort=True):
-        tier1 = g[g["core_rmsd"] <= max_core_rmsd]
-        if not tier1.empty:
-            kept.append(tier1.sort_values([AFFINITY, "core_rmsd"]).assign(tier=1))
-            continue
-        tier2 = g[g["anchor_dist"] <= max_anchor_dist]
-        if not tier2.empty:
-            kept.append(tier2.sort_values(["anchor_dist", AFFINITY]).assign(tier=2))
-    if not kept:
-        return scores.iloc[0:0].assign(tier=pd.Series(dtype=int))
-    return pd.concat(kept, ignore_index=True)
