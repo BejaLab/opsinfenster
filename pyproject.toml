@@ -54,6 +54,8 @@ opsinfenster = [
     "data/clade_representatives.faa.gz",
     "data/shape_map/*.json",
     "data/shape_map/*.tsv",
+    # Files only: reference_frame/source/ (the PyMOL session the frame was
+    # built from, 2 MB) stays in git but out of the package.
     "data/reference_frame/*",
     "data/ligands/*",
     "data/af3/README.md",

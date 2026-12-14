@@ -8,8 +8,9 @@
 # downloaded PDB/mmCIF and sequence caches -- refetched on demand
 /cache/
 
-# prior work: a separate git repository, kept here only as a working copy
-/prior-work/antenna-docking/
+# prior work, kept on disk only (antenna-docking/ is a separate git repository).
+# Its ligands_ref_box.pse moved to opsinfenster/data/reference_frame/source/.
+/prior-work/
 
 # AlphaFold 3 development archive: the input JSONs carry the MSAs (138 MB) and
 # the other 49 models per query live on the GPU server. Both go to a release

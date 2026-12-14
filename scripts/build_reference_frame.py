@@ -3,6 +3,7 @@
 
 XR (3DDL) is the single reference frame for numbering, the
 docking box, fenestration and snapshots. The prior work's `ligands_ref_box.pse`
+(kept in `reference_frame/source/`, which is not shipped)
 uses a different one: its three objects are superposed on each other, but the
 common frame is 8I2Z.A re-oriented (a pure rotation about its centroid relative
 to the deposited 8I2Z coordinates -- same centroid to 0.2 A, 8.6 A mean
@@ -61,7 +62,8 @@ HEIMDALL_DIR = Path(os.environ.get("HEIMDALL_STRUCTURES", "structures"))
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--pse", type=Path, default=Path("prior-work/ligands_ref_box.pse"))
+    ap.add_argument("--pse", type=Path,
+                    default=Path("opsinfenster/data/reference_frame/source/ligands_ref_box.pse"))
     ap.add_argument("--frame", type=Path, default=Path("cache/structures/3DDL.cif"))
     ap.add_argument("--out", type=Path, default=Path("opsinfenster/data/reference_frame"))
     ap.add_argument("--autobox-add", type=float, default=5.0)
