@@ -247,6 +247,33 @@ fenestration:
   # distorted: 6.5-8.5 over the calibration set, 99.9 % of 13,187 AlphaFold 3 PR-XR
   # models under 8.8 (2026-12-01). A flag, not a gate condition.
   frame_spacing: [6.5, 9.0]
+  # Whether the alignment to the XR frame can be trusted to say which residues are XR
+  # 156, 160 and 204: the mean BLOSUM62 score of the residue pairs of the structural
+  # alignment over the XR span of these helices (XR 115-209). Below the floor the
+  # fenestration is not measured, and the PR-XR candidacy call is not made.
+  #
+  # A fragment of two or three helices can be aligned a whole helix away (its TM4-TM5
+  # on XR TM5-TM6), and the "fenestration" is then read between the wrong helices,
+  # while TM-score and per-helix RMSD look like those of a correct alignment: helices
+  # superpose on helices. The residue pairs do not. Measured 2026-12-14 on 136
+  # SimpleFold models of Antarctic P-family rhodopsins with a residue at XR 156,
+  # against where opsinmaphmm puts BR 138 (= XR 156):
+  #   XR 156 at BR 138 (107)                     -0.12 and up
+  #   1-10 residues off (11)                     -0.93 (-1), -0.61 (+4); the others
+  #                                              (+-1 to 6) -0.23 and up
+  #   a helix or more off, 28-150 residues (9)   -1.32 to -0.58
+  #   no BR 138 in opsinmaphmm (9)               -0.92, -0.74, -0.33 and up
+  # and on full-length structures:
+  #   the bundled complexes and AF3 models (68)  0.37 and up
+  #   1000 AlphaFold 3 PR-XR models, a random sample of the 13,207 measured
+  #   on 2026-12-01                              -0.48 (one, 193 aa), otherwise 0.30 and up
+  # The same alignments slid 20-45 residues along the query (3432 of them, from the
+  # bundled structures) score -0.93 at the median; 2.1 % reach -0.45, 1.0 % -0.40.
+  # -0.45 is the middle of the gap between the shifted fragments and the rest. Identity
+  # over the same span separates them too, but with no gap to speak of (0.099 against
+  # 0.112), and 15 % of the slid alignments reach 0.10.
+  placement_helices: [TM4, TM5, TM6]
+  min_placement_score: -0.45
   # A; residues with a side-chain atom this close to the axis (and within the box
   # depth) are the ones truncated when looking for what blocks a shut fenestration.
   blocker_reach: 7.0

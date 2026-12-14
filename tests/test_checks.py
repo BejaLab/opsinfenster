@@ -156,6 +156,67 @@ def test_a_distorted_frame_is_flagged(frame, frame_st, routes, spans, cfg, tmp_p
     assert any(f.startswith("the fenestration's frame is distorted") for f in c.flags), c.flags
 
 
+class _Shifted:
+    """An alignment slid ``by`` query residues along the query, as a fragment aligned a
+    helix away is: the same reference positions, other query residues on them."""
+
+    def __init__(self, aln, by):
+        q = [a for a, _ in aln.pairs if a is not None]
+        at = {id(a): i for i, a in enumerate(q)}
+        self._aln = aln
+        self.pairs = [(None if a is None or not 0 <= at[id(a)] + by < len(q)
+                       else q[at[id(a)] + by], r) for a, r in aln.pairs]
+
+    def __getattr__(self, k):
+        return getattr(self._aln, k)
+
+    def mapping(self):
+        return {r.num: q for q, r in self.pairs if q is not None and r is not None}
+
+
+def test_placement_score_averages_over_the_span_of_the_helices(spans):
+    from opsinfenster.align import Residue
+
+    def pair(q, r, n):
+        return Residue(n + 7, " ", q), Residue(n, " ", r)
+
+    class A:
+        pairs = (pair("G", "G", 156), pair("A", "T", 160), pair("W", "W", 204),
+                 pair("X", "L", 180),                    # unknown: left out
+                 pair("K", "K", 240),                    # TM7: outside TM4-TM6
+                 (None, Residue(170, " ", "L")), (Residue(1, " ", "M"), None))
+    # BLOSUM62: G-G 6, A-T 0, W-W 11
+    assert checks.placement_score(A, spans, ["TM4", "TM5", "TM6"]) == (3, pytest.approx(17 / 3))
+    assert checks.placement_score(A, spans, ["TM7"]) == (1, 5.0)
+    assert checks.placement_score(A, spans, ["TM1"]) == (0, None)
+
+
+@needs_usalign
+def test_an_alignment_a_helix_away_is_not_read_as_a_fenestration(frame, frame_st, routes,
+                                                                  spans, cfg, tmp_path):
+    """Kin4B8 slid by 30 residues, as a fragment aligned a helix away: the fit looks the
+    same, the residue pairs score at chance, so the fenestration is withheld, the gate says why
+    and the candidacy call is left open."""
+    rec, aln = prep.prepare(frame / "8I2Z_A_protein.pdb", tmp_path / "k.pdb", frame_st,
+                            usalign_exe(), keep_retinal=True)
+    st = io.read_structure(rec.path)
+    good = checks.assess("Kin4B8", st, rec.chain, aln, rec.retinal_in, frame_st, routes,
+                         spans, cfg)
+    assert good.placement_score > cfg["fenestration"]["min_placement_score"]
+    assert good.fenestration is not None and good.fenestration_why is None
+    slid = checks.assess("Kin4B8", st, rec.chain, _Shifted(aln, -30), rec.retinal_in,
+                         frame_st, routes, spans, cfg)
+    assert slid.placement_score < cfg["fenestration"]["min_placement_score"]
+    assert slid.xr156 is not None                # an alignment still puts a residue there
+    assert slid.fenestration is None and slid.row()["fenestration"] == "not measured"
+    assert "over TM4-TM6 score" in slid.fenestration_why
+    assert not slid.gate.passed and "no fenestration measured (the " in slid.gate.why()
+    assert slid.candidate.passed is None and "not reliably placed" in slid.candidate.why()
+    assert any(f.startswith("the fenestration was not measured: the ")
+               for f in slid.flags)
+    assert slid.row()["placement_score"] == pytest.approx(slid.placement_score, abs=0.005)
+
+
 @needs_usalign
 def test_a_shut_fenestration_names_its_blocker(frame_st, routes, spans, cfg, tmp_path):
     rec, aln = prep.prepare(resources.af3_models(AF3)["HsBR"], tmp_path / "br.pdb",

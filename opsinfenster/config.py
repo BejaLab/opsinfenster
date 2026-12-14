@@ -106,6 +106,12 @@ def validate(cfg: dict[str, Any]) -> None:
     sp = fen["frame_spacing"]
     if len(sp) != 2 or not 0 < float(sp[0]) < float(sp[1]):
         raise ConfigError("fenestration.frame_spacing must be [low, high] with 0 < low < high")
+    if isinstance(fen["min_placement_score"], bool) or not isinstance(
+            fen["min_placement_score"], (int, float)):
+        raise ConfigError("fenestration.min_placement_score must be a number "
+                          "(a mean BLOSUM62 score)")
+    if not fen["placement_helices"]:
+        raise ConfigError("fenestration.placement_helices must name at least one helix")
     for k in ("near_axis", "half_width", "grid", "blocker_reach"):
         if float(fen[k]) <= 0:
             raise ConfigError(f"fenestration.{k} must be > 0")

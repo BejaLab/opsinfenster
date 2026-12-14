@@ -26,6 +26,14 @@ residue at 156, an input without retinal -- is a **flag**: it goes in the report
 structure is still docked. A flag that stopped a run would hide the very cases worth
 looking at.
 
+**Where XR 156 is.** The fenestration is read on the residues the alignment calls XR
+156, 160 and 204, so it is only as right as the alignment. A fragment of two or three
+helices can be aligned a whole helix away (its TM4-TM5 on XR TM5-TM6) and still look
+like a good fit by TM-score and per-helix RMSD. Its residue pairs over TM4-TM6 do not:
+below ``fenestration.min_placement_score`` (mean BLOSUM62 per pair, near what unrelated
+sequences score) the fenestration is not measured -- which the gate then reads as no fenestration -- and the candidacy call
+is left undetermined (2026-12-14; the numbers are in the config).
+
 TM5-TM6 distance from the frame was a fourth gate condition until 2026-11-12. It is a
 flag now (``route.flag_tm56_rmsd``, provenance in the config): the quantity
 measures distance from SrXR, which *is* the frame, so it tracked family rather than
@@ -40,6 +48,7 @@ from pathlib import Path
 
 import gemmi
 import numpy as np
+from Bio.Align import substitution_matrices
 
 from opsinfenster import align, fenestration, route
 from opsinfenster import clade as clade_mod
@@ -73,6 +82,32 @@ def tm_completeness(aln: align.Alignment,
 
 
 GATE_HELICES = ("TM5", "TM6")     # the two that form the fenestration
+
+
+BLOSUM62 = substitution_matrices.load("BLOSUM62")
+STANDARD = frozenset("ACDEFGHIKLMNPQRSTVWY")
+
+
+def placement_score(aln: align.Alignment, spans: dict[str, tuple[int, int]],
+                    helices) -> tuple[int, float | None]:
+    """Aligned pairs over the XR span of ``helices``, and their mean BLOSUM62 score.
+
+    Whether the alignment can be trusted to say which query residues are XR 156, 160
+    and 204. A fragment of two or three helices can be aligned a whole helix away, its
+    TM4-TM5 on XR TM5-TM6: TM-score and per-helix RMSD stay those of a good fit, since
+    helices superpose on helices, but the residue pairs score what unrelated sequences
+    do (about -1). ``fenestration.min_placement_score`` in the config has the numbers.
+    Pairs with a residue other than the twenty standard ones (X for UNK) are left out;
+    the score is None when none is left.
+    """
+    lo = min(spans[h][0] for h in helices)
+    hi = max(spans[h][1] for h in helices)
+    pairs = [(q.aa, r.aa) for q, r in aln.pairs
+             if q is not None and r is not None and lo <= r.num <= hi
+             and q.aa in STANDARD and r.aa in STANDARD]
+    if not pairs:
+        return 0, None
+    return len(pairs), float(sum(BLOSUM62[q, r] for q, r in pairs)) / len(pairs)
 
 
 def helix_deviations(query: gemmi.Structure, chain: str, frame: gemmi.Structure,
@@ -150,8 +185,13 @@ class Candidate:
         return f"{head}: {'; '.join(self.reasons)}" if self.reasons else head
 
 
-def candidacy(xr156: str | None, call: clade_mod.Call | None, cfg: dict) -> Candidate:
-    """The two conditions of ``candidate`` in the config, kept apart from the gate."""
+def candidacy(xr156: str | None, call: clade_mod.Call | None, cfg: dict,
+              unplaced: str | None = None) -> Candidate:
+    """The two conditions of ``candidate`` in the config, kept apart from the gate.
+
+    ``unplaced`` says why the residue aligned to XR 156 cannot be trusted; the residue
+    condition is then not determined, whatever residue the alignment put there.
+    """
     pos, residues = int(cfg["position"]), [str(r) for r in cfg["residues"]]
     failed, unknown = [], []
     if cfg["require_clade"]:
@@ -161,7 +201,9 @@ def candidacy(xr156: str | None, call: clade_mod.Call | None, cfg: dict) -> Cand
             unknown.append(f"the clade is uncertain -- {call.why()}")
         elif not call.is_pr_xr:
             failed.append(f"outside the PR-XR clade -- {call.why()}")
-    if xr156 is None:
+    if unplaced is not None:
+        unknown.append(f"XR {pos} is not reliably placed ({unplaced})")
+    elif xr156 is None:
         unknown.append(f"no residue aligned to XR {pos}")
     elif xr156 not in residues:
         failed.append(f"XR {pos} is {xr156}, not one of {'/'.join(residues)}")
@@ -176,12 +218,13 @@ class Checks:
     chain: str
     tm_to_frame: float
     rmsd_to_frame: float
+    placement_score: float | None           # mean BLOSUM62, fenestration.placement_helices
     retinal_in: str | None                  # RET, LYR or None
     completeness: dict[str, float]
     helix_rmsd: dict[str, float | None]     # CA RMSD to the frame, per helix
     tm56_rmsd: float | None                 # the same over TM5 and TM6 pooled
     route: route.Bottleneck
-    fenestration: fenestration.Fenestration | None   # None: XR 156/160/204 not all aligned
+    fenestration: fenestration.Fenestration | None   # None: not measured, see fenestration_why
     xr156: str | None                       # the query residue aligned to XR 156
     xr156_query_number: int | None
     turn_position: int                      # XR 160, one helical turn along TM5
@@ -192,6 +235,7 @@ class Checks:
     flags: tuple[str, ...] = field(default_factory=tuple)
     clade: clade_mod.Call | None = None      # None: DIAMOND was not available
     candidate: Candidate = Candidate(None, ("the candidacy call was not run",))
+    fenestration_why: str | None = None     # why the fenestration was not measured
 
     def fenestration_columns(self) -> dict:
         """The ``fenestration*`` columns of ``checks.tsv``, verdict first."""
@@ -214,6 +258,8 @@ class Checks:
         best = self.clade.best if self.clade is not None else None
         return {"query": self.name, "chain": self.chain,
                 "tm_to_frame": self.tm_to_frame, "rmsd_to_frame": self.rmsd_to_frame,
+                "placement_score": (None if self.placement_score is None
+                                    else round(self.placement_score, 2)),
                 "retinal_in": self.retinal_in,
                 **{f"completeness[{k}]": round(v, 3) for k, v in self.completeness.items()},
                 **{f"rmsd[{k}]": None if v is None else round(v, 2)
@@ -241,7 +287,8 @@ class Checks:
 
 
 def gate(completeness: dict[str, float], rt: route.Bottleneck,
-         cfg: dict, fen: fenestration.Fenestration | None = None) -> Gate:
+         cfg: dict, fen: fenestration.Fenestration | None = None,
+         fen_why: str | None = None) -> Gate:
     """The conditions that skip docking, and nothing else.
 
     All three are about the protein: no fenestration, TM5 incomplete, TM6 incomplete.
@@ -249,7 +296,7 @@ def gate(completeness: dict[str, float], rt: route.Bottleneck,
     clearance through the wall in the query's own frame (``opsinfenster.fenestration``)
     or the bottleneck along the reference routes (``opsinfenster.route``). How far
     TM5-TM6 sits from the frame is a flag, not a condition -- see the module docstring
-    and ``route.flag_tm56_rmsd``.
+    and ``route.flag_tm56_rmsd``. ``fen_why`` is why ``fen`` is None, for the reason.
     """
     reasons = []
     if cfg["require_fenestration"]:
@@ -260,8 +307,9 @@ def gate(completeness: dict[str, float], rt: route.Bottleneck,
         else:
             need = float(cfg["min_clearance"])
             if fen is None:
-                reasons.append("no fenestration measured (XR 156, 160 and 204 are not "
-                               "all aligned, so the fenestration has no frame)")
+                reasons.append("no fenestration measured ("
+                               + (fen_why or "XR 156, 160 and 204 are not all aligned, so "
+                                  "the fenestration has no frame") + ")")
             elif fen.clearance is None:
                 reasons.append(f"no fenestration (no probe passes the wall, "
                                f"needs {need:.2f} A)")
@@ -292,10 +340,24 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
     tm56 = helix_rmsd(dev)
     rt = route.measure(receptor, routes, chain)
     mapping = aln.mapping()
-    try:
-        fen = fenestration.measure(receptor, chain, mapping, cfg["fenestration"])
-    except KeyError as e:
-        fen, fen_missing = None, str(e).strip("'\"")
+    fcfg = cfg["fenestration"]
+    helices = [str(h) for h in fcfg["placement_helices"]]
+    n_pl, score = placement_score(aln, spans, helices)
+    floor = float(fcfg["min_placement_score"])
+    unplaced = None
+    if score is not None and score < floor:
+        unplaced = (f"the {n_pl} residue pairs the alignment to the XR frame makes over "
+                    f"{'-'.join(dict.fromkeys((helices[0], helices[-1])))} score "
+                    f"{score:.2f} on average (BLOSUM62, needs {floor:.2f}), as unrelated "
+                    "sequences do: XR 156, 160 and 204 may be placed a helix away")
+    fen, fen_missing = None, None
+    if unplaced is not None:
+        fen_missing = unplaced
+    else:
+        try:
+            fen = fenestration.measure(receptor, chain, mapping, fcfg)
+        except KeyError as e:
+            fen_missing = str(e).strip("'\"")
     at156 = mapping.get(FENESTRATION_POSITION)
     at_lys = mapping.get(RETINAL_LYSINE)
     # Read the candidacy residue at the position the config names, which is 156 by
@@ -321,7 +383,9 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                      "calibration here. Every structure measured this far out has been "
                      "closed, so an open call up here is the one to check by hand")
     if fen is None:
-        flags.append(f"the fenestration was not measured: {fen_missing}")
+        flags.append(f"the fenestration was not measured: {fen_missing}"
+                     + ("; the residues reported at XR 156, 160 and 240 come from the "
+                        "same alignment" if unplaced is not None else ""))
     else:
         lo, hi = (float(v) for v in cfg["fenestration"]["frame_spacing"])
         sp = fen.frame.spacing
@@ -367,11 +431,13 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
         flags.append("incomplete outside the gate: "
                      + ", ".join(f"{k} {v:.2f}" for k, v in sorted(low.items())))
 
-    return Checks(name, chain, aln.tm_ref, aln.rmsd, retinal_in, completeness,
+    return Checks(name, chain, aln.tm_ref, aln.rmsd, score, retinal_in, completeness,
                   per_helix, tm56, rt, fen,
                   at156.aa if at156 else None, at156.num if at156 else None,
                   turn_pos, at_turn.aa if at_turn else None,
                   at_turn.num if at_turn else None,
                   at_lys.label() if at_lys else None,
-                  gate(completeness, rt, cfg["gate"], fen), tuple(flags),
-                  clade=clade, candidate=candidacy(at_candidate, clade, cfg["candidate"]))
+                  gate(completeness, rt, cfg["gate"], fen, fen_missing), tuple(flags),
+                  clade=clade,
+                  candidate=candidacy(at_candidate, clade, cfg["candidate"], unplaced),
+                  fenestration_why=fen_missing)

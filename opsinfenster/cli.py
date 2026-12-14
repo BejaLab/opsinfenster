@@ -134,7 +134,10 @@ def _print_checks(q) -> None:
     c = q.checks
     typer.secho(f"\n{q.name}", bold=True)
     typer.echo(f"    chain {c.chain}, TM-score to the XR frame {c.tm_to_frame:.3f} "
-               f"(RMSD {c.rmsd_to_frame:.2f} A), retinal in the input: {c.retinal_in or 'none'}")
+               f"(RMSD {c.rmsd_to_frame:.2f} A"
+               + ("" if c.placement_score is None else
+                  f", BLOSUM62 {c.placement_score:+.2f} a pair where XR 156 is placed")
+               + f"), retinal in the input: {c.retinal_in or 'none'}")
     typer.echo("    TM completeness  "
                + "  ".join(f"{k} {v:.2f}" for k, v in sorted(c.completeness.items())))
     typer.echo("    CA RMSD to frame "
