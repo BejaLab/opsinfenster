@@ -2,10 +2,10 @@
 """Pack the large reference data into a release asset and pin it in `data/release.json`.
 
 The data that are too large for git -- and, for the clade set, rebuilt with every atlas
-release, so each rebuild would add another full copy to history -- are published as a
-release asset of the repository instead, on a tag of their own (`data-YYYY-MM-DD`), and
-`opsinfenster fetch-data` installs them (see `opsinfenster/resources.py`). What goes in
-is `ASSET` below, the paths `.gitignore` keeps out of git:
+release, so each rebuild would add another full copy to history -- are attached to the
+code release instead, as `opsinfenster-data-<version>.tar.gz`, and `opsinfenster
+fetch-data` installs them (see `opsinfenster/resources.py`). What goes in is `ASSET`
+below, the paths `.gitignore` keeps out of git:
 
 - `clade_representatives.faa.gz` -- the atlas representatives (`build_clade_set.py`)
 - `af3/<run>/best/*/` -- the best AlphaFold 3 model per query and its summary
@@ -14,32 +14,36 @@ is `ASSET` below, the paths `.gitignore` keeps out of git:
 - `reference_frame/source/` -- the PyMOL session the frame was built from
   (`build_reference_frame.py`)
 
+Run it only for a release whose data changed, after setting the version in
+`pyproject.toml`: it pins that version's tag (`v<version>`). A release with the same
+data keeps the pin it inherits, pointing at the release where they last changed, and
+uploads nothing.
+
 The tarball is reproducible: entries sorted, owner, mode and times fixed, and the gzip
 header carries no time or name, so the same files give the same sha256.
 
-    python scripts/build_data_release.py                    # tag data-<today>, into dist/
+    python scripts/build_data_release.py                    # into dist/
 
-Publishing is by hand; this script never does it. Commit the new pin, tag that commit with
-the tag it prints and push the tag (`git tag <tag> && git push origin <tag>`), then open
-`https://github.com/<repo>/releases/new?tag=<tag>`, attach the tarball under its own name
-and publish. The tarball's name and sha256 must stay as pinned: `fetch-data` refuses
-anything else. It rewrites `release.json` (unless
-`--no-pin`), so the code committed with it fetches exactly this tarball.
+Publishing is by hand; this script never does it. Commit the pin with the version, tag
+that commit `v<version>` and push the tag, then create the release from it on GitHub and
+attach the tarball under its own name. Its name and sha256 must stay as pinned:
+`fetch-data` refuses anything else.
 """
 
 from __future__ import annotations
 
 import argparse
-import datetime
 import gzip
 import hashlib
 import io
 import json
 import sys
 import tarfile
+import tomllib
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parents[1] / "opsinfenster" / "data"
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "opsinfenster" / "data"
 REPO = "BejaLab/opsinfenster"
 AF3_RUNS = ("af3_opsinfenster", "af3_opsinfenster_refs", "af3_opsinfenster_constructs",
             "af3_opsinfenster_double")
@@ -80,27 +84,32 @@ def pack(data: Path, files: list[Path], out: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--tag", default=f"data-{datetime.date.today().isoformat()}")
+    ap.add_argument("--version", help="Default: the version in pyproject.toml.")
     ap.add_argument("--data", type=Path, default=DATA)
     ap.add_argument("-o", "--out", type=Path, default=Path("dist"))
     ap.add_argument("--no-pin", action="store_true", help="Leave data/release.json alone.")
     args = ap.parse_args()
 
+    version = args.version or tomllib.loads(
+        (ROOT / "pyproject.toml").read_text())["project"]["version"]
+    if ".dev" in version:
+        sys.exit(f"version {version} is a development version: set the release's first")
+    tag = f"v{version}"
     files = collect(args.data)
     args.out.mkdir(parents=True, exist_ok=True)
-    asset = f"opsinfenster-{args.tag}.tar.gz"
+    asset = f"opsinfenster-data-{version}.tar.gz"
     out = args.out / asset
     pack(args.data, files, out)
     digest = hashlib.sha256(out.read_bytes()).hexdigest()
-    rel = {"repo": REPO, "tag": args.tag, "asset": asset, "sha256": digest,
+    rel = {"repo": REPO, "tag": tag, "asset": asset, "sha256": digest,
            "bytes": out.stat().st_size}
     print(f"{out}: {len(files)} files, {rel['bytes'] / 2**20:.1f} MiB, sha256 {digest}")
     if not args.no_pin:
         (DATA / "release.json").write_text(json.dumps(rel, indent=2) + "\n")
         print(f"pinned in {DATA / 'release.json'}")
-    print(f"\nto publish: commit the pin, then\n"
-          f"  git tag {args.tag} && git push origin {args.tag}\n"
-          f"  https://github.com/{REPO}/releases/new?tag={args.tag}  (attach {out})")
+    print(f"\nto publish: commit the pin with the version, then\n"
+          f"  git tag -a {tag} -m 'opsinfenster {version}' && git push origin {tag}\n"
+          f"  https://github.com/{REPO}/releases/new?tag={tag}  (attach {out})")
 
 
 if __name__ == "__main__":

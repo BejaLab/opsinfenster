@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opsinfenster"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Carotenoid-antenna binding potential of PR-XR-clade rhodopsins: fenestration, docking, orientation."
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]

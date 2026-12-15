@@ -299,19 +299,20 @@ reference antennas and the shared docking box, the carotenoid panel, the XR
 transmembrane spans, the curated reference structures and critical positions, the
 fenestration calibration table, the AlphaFold 3 inputs and the two fitted shape maps.
 
-**A release asset** (`opsinfenster fetch-data`): the atlas clade representatives, the
-best AlphaFold 3 model of every reference and variant, and the PyMOL session the frame
-was built from. They are too large for git, and the clade set changes with every atlas
-release. `opsinfenster/data/release.json` pins the tag and the sha256, so a given commit
-always gets the same files. A source checkout that holds a file in `opsinfenster/data/`
-uses it before the installed copy, so a rebuilt file is picked up at once.
+**Attached to the release** (`opsinfenster fetch-data`): the atlas clade
+representatives, the best AlphaFold 3 model of every reference and variant, and the
+PyMOL session the frame was built from, as `opsinfenster-data-<version>.tar.gz`. They
+are too large for git, and the clade set changes with every atlas release.
+`opsinfenster/data/release.json` pins the release and the sha256, so a given commit
+always gets the same files; a version whose data did not change points at the release
+where they last did. A source checkout that holds a file in `opsinfenster/data/` uses it
+before the installed copy, so a rebuilt file is picked up at once.
 
 `scripts/build_*.py` and `scripts/measure_*.py` regenerate each of them;
-`scripts/exp_*.py` are the experiments behind the thresholds. To publish rebuilt release
-data, `scripts/build_data_release.py` packs them into `dist/` and re-pins
-`release.json`. Commit the new pin, tag that commit with the tag the script prints and push
-the tag, then create the release from that tag on GitHub (Releases → Draft a new
-release) and attach the tarball under its own name.
+`scripts/exp_*.py` are the experiments behind the thresholds. For a release whose data changed,
+`scripts/build_data_release.py` packs them into `dist/` and re-pins `release.json` to that
+version; commit the pin with the version, tag it, and attach the tarball to the
+release.
 
 ## Development
 

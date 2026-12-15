@@ -1,7 +1,7 @@
 {
   "repo": "BejaLab/opsinfenster",
-  "tag": "data-2026-12-15",
-  "asset": "opsinfenster-data-2026-12-15.tar.gz",
+  "tag": "v0.1.0",
+  "asset": "opsinfenster-data-0.1.0.tar.gz",
   "sha256": "d69754b60d1d7d3bafaac836429011f5431b54917dd02989b5769209208ec451",
   "bytes": 13743145
 }
