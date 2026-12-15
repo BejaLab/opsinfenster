@@ -18,7 +18,7 @@ adopt, and how well each one scores.
 | `opsinfenster run` | **works** — check, gate, then dock whatever passed |
 | `opsinfenster doctor` | **works** — which external tools were found and what each enables |
 | `opsinfenster fengeom` | **works** — the cross-section of each fenestration, its area and outline, and where it sits on a bundled reference map |
-| clade call | **works** — DIAMOND against 52 053 atlas representatives bundled with the package; no network, no database |
+| clade call | **works** — DIAMOND against 89 269 atlas representatives from the reference data (`fetch-data`); no network at run time, no database |
 | TM3 motif, critical positions | not implemented |
 | retinal pocket detection | not implemented |
 | `calibrate`, `build-refs`, `report.xlsx` | not implemented |
@@ -41,8 +41,14 @@ conda env create -f environment.yaml -p ./env      # or -n opsinfenster for a sh
 conda activate ./env
 pip install -e .                                   # `pip install .` for a shared install
 scripts/install_smina.sh                           # into the active env; or pass its prefix
+opsinfenster fetch-data                            # the large reference data, ~13 MB, once
 opsinfenster doctor
 ```
+
+`fetch-data` downloads the reference data that are too large for the package (see
+[Reference data](#reference-data)) from this repository's release, checks the sha256
+the package pins, and unpacks them into `<env>/share/opsinfenster/<tag>/`. On a machine
+without internet, download the tarball elsewhere and pass it with `--from`.
 
 smina cannot be solved into the env itself: it is built against a 2023 boost and would
 drag the whole stack back with it (see the note in `environment-smina.yaml`). The script
@@ -67,8 +73,8 @@ says what a missing one disables:
 **The first clade call is slower.** The atlas representatives ship as a gzipped FASTA;
 the DIAMOND databases built from them go to a cache (`$OPSINFENSTER_CACHE`, else
 `$XDG_CACHE_HOME/opsinfenster`) on first use, keyed by the content of the set and the
-DIAMOND version, and every later run reuses them. Nothing is fetched, ever — the atlas
-is not contacted at run time.
+DIAMOND version, and every later run reuses them. Nothing is fetched at run time, and
+the atlas is not contacted.
 
 ## Quick start
 
@@ -174,8 +180,8 @@ read closed anyway.
 A separate question from the gate, and deliberately not merged with it. A **candidate**
 is a protein of the PR-XR clade carrying **G or A at XR 156**:
 
-- **the clade** comes from a DIAMOND search against 52 053 atlas representatives bundled
-  with the package — the PR-XR-like and the other classes as two databases, one hit each,
+- **the clade** comes from a DIAMOND search against 89 269 atlas representatives from the
+  reference data — the PR-XR-like and the other classes as two databases, one hit each,
   so the best hit on each side always comes back and a near-tie shows. Below 30 % identity
   to everything the answer is *uncertain*, not negative. Identity to the bundled reference
   *structures* cannot do this job: a real clade member has been seen at 28.6 %;
@@ -273,13 +279,26 @@ Unknown keys are an error, so a typo cannot silently fall back to a default.
 
 ## Reference data
 
-Built once and shipped inside the package (`opsinfenster/data/`), never fetched at run
-time: the XR (3DDL) frame with the eight reference antennas and the shared docking box,
-the carotenoid panel, the XR transmembrane spans, the curated reference structures and
-critical positions, AlphaFold 3 models of every reference, the fenestration calibration
-table, the atlas clade representatives and the two fitted shape maps. `scripts/build_*.py`
-and `scripts/measure_*.py` regenerate each of them; `scripts/exp_*.py` are the experiments
-behind the thresholds.
+Built once, never fetched at run time, in two parts.
+
+**In git and in the package** (`opsinfenster/data/`): the XR (3DDL) frame with the eight
+reference antennas and the shared docking box, the carotenoid panel, the XR
+transmembrane spans, the curated reference structures and critical positions, the
+fenestration calibration table, the AlphaFold 3 inputs and the two fitted shape maps.
+
+**A release asset** (`opsinfenster fetch-data`): the atlas clade representatives, the
+best AlphaFold 3 model of every reference and variant, and the PyMOL session the frame
+was built from. They are too large for git, and the clade set changes with every atlas
+release. `opsinfenster/data/release.json` pins the tag and the sha256, so a given commit
+always gets the same files. A source checkout that holds a file in `opsinfenster/data/`
+uses it before the installed copy, so a rebuilt file is picked up at once.
+
+`scripts/build_*.py` and `scripts/measure_*.py` regenerate each of them;
+`scripts/exp_*.py` are the experiments behind the thresholds. To publish rebuilt release
+data, `scripts/build_data_release.py` packs them into `dist/` and re-pins
+`release.json`. Commit the new pin, tag that commit with the tag the script prints and push
+the tag, then create the release from that tag on GitHub (Releases → Draft a new
+release) and attach the tarball under its own name.
 
 ## Development
 

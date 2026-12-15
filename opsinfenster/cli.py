@@ -587,6 +587,12 @@ def doctor(config: ConfigOpt = None) -> None:
     except resources.DataNotFound as exc:
         typer.secho(f"  data     MISSING: {exc}", fg=typer.colors.RED)
         data_ok = False
+    tag, fetched = resources.release()["tag"], resources.fetched_dir()
+    if fetched.is_dir():
+        typer.echo(f"  release  {tag}  {fetched}")
+    else:
+        typer.secho(f"  release  {tag} not installed: run `opsinfenster fetch-data`",
+                    fg=typer.colors.YELLOW)
     typer.echo("")
     found = tools.probe(cfg["tools"])
     for t in found.values():
@@ -599,6 +605,31 @@ def doctor(config: ConfigOpt = None) -> None:
         typer.echo(f"  {mark} {t.name:8s} {detail}")
     if not data_ok:
         raise typer.Exit(1)
+
+
+@app.command("fetch-data")
+def fetch_data(
+        source: Annotated[str | None, typer.Option(
+            "--from", help="The release tarball's URL or a local copy of it (default: "
+                           "download it from the repository's release).")] = None,
+        force: Annotated[bool, typer.Option(
+            "--force", help="Install again over an installed copy.")] = False) -> None:
+    """Install the reference data too large for the package (the clade set, the
+    AlphaFold 3 models), as pinned in data/release.json, into this env."""
+    from opsinfenster import resources
+
+    rel, dest = resources.release(), resources.fetched_dir()
+    if dest.is_dir() and not force:
+        typer.echo(f"{rel['tag']} is already installed in {dest}")
+        return
+    typer.echo(f"fetching {rel['tag']} ({rel['bytes'] / 2**20:.1f} MiB) from "
+               f"{source or resources.release_url(rel)}")
+    try:
+        dest = resources.fetch_data(source, force=force)
+    except (OSError, resources.DataMismatch) as exc:
+        typer.secho(f"failed: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"installed in {dest}")
 
 
 if __name__ == "__main__":

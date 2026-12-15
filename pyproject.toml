@@ -36,11 +36,12 @@ opsinfenster = "opsinfenster.cli:app"
 include = ["opsinfenster*"]
 
 [tool.setuptools]
-# The allowlist below is the whole of the shipped data: the
-# curated tables, the XR reference frame, the AlphaFold 3 inputs, and the best
-# model per query with its summary confidences. NOT shipped,
-# although they sit in the same tree: the final/ job JSONs with MSAs and templates
-# (220 MB), the PAE files, and the superseded 1-seed run -- those go to a release asset.
+# The allowlist below is the whole of the shipped data: the curated tables, the XR
+# reference frame, the carotenoid panel, the shape maps and the AlphaFold 3 inputs. NOT
+# shipped, and not in git: the clade representative set, the best AlphaFold 3 models and
+# the frame's source session -- they are a release asset (scripts/build_data_release.py),
+# installed by `opsinfenster fetch-data` -- and the AF3 development archive (the final/
+# job JSONs with MSAs and templates, the PAE files, the superseded 1-seed run).
 include-package-data = false
 
 [tool.setuptools.package-data]
@@ -48,28 +49,21 @@ opsinfenster = [
     "default_config.yaml",
     "data/*.tsv",
     "data/*.yaml",
-    # The clade representative set (9.6 MB gzipped) and the bundled
-    # shape maps. The DIAMOND database is NOT shipped -- its format is tied to the
-    # DIAMOND version -- and is built into a user cache on first use.
-    "data/clade_representatives.faa.gz",
+    "data/release.json",
+    # The DIAMOND database is NOT shipped -- its format is tied to the DIAMOND
+    # version -- and is built into a user cache on first use.
     "data/shape_map/*.json",
     "data/shape_map/*.tsv",
-    # Files only: reference_frame/source/ (the PyMOL session the frame was
-    # built from, 2 MB) stays in git but out of the package.
+    # Files only: reference_frame/source/ is in the release asset.
     "data/reference_frame/*",
     "data/ligands/*",
     "data/af3/README.md",
     "data/af3/*.fasta",
     "data/af3/*.tsv",
     "data/af3/af3_opsinfenster/report.tsv",
-    "data/af3/af3_opsinfenster/best/*/query_model.cif",
-    "data/af3/af3_opsinfenster/best/*/query_summary_confidences.json",
     "data/af3/af3_opsinfenster_refs/report.tsv",
-    "data/af3/af3_opsinfenster_refs/best/*/query_model.cif",
-    "data/af3/af3_opsinfenster_refs/best/*/query_summary_confidences.json",
     "data/af3/af3_opsinfenster_constructs/report.tsv",
-    "data/af3/af3_opsinfenster_constructs/best/*/query_model.cif",
-    "data/af3/af3_opsinfenster_constructs/best/*/query_summary_confidences.json",
+    "data/af3/af3_opsinfenster_double/report.tsv",
 ]
 
 [tool.pytest.ini_options]

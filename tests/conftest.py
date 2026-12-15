@@ -11,7 +11,10 @@ from opsinfenster import config, resources
 from opsinfenster.dock import poses
 
 ROOT = Path(__file__).resolve().parents[1]
-AF3_REFS = ROOT / "opsinfenster" / "data" / "af3" / "af3_opsinfenster_refs" / "best"
+try:
+    AF3_REFS = resources.data_path("af3", "af3_opsinfenster_refs", "best")
+except resources.DataNotFound:  # the release data are not installed: needs_file skips
+    AF3_REFS = resources.fetched_dir() / "af3" / "af3_opsinfenster_refs" / "best"
 CACHE = ROOT / "cache" / "structures"
 
 

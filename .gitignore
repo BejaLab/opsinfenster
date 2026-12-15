@@ -14,7 +14,7 @@
 
 # AlphaFold 3 development archive: the input JSONs carry the MSAs (138 MB) and
 # the other 49 models per query live on the GPU server. Both go to a release
-# asset, not into git. The 37 best models DO ship.
+# asset, not into git. The best models are in the release data (below).
 /opsinfenster/data/af3/af3_opsinfenster/final/
 /opsinfenster/data/af3/af3_opsinfenster_refs/final/
 /opsinfenster/data/af3/af3_opsinfenster_constructs/final/
@@ -33,6 +33,14 @@ query_confidences.json
 # reference. Today's 10-seed run (af3_opsinfenster/) covers the same queries with
 # equal or better ranking scores and is the canonical one.
 /opsinfenster/data/af3/af3_antenna_binders/
+
+# The release data: a release asset, not git. scripts/build_data_release.py packs exactly
+# these into dist/ and pins the tarball in opsinfenster/data/release.json; `opsinfenster
+# fetch-data` installs it into the env. A checkout that has them here uses its own copy.
+/opsinfenster/data/clade_representatives.faa.gz
+/opsinfenster/data/af3/*/best/
+/opsinfenster/data/reference_frame/source/
+/dist/
 
 # packaging and test byproducts
 *.egg-info/

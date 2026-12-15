@@ -40,7 +40,6 @@ from opsinfenster.dock import poses, prep, run, select
 from opsinfenster.dock.box import Box
 
 CACHE = Path("cache/structures")
-AF3 = resources.data_dir() / "af3"
 
 # protein, binder (yes/no), expected class if binder, crystal (pdb, chain, state), model
 PROTEINS = [
@@ -72,7 +71,7 @@ def structures() -> list[dict]:
                             path=CACHE / f"{pdb}.cif"))
         out.append(dict(protein=protein, binder=binder, expected=expected, source="model",
                         structure=Path(model).name.removesuffix("_best"), state="apo",
-                        chain="A", path=AF3 / model / "query_model.cif"))
+                        chain="A", path=resources.data_path("af3", model, "query_model.cif")))
     return out
 
 
