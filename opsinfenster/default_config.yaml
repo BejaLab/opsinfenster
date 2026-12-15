@@ -269,22 +269,28 @@ fenestration:
   # 0.112), and 15 % of the slid alignments reach 0.10.
   placement_helices: [TM4, TM5, TM6]
   min_placement_score: -0.45
-  # XR 156 by sequence: the clade call aligns the query to its nearest atlas
-  # representative, whose own BR 138 (= XR 156) is known (clade.py). When the structural
-  # XR 156 is more than max_register_offset residues from where that alignment puts it
-  # (plus any residues the offset is carried past the aligned segment), the fenestration
-  # is not measured. Checked only against a hit of min_sequence_identity % or more.
-  # Measured 2026-12-14 (atlas data commit 223b51d, 90% PR-XR representatives):
-  #   136 Antarctic SimpleFold models   offset 0 for 106; 1-4 for 15, where opsinmaphmm
-  #                                     agrees with the structure up to 4 (k141_207461,
-  #                                     open, -4 here and 0 there); 6 and up for 15, which
-  #                                     opsinmaphmm also puts away from BR 138 wherever
-  #                                     it places BR 138 at all (6-150 residues)
+  # XR 156 by sequence, as a sanity check: the clade call aligns the query to its nearest
+  # atlas representative, whose own BR 138 (= XR 156) is known (clade.py). A pairwise
+  # alignment is not to be read at one residue, so it is read over two helical turns
+  # around BR 138, an indel there widening the place to a span (clade.Hit.br138_span).
+  # When the structural XR 156 is more than max_register_offset residues outside that
+  # span (plus any residues BR 138 is carried past the aligned segment), the placement
+  # is refused and the fenestration is not measured. Checked only against a hit of
+  # min_sequence_identity % or more. Measured 2026-12-15 (atlas data commit 223b51d, 90%
+  # PR-XR representatives):
+  #   136 Antarctic SimpleFold models   offset 0 for 109, 1 for 6, 3-4 for 7, 6 and up
+  #                                     for 9, and 5 with BR 138 outside the hit's
+  #                                     alignment (4 refused). Wherever the alignment
+  #                                     covers BR 138 and opsinmaphmm places it (126),
+  #                                     the two agree within one residue -- including the
+  #                                     3-4 and the 6 and up, where the structure is off
   #   1000 AlphaFold 3 PR-XR models     0 for 997; -4 for the 193-aa model under the
   #                                     placement_score floor; 2 with no residue
   #                                     aligned to XR 156 at all
-  # 5 is the middle of the gap between 4 and 6. Every hit there was 47 % identical or
-  # more; 30 % is the clade call's own floor for a hit it trusts (clade.FAR).
+  # 5 lets through the 3-4 residue (one helical turn) misplacements the sequence sees:
+  # this is a check against a helix-scale slide, not a second placement (2026-12-15,
+  # user). Every hit there was 47 % identical or more; 30 % is the clade call's own
+  # floor for a hit it trusts (clade.FAR).
   max_register_offset: 5
   min_sequence_identity: 30
   # A; residues with a side-chain atom this close to the axis (and within the box

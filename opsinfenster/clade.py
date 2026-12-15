@@ -19,9 +19,11 @@ what the sampling costs on atlas members held out by construction.
 
 **Where XR 156 is, from the sequence.** Each representative carries its own BR 138
 (= XR 156), read from the atlas's master alignment when the set was built. The hit's
-alignment then says where the query's XR 156 is by sequence alone (``Hit.offset``),
-which ``checks.assess`` holds against the structural alignment: a fragment of two or
-three helices can be superposed a whole helix away, and its sequence cannot.
+alignment then says roughly where the query's XR 156 is by sequence alone
+(``Hit.br138_span``, read over two helical turns, as a pairwise alignment is not to be
+trusted at one position), which ``checks.assess`` holds against the structural
+alignment as a sanity check: a fragment of two or three helices can be superposed a
+whole helix away, and its sequence cannot.
 
 **Both sides are always reported.** The two classes are searched as separate databases,
 one hit each, so the best PR-XR-like and the best non-PR-XR-like hit come back side by
@@ -62,6 +64,11 @@ BUNDLED = "clade_representatives.faa.gz"
 SENSITIVITY = "very-sensitive"
 THREADS = min(8, os.cpu_count() or 1)
 CHUNK = 500
+# How far along the representative from its BR 138 the alignment is read to place XR 156
+# (``Hit.br138_span``): two helical turns. On 136 Antarctic models it puts BR 138 within
+# one residue of where opsinmaphmm does, wherever opsinmaphmm places it, at any window
+# from 3 to 10 (2026-12-15); read at BR 138 alone, one gap made it four.
+REGISTER_WINDOW = 7
 
 
 @dataclass(frozen=True)
@@ -95,40 +102,42 @@ class Hit:
             s += b != "-"
         return out
 
-    def query_at_br138(self) -> int | None:
-        """The query position aligned to the representative's BR 138, if one is."""
-        if self.br138 is None:
-            return None
-        return next((q for q, s in self._pairs() if s == self.br138 and q is not None), None)
+    def br138_span(self, window: int = REGISTER_WINDOW) -> tuple[int, int, int] | None:
+        """The query residues the alignment can put at the representative's BR 138.
 
-    def offset(self, query_pos: int) -> tuple[int, int] | None:
-        """Where ``query_pos`` sits relative to the representative's BR 138.
-
-        Returns ``(offset, slack)``: the representative position the query residue is
-        aligned to, minus its BR 138, and how far that had to be carried past the aligned
-        segment (0 inside it; outside, the offset is extrapolated residue by residue and
-        every extrapolated residue is one an unseen gap could absorb). A query residue
-        aligned to a gap takes the representative position before it, with slack 1.
-        None without a BR 138 or an alignment.
+        A pairwise alignment is not to be read at a single position: an indel next to BR
+        138 is placed on one side of it or the other by little more than chance, and the
+        query residue facing BR 138 moves by the indel's length with it (k141_207461: a
+        four-residue gap put the residue opsinmaphmm places at BR 138 four before it).
+        So every aligned pair within ``window`` residues of BR 138 on the representative
+        places BR 138 on the query along its own diagonal, and the span runs from the
+        first of these places to the last: an indel inside the window widens it instead of
+        shifting it. Returns ``(first, last, slack)``, 1-based query positions, which
+        may lie outside the query; slack is 0 unless no pair falls inside the window, and
+        BR 138 is then carried from the nearest aligned pair, slack being how far. None
+        without a BR 138 or an alignment.
         """
-        pairs = self._pairs()
+        pairs = [(q, s) for q, s in self._pairs() if q is not None and s is not None]
         if self.br138 is None or not pairs:
             return None
-        aligned = [(q, s) for q, s in pairs if q is not None and s is not None]
-        if not aligned:
+        near = [q - s for q, s in pairs if abs(s - self.br138) <= window]
+        if near:
+            return self.br138 + min(near), self.br138 + max(near), 0
+        q, s = min(pairs, key=lambda p: abs(p[1] - self.br138))
+        return q + self.br138 - s, q + self.br138 - s, abs(s - self.br138)
+
+    def offset(self, query_pos: int, window: int = REGISTER_WINDOW) -> tuple[int, int] | None:
+        """How far ``query_pos`` lies from the span ``br138_span`` puts at BR 138.
+
+        Returns ``(offset, slack)``: query residues from the nearer end of the span,
+        negative before it, 0 inside it, and the span's slack. None as ``br138_span``.
+        """
+        got = self.br138_span(window)
+        if got is None:
             return None
-        (q0, s0), (q1, s1) = aligned[0], aligned[-1]
-        if query_pos < q0:
-            return s0 - (q0 - query_pos) - self.br138, q0 - query_pos
-        if query_pos > q1:
-            return s1 + (query_pos - q1) - self.br138, query_pos - q1
-        last = None
-        for q, s in pairs:
-            if s is not None:
-                last = s
-            if q == query_pos:
-                return (s - self.br138, 0) if s is not None else (last - self.br138, 1)
-        return None
+        lo, hi, slack = got
+        return (query_pos - hi if query_pos > hi else query_pos - lo if query_pos < lo
+                else 0), slack
 
 
 @dataclass(frozen=True)

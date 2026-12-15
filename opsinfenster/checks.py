@@ -35,12 +35,18 @@ the candidacy call undetermined (2026-12-14; the numbers are in the config):
 
 * **the sequence** (``sequence_placement``): the clade call's alignment to the nearest
   atlas representative, whose own BR 138 is known, places XR 156 independently of the
-  structure, and the two must agree within ``fenestration.max_register_offset``;
+  structure, and the two must agree within ``fenestration.max_register_offset``. It is
+  a sanity check against a helix-scale slide, not a second placement: a pairwise
+  alignment is not to be read at one residue, so it is read over two helical turns
+  around BR 138 (``clade.Hit.br138_span``);
 * **the residue pairs** (``placement_score``): over TM4-TM6 they must score above
   ``fenestration.min_placement_score`` (mean BLOSUM62), which they do not when the
   register is wrong -- the check that still works without DIAMOND or a close hit.
 
-The TM completeness comes from the same alignment, so the flag says so when it is refused.
+Everything else read through a refused alignment is withheld with it, as empty columns
+(2026-12-15, the Antarctica project): the residues at XR 156, 160 and 240, the TM
+completeness, the per-helix RMSDs and the route bottleneck. ``placement`` in
+``checks.tsv`` says which check refused it, and ``placement_why`` why.
 
 TM5-TM6 distance from the frame was a fourth gate condition until 2026-11-12. It is a
 flag now (``route.flag_tm56_rmsd``, provenance in the config): the quantity
@@ -244,8 +250,18 @@ class Checks:
     clade: clade_mod.Call | None = None      # None: DIAMOND was not available
     candidate: Candidate = Candidate(None, ("the candidacy call was not run",))
     fenestration_why: str | None = None     # why the fenestration was not measured
-    xr156_by_sequence: str | None = None    # XR 156 as the clade hit's alignment places it
+    xr156_by_sequence: str | None = None    # XR 156 as the clade hit's alignment places it,
+                                            # a residue or a span (A44-M48)
     xr156_offset: int | None = None         # the structural XR 156, in residues from it
+    # ok (both checks ran), ok (score only), not checked, not aligned (no XR 156), or
+    # refused: score / sequence / score, sequence -- and why it was refused
+    placement: str | None = None
+    placement_why: str | None = None
+
+    @property
+    def refused(self) -> bool:
+        """The alignment to the XR frame does not say which residues are which."""
+        return (self.placement or "").startswith("refused")
 
     def fenestration_columns(self) -> dict:
         """The ``fenestration*`` columns of ``checks.tsv``, verdict first."""
@@ -264,21 +280,28 @@ class Checks:
                 "fenestration_plane": ",".join(f.frame.residues)}
 
     def row(self) -> dict:
-        """One flat row for ``checks.tsv``."""
+        """One flat row for ``checks.tsv``.
+
+        A refused placement leaves empty what was read through it: the TM completeness,
+        the per-helix RMSDs and the route bottleneck here (the residues are None already).
+        """
         best = self.clade.best if self.clade is not None else None
+        off = self.refused
         return {"query": self.name, "chain": self.chain,
                 "tm_to_frame": self.tm_to_frame, "rmsd_to_frame": self.rmsd_to_frame,
                 "placement_score": (None if self.placement_score is None
                                     else round(self.placement_score, 2)),
+                "placement": self.placement, "placement_why": self.placement_why,
                 "retinal_in": self.retinal_in,
-                **{f"completeness[{k}]": round(v, 3) for k, v in self.completeness.items()},
-                **{f"rmsd[{k}]": None if v is None else round(v, 2)
+                **{f"completeness[{k}]": None if off else round(v, 3)
+                   for k, v in self.completeness.items()},
+                **{f"rmsd[{k}]": None if off or v is None else round(v, 2)
                    for k, v in self.helix_rmsd.items()},
-                "tm56_rmsd": None if self.tm56_rmsd is None else round(self.tm56_rmsd, 2),
+                "tm56_rmsd": None if off or self.tm56_rmsd is None else round(self.tm56_rmsd, 2),
                 **self.fenestration_columns(),
-                "route_bottleneck": round(self.route.bottleneck, 2),
-                "route": self.route.route,
-                "route_residue": self.route.blocked_by,
+                "route_bottleneck": None if off else round(self.route.bottleneck, 2),
+                "route": None if off else self.route.route,
+                "route_residue": None if off else self.route.blocked_by,
                 "xr156": self.xr156, "xr156_query_number": self.xr156_query_number,
                 "xr156_by_sequence": self.xr156_by_sequence,
                 "xr156_offset": self.xr156_offset,
@@ -301,17 +324,19 @@ class Checks:
 def sequence_placement(receptor: gemmi.Structure, chain: str, at156: align.Residue | None,
                        call: clade_mod.Call | None, cfg: dict
                        ) -> tuple[str | None, int | None, str | None]:
-    """XR 156 by sequence, against the structural placement.
+    """XR 156 by sequence, against the structural placement: a sanity check.
 
     The clade call aligns the query's sequence to its nearest atlas representative, whose
-    own BR 138 (= XR 156) is known; that places XR 156 independently of the structure.
-    Returns the query residue the sequence places there (or None), the structural XR 156's
-    offset from it in residues (or None), and why the structural placement is refused
-    (None when it stands or cannot be checked).
+    own BR 138 (= XR 156) is known; that places XR 156 independently of the structure,
+    though only roughly: the alignment is read over two helical turns around BR 138, and
+    an indel there widens the place to a span of residues (``clade.Hit.br138_span``).
+    Returns the query residue or span the sequence places there (or None), the structural
+    XR 156's offset from it in residues (0 inside the span; or None), and why the
+    structural placement is refused (None when it stands or cannot be checked).
 
     It is checked only against a hit at ``min_sequence_identity`` or more, and it is
-    refused when the offset exceeds ``max_register_offset`` plus the residues it had to be
-    extrapolated past the aligned segment (``clade.Hit.offset``).
+    refused when the offset exceeds ``max_register_offset`` plus the residues BR 138 had
+    to be carried past the aligned segment.
     """
     hit = call.placing() if call is not None else None
     if hit is None or at156 is None or hit.pident < float(cfg["min_sequence_identity"]):
@@ -319,8 +344,13 @@ def sequence_placement(receptor: gemmi.Structure, chain: str, at156: align.Resid
     residues = align.chain_residues(receptor, chain)
     index = next((i for i, r in enumerate(residues, 1)
                   if (r.num, r.icode.strip()) == (at156.num, at156.icode.strip())), None)
-    q = hit.query_at_br138()
-    by_seq = residues[q - 1].label() if q is not None and q <= len(residues) else None
+    span = hit.br138_span()
+    by_seq = None
+    if span is not None:
+        lo, hi = max(span[0], 1), min(span[1], len(residues))
+        if lo <= hi:
+            by_seq = residues[lo - 1].label() + ("" if lo == hi else
+                                                 f"-{residues[hi - 1].label()}")
     got = hit.offset(index) if index is not None else None
     if got is None:
         return by_seq, None, None
@@ -337,7 +367,7 @@ def sequence_placement(receptor: gemmi.Structure, chain: str, at156: align.Resid
 
 def gate(completeness: dict[str, float], rt: route.Bottleneck,
          cfg: dict, fen: fenestration.Fenestration | None = None,
-         fen_why: str | None = None) -> Gate:
+         fen_why: str | None = None, refused: bool = False) -> Gate:
     """The conditions that skip docking, and nothing else.
 
     All three are about the protein: no fenestration, TM5 incomplete, TM6 incomplete.
@@ -346,7 +376,11 @@ def gate(completeness: dict[str, float], rt: route.Bottleneck,
     or the bottleneck along the reference routes (``opsinfenster.route``). How far
     TM5-TM6 sits from the frame is a flag, not a condition -- see the module docstring
     and ``route.flag_tm56_rmsd``. ``fen_why`` is why ``fen`` is None, for the reason.
+    ``refused``: the alignment to the frame is refused (``fen_why`` says why), so nothing
+    read through it -- the route bottleneck, the TM completeness -- is a reason.
     """
+    if refused:
+        return Gate(False, (f"no fenestration measured ({fen_why})",))
     reasons = []
     if cfg["require_fenestration"]:
         if cfg.get("fenestration_measure", "clearance") == "route":
@@ -393,16 +427,26 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
     helices = [str(h) for h in fcfg["placement_helices"]]
     n_pl, score = placement_score(aln, spans, helices)
     floor = float(fcfg["min_placement_score"])
-    unplaced = None
+    refusals = {}
     if score is not None and score < floor:
-        unplaced = (f"the {n_pl} residue pairs the alignment to the XR frame makes over "
-                    f"{'-'.join(dict.fromkeys((helices[0], helices[-1])))} score "
-                    f"{score:.2f} on average (BLOSUM62, needs {floor:.2f}), as unrelated "
-                    "sequences do: XR 156, 160 and 204 may be placed a helix away")
+        refusals["score"] = (
+            f"the {n_pl} residue pairs the alignment to the XR frame makes over "
+            f"{'-'.join(dict.fromkeys((helices[0], helices[-1])))} score "
+            f"{score:.2f} on average (BLOSUM62, needs {floor:.2f}), as unrelated "
+            "sequences do: XR 156, 160 and 204 may be placed a helix away")
     at156 = mapping.get(FENESTRATION_POSITION)
     by_seq, offset, misplaced = sequence_placement(receptor, chain, at156, clade, fcfg)
     if misplaced is not None:
-        unplaced = misplaced
+        refusals["sequence"] = misplaced
+    unplaced = "; and ".join(refusals.values()) if refusals else None
+    if refusals:
+        placement = "refused: " + ", ".join(refusals)
+    elif at156 is None:
+        placement = "not aligned"
+    elif offset is not None:
+        placement = "ok"
+    else:
+        placement = "ok (score only)" if score is not None else "not checked"
     fen, fen_missing = None, None
     if unplaced is not None:
         fen_missing = unplaced
@@ -412,12 +456,15 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
         except KeyError as e:
             fen_missing = str(e).strip("'\"")
     at_lys = mapping.get(RETINAL_LYSINE)
+    if unplaced is not None:
+        # which residues these are is exactly what the refused alignment cannot say
+        at156 = at_lys = None
     # Read the candidacy residue at the position the config names, which is 156 by
     # default but need not be: the message and the residue must come from the same place.
     cand_at = mapping.get(int(cfg["candidate"]["position"]))
     at_candidate = cand_at.aa if cand_at else None
     turn_pos = int(cfg["fenestration"]["turn_position"])
-    at_turn = mapping.get(turn_pos)
+    at_turn = mapping.get(turn_pos) if unplaced is None else None
     binder_res = [str(r) for r in cfg["fenestration"]["turn_binder_residues"]]
 
     flags = []
@@ -428,7 +475,7 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                      "TM5-TM6 does not rescue such calls, so "
                      "read them as distance, not as a known artefact")
     tm56_limit = float(cfg["route"]["flag_tm56_rmsd"])
-    if tm56 is not None and tm56 > tm56_limit:
+    if unplaced is None and tm56 is not None and tm56 > tm56_limit:
         flags.append(f"TM5-TM6 sits {tm56:.2f} A CA RMSD from the frame (flagged above "
                      f"{tm56_limit:.2f}): the route bottleneck and the orientation call are "
                      "both read in that frame, so both are further from their "
@@ -436,9 +483,9 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                      "closed, so an open call up here is the one to check by hand")
     if fen is None:
         flags.append(f"the fenestration was not measured: {fen_missing}"
-                     + ("; the TM completeness and the residues reported at XR 156, 160 "
-                        "and 240 come from the same alignment" if unplaced is not None
-                        else ""))
+                     + ("; the residues at XR 156, 160 and 240, the TM completeness, the "
+                        "per-helix RMSDs and the route bottleneck would come from the same "
+                        "alignment and are left empty" if unplaced is not None else ""))
     else:
         lo, hi = (float(v) for v in cfg["fenestration"]["frame_spacing"])
         sp = fen.frame.spacing
@@ -463,24 +510,28 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
             fen = replace(fen, blockers=fenestration.blockers(
                 receptor, chain, mapping, cfg["fenestration"], need,
                 small=tuple(str(r) for r in cfg["candidate"]["residues"])))
-    if at156 is None:
-        flags.append("no residue aligned to XR 156, the fenestration position")
-    if at_turn is None:
-        flags.append(f"no residue aligned to XR {turn_pos}, the second residue of the opening")
-    elif at_turn.aa not in binder_res:
-        flags.append(f"XR {turn_pos} is {at_turn.label()}, not one of {'/'.join(binder_res)}: "
-                     "every known antenna binder carries T, G or A one helical turn along "
-                     f"TM5 from 156, and no non-binder does")
-    if at_lys is None:
-        flags.append("no residue aligned to XR 240, the retinal lysine")
-    elif at_lys.aa != "K":
-        flags.append(f"the residue at the retinal lysine (XR 240) is {at_lys.label()}, not a lysine")
+    # a refused placement has said all of this in its own flag above
+    if unplaced is None:
+        if at156 is None:
+            flags.append("no residue aligned to XR 156, the fenestration position")
+        if at_turn is None:
+            flags.append(f"no residue aligned to XR {turn_pos}, the second residue of the "
+                         "opening")
+        elif at_turn.aa not in binder_res:
+            flags.append(f"XR {turn_pos} is {at_turn.label()}, not one of "
+                         f"{'/'.join(binder_res)}: every known antenna binder carries T, G "
+                         f"or A one helical turn along TM5 from 156, and no non-binder does")
+        if at_lys is None:
+            flags.append("no residue aligned to XR 240, the retinal lysine")
+        elif at_lys.aa != "K":
+            flags.append(f"the residue at the retinal lysine (XR 240) is {at_lys.label()}, "
+                         "not a lysine")
     if retinal_in is None:
         flags.append("the input carries no retinal: docked without it, unlike the "
                      "reference complexes")
     # the same bar as the gate's for TM5 and TM6 (default_config.yaml), as a flag only
     low = {k: v for k, v in completeness.items() if v < 0.85 and k not in ("TM5", "TM6")}
-    if low:
+    if low and unplaced is None:
         flags.append("incomplete outside the gate: "
                      + ", ".join(f"{k} {v:.2f}" for k, v in sorted(low.items())))
 
@@ -490,8 +541,9 @@ def assess(name: str, receptor: gemmi.Structure, chain: str, aln: align.Alignmen
                   turn_pos, at_turn.aa if at_turn else None,
                   at_turn.num if at_turn else None,
                   at_lys.label() if at_lys else None,
-                  gate(completeness, rt, cfg["gate"], fen, fen_missing), tuple(flags),
+                  gate(completeness, rt, cfg["gate"], fen, fen_missing,
+                       refused=unplaced is not None), tuple(flags),
                   clade=clade,
                   candidate=candidacy(at_candidate, clade, cfg["candidate"], unplaced),
                   fenestration_why=fen_missing, xr156_by_sequence=by_seq,
-                  xr156_offset=offset)
+                  xr156_offset=offset, placement=placement, placement_why=unplaced)

@@ -204,7 +204,8 @@ def test_an_alignment_a_helix_away_is_not_read_as_a_fenestration(frame, frame_st
                                                                   spans, cfg, tmp_path):
     """Kin4B8 slid by 30 residues, as a fragment aligned a helix away: the fit looks the
     same, the residue pairs score at chance, so the fenestration is withheld, the gate says why
-    and the candidacy call is left open."""
+    and the candidacy call is left open, and what the slid alignment says about which
+    residues are which is withheld with it."""
     rec, aln = prep.prepare(frame / "8I2Z_A_protein.pdb", tmp_path / "k.pdb", frame_st,
                             usalign_exe(), keep_retinal=True)
     st = io.read_structure(rec.path)
@@ -212,10 +213,21 @@ def test_an_alignment_a_helix_away_is_not_read_as_a_fenestration(frame, frame_st
                          spans, cfg)
     assert good.placement_score > cfg["fenestration"]["min_placement_score"]
     assert good.fenestration is not None and good.fenestration_why is None
+    assert good.placement == "ok (score only)" and not good.refused     # no clade call
+    assert good.row()["route_bottleneck"] is not None and good.xr156 == "G"
     slid = checks.assess("Kin4B8", st, rec.chain, _Shifted(aln, -30), rec.retinal_in,
                          frame_st, routes, spans, cfg)
     assert slid.placement_score < cfg["fenestration"]["min_placement_score"]
-    assert slid.xr156 is not None                # an alignment still puts a residue there
+    assert slid.placement == "refused: score" and slid.refused
+    assert slid.placement_why == slid.fenestration_why
+    row = slid.row()
+    assert row["placement"] == "refused: score"
+    withheld = ["xr156", "xr156_query_number", "xr160", "xr160_query_number",
+                "retinal_lysine", "route_bottleneck", "route", "route_residue", "tm56_rmsd"]
+    withheld += [k for k in row if k.startswith(("completeness[", "rmsd["))]
+    assert all(row[k] is None for k in withheld), [k for k in withheld if row[k] is not None]
+    assert slid.gate.reasons == (f"no fenestration measured ({slid.placement_why})",)
+    assert not any("XR 160 is" in f or "retinal lysine" in f for f in slid.flags)
     assert slid.fenestration is None and slid.row()["fenestration"] == "not measured"
     assert "over TM4-TM6 score" in slid.fenestration_why
     assert not slid.gate.passed and "no fenestration measured (the " in slid.gate.why()
@@ -242,13 +254,16 @@ def test_the_sequence_places_xr156_where_the_structure_does(frame, frame_st, rou
     good = checks.assess("Kin4B8", st, rec.chain, aln, rec.retinal_in, frame_st, routes,
                          spans, cfg, clade=call)
     assert (good.xr156_by_sequence, good.xr156_offset) == ("G153", 0)
+    assert good.placement == "ok"
     assert good.fenestration is not None
     assert good.row()["xr156_by_sequence"] == "G153"
     slid = checks.assess("Kin4B8", st, rec.chain, _Shifted(aln, -30), rec.retinal_in,
                          frame_st, routes, spans, cfg, clade=call)
     assert slid.xr156_by_sequence == "G153" and slid.xr156_offset == -30
+    assert slid.placement == "refused: score, sequence"     # both reasons, both written
+    assert "residue pairs" in slid.placement_why and "the sequence places" in slid.placement_why
     assert slid.fenestration is None
-    assert slid.fenestration_why.startswith("the structure places XR 156 at ")
+    assert "the structure places XR 156 at " in slid.fenestration_why
     assert "the sequence places it at G153" in slid.fenestration_why
 
 
@@ -427,7 +442,9 @@ def test_prep_writes_unk_residues_as_protein(frame_st, tmp_path):
     assert het <= set(io.RETINYL_LYSINE_NAMES)
 
 
-def test_checks_tsv_writes_query_numbers_as_integers(tmp_path):
+def test_checks_tsv_writes_integer_columns_as_integers(tmp_path):
+    """Every column of ints, not only the query numbers: ``xr156_offset`` came out as
+    -35.0 next to a structure without one (the Antarctica project, 2026-12-15)."""
     from types import SimpleNamespace
 
     import pandas as pd
@@ -435,7 +452,9 @@ def test_checks_tsv_writes_query_numbers_as_integers(tmp_path):
     from opsinfenster.dock.pipeline import write_outputs
 
     def q(name, n):
-        row = {"query": name, "xr156_query_number": n, "xr160_query_number": None if n is None else n + 4}
+        row = {"query": name, "xr156_query_number": n,
+               "xr160_query_number": None if n is None else n + 4,
+               "xr156_offset": None if n is None else -35, "score": 0.5, "passed": True}
         return SimpleNamespace(checks=SimpleNamespace(row=lambda: row), poses=pd.DataFrame(),
                                report=pd.DataFrame(), summary=None, clade_calls=None)
 
@@ -444,4 +463,4 @@ def test_checks_tsv_writes_query_numbers_as_integers(tmp_path):
     except AttributeError:
         pass  # later outputs need a fuller Query; checks.tsv is written first
     text = (tmp_path / "checks.tsv").read_text()
-    assert "133\t137" in text and "133.0" not in text
+    assert "133\t137\t-35\t0.5\tTrue" in text and ".0\t" not in text

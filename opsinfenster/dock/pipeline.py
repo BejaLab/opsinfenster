@@ -272,7 +272,7 @@ def measure_sections(queries: list[Query], cfg: dict,
     rows, outlines = [], {}
     for q in queries:
         c = q.checks
-        at160 = q.alignment.mapping().get(int(sec["positions"][1]))
+        at160 = None if c.refused else q.alignment.mapping().get(int(sec["positions"][1]))
         row = {"query": q.name, "candidate": c.candidate.passed, "gate": c.gate.why(),
                "fenestration": c.row()["fenestration"],
                "fenestration_clearance": c.row()["fenestration_clearance"],
@@ -457,8 +457,10 @@ def write_outputs(queries: list[Query], out: Path) -> None:
     if rows:
         df = pd.DataFrame(rows)
         # ints with a missing value would become float64 and be written as "133.0"
-        for col in [c for c in df.columns if c.endswith("_query_number")]:
-            df[col] = df[col].astype("Int64")
+        for col in df.columns:
+            got = [r[col] for r in rows if r.get(col) is not None]
+            if got and all(isinstance(v, int) and not isinstance(v, bool) for v in got):
+                df[col] = df[col].astype("Int64")
         df.to_csv(out / "checks.tsv", sep="\t", index=False)
     frames = [q.poses for q in queries if not q.poses.empty]
     if frames:
@@ -485,7 +487,7 @@ def write_outputs(queries: list[Query], out: Path) -> None:
                       "fenestration": q.checks.row()["fenestration"] if q.checks else None,
                       "fenestration_clearance": (q.checks.row()["fenestration_clearance"]
                                                  if q.checks else None),
-                      "route_bottleneck": (round(q.checks.route.bottleneck, 2)
+                      "route_bottleneck": (q.checks.row()["route_bottleneck"]
                                            if q.checks else None),
                       "retinal_in": q.receptor.retinal_in,
                       "tm_to_frame": q.receptor.tm_to_frame,

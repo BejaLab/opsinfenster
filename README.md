@@ -142,6 +142,19 @@ enclosure all the way through used to read such openings as shut. The superposit
 sit unusually far apart (XR 156–204 or 160–204 outside 6.5–9.0 Å) is flagged as
 distorted.
 
+**Is XR 156 where the superposition puts it?** A fragment of two or three helices can be
+superposed a whole helix away, so the placement is checked twice before anything is read
+through it. The residue pairs over TM4–TM6 must score above a BLOSUM62 floor, which a
+slid register does not reach. And the clade call's alignment to the nearest atlas
+representative, whose own BR 138 is known, places XR 156 from the sequence; it is read
+over two helical turns, since a pairwise alignment is not to be trusted at one residue,
+and the structural XR 156 must lie within 5 residues of that span. This is a check
+against a helix-scale slide, not a second placement. When either check refuses it, the
+fenestration is not measured, and everything else read through the alignment is left
+empty: the residues at XR 156, 160 and 240, the TM completeness, the per-helix RMSDs and
+the route bottleneck. `placement` in `checks.tsv` says which check refused it, and
+`placement_why` why.
+
 **What blocks a shut fenestration** (`fenestration_blockers`). Each residue lining the opening is
 truncated in turn by deleting side-chain atoms — XR 156 to G when it is not G or A,
 everything else to A, prolines only at XR 156 — and the

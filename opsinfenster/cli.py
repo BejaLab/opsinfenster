@@ -138,12 +138,20 @@ def _print_checks(q) -> None:
                + ("" if c.placement_score is None else
                   f", BLOSUM62 {c.placement_score:+.2f} a pair where XR 156 is placed")
                + f"), retinal in the input: {c.retinal_in or 'none'}")
-    typer.echo("    TM completeness  "
-               + "  ".join(f"{k} {v:.2f}" for k, v in sorted(c.completeness.items())))
-    typer.echo("    CA RMSD to frame "
-               + "  ".join(f"{k} {'-' if v is None else format(v, '.2f')}"
-                           for k, v in sorted(c.helix_rmsd.items()))
-               + (f"   TM5-6 pooled {c.tm56_rmsd:.2f} A" if c.tm56_rmsd is not None else ""))
+    typer.echo(f"    placement        {c.placement or '-'}"
+               + (f" (XR 156 by sequence {c.xr156_by_sequence or '-'}, offset "
+                  f"{c.xr156_offset:+d})" if c.xr156_offset is not None else ""))
+    if c.refused:
+        typer.echo("    TM completeness, CA RMSD to frame, route probe and residues: "
+                   "withheld with the placement")
+    else:
+        typer.echo("    TM completeness  "
+                   + "  ".join(f"{k} {v:.2f}" for k, v in sorted(c.completeness.items())))
+        typer.echo("    CA RMSD to frame "
+                   + "  ".join(f"{k} {'-' if v is None else format(v, '.2f')}"
+                               for k, v in sorted(c.helix_rmsd.items()))
+                   + (f"   TM5-6 pooled {c.tm56_rmsd:.2f} A"
+                      if c.tm56_rmsd is not None else ""))
     f = c.fenestration
     typer.echo("    fenestration     "
                + ("not measured" if f is None else
@@ -155,13 +163,15 @@ def _print_checks(q) -> None:
                + (f", blocked by {'; '.join(f.blockers)}"
                   if f is not None and f.blockers else "")
                + (f"  (plane of {', '.join(f.frame.residues)})" if f is not None else ""))
-    typer.echo(f"    route probe      bottleneck {c.route.bottleneck:5.2f} A "
-               f"along {c.route.route}"
-               + (f", tightest at {c.route.blocked_by}"
-                  if c.route.blocked_by else ""))
-    typer.echo(f"    XR 156 {c.xr156 or '-'}{c.xr156_query_number or ''}, "
-               f"XR {c.turn_position} {c.turn_residue or '-'}{c.turn_query_number or ''}, "
-               f"retinal lysine (XR 240) {c.retinal_lysine or 'not aligned'}")
+    if not c.refused:
+        typer.echo(f"    route probe      bottleneck {c.route.bottleneck:5.2f} A "
+                   f"along {c.route.route}"
+                   + (f", tightest at {c.route.blocked_by}"
+                      if c.route.blocked_by else ""))
+        typer.echo(f"    XR 156 {c.xr156 or '-'}{c.xr156_query_number or ''}, "
+                   f"XR {c.turn_position} {c.turn_residue or '-'}"
+                   f"{c.turn_query_number or ''}, "
+                   f"retinal lysine (XR 240) {c.retinal_lysine or 'not aligned'}")
     typer.echo("    clade            "
                + ("not called (no DIAMOND)" if c.clade is None else c.clade.why()))
     for f in c.flags:

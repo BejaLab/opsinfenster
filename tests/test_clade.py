@@ -116,23 +116,41 @@ def test_the_databases_are_built_beside_the_cache_not_in_tmp(tmp_path, monkeypat
     assert not list(next(iter(dbs.values())).parent.glob(".build-*"))   # cleaned up
 
 
-def test_a_hit_places_br138_through_its_alignment():
-    # query 11-17 on representative 101-108, with a gap each way; BR 138 is rep 104
+def test_a_hit_places_br138_over_a_window_not_at_one_column():
+    # query 11-17 on representative 101-107, with a gap each way; BR 138 is rep 104
     h = clade.Hit(clade.PR_XR_CLASS, "XR", "src|rec/1-200", 80.0, 90.0, 1e-90, br138=104,
                   qstart=11, sstart=101, qaln="ACD-EFGH", saln="ACDKE-GH")
     #   q: 11 12 13  - 14 15 16 17
     #   s: 101 102 103 104 105 - 106 107
-    assert h.query_at_br138() is None            # BR 138 faces a gap in the query
-    assert h.offset(13) == (-1, 0)
-    assert h.offset(14) == (1, 0)
-    assert h.offset(15) == (1, 1)                # a gap in the representative: the one before
+    # BR 138 faces a gap: the pairs on either side put it at 14 and at 13, and the
+    # gap in the representative after it does not move it again
+    assert h.br138_span() == (13, 14, 0)
+    assert h.offset(13) == (0, 0) and h.offset(14) == (0, 0)
+    assert h.offset(15) == (1, 0)
     assert h.offset(17) == (3, 0)
-    assert h.offset(20) == (6, 3)                # past the end: extrapolated, with slack
-    assert h.offset(5) == (-9, 6)
+    assert h.offset(20) == (6, 0)                # past the end: along the diagonal
+    assert h.offset(5) == (-8, 0)
+    # with no pair inside the window BR 138 is carried from the nearest one, with slack
+    assert h.br138_span(window=0) == (14, 14, 1)
     h2 = clade.Hit(clade.PR_XR_CLASS, "XR", "r", 80.0, 90.0, 1e-90, br138=103,
                    qstart=11, sstart=101, qaln="ACD", saln="ACD")
-    assert h2.query_at_br138() == 13
+    assert h2.br138_span() == (13, 13, 0)
+    far = clade.Hit(clade.PR_XR_CLASS, "XR", "r", 80.0, 90.0, 1e-90, br138=150,
+                    qstart=11, sstart=101, qaln="ACD", saln="ACD")
+    assert far.br138_span() == (60, 60, 47)
     assert clade.Hit(clade.PR_XR_CLASS, "XR", "r", 80.0, 90.0, 1e-90).offset(5) is None
+
+
+def test_an_indel_next_to_br138_widens_the_span_instead_of_moving_it():
+    """k141_207461: the representative has four residues more just before BR 138, and
+    DIAMOND put them after the query residue opsinmaphmm and the structure both place at
+    BR 138, which read at the one column made the structure four residues off."""
+    h = clade.Hit(clade.PR_XR_CLASS, "XR", "r", 63.0, 79.0, 1e-90, br138=145,
+                  qstart=30, sstart=127,
+                  qaln="RLGREVLQAGHLAAA----LLAMVPFWYISYELLVG",
+                  saln="GYPGELIVEGDLGKRWNYWLMAMVPFMYIIYELLVG")
+    assert h.br138_span() == (44, 48, 0)
+    assert h.offset(44) == (0, 0)
 
 
 def test_the_placing_hit_is_the_nearer_one_with_a_br138():
@@ -153,4 +171,4 @@ def test_the_bundled_set_carries_br138_and_the_search_returns_the_alignment():
     assert all(h is not None for h in placed.values()), [n for n, h in placed.items() if h is None]
     for n, h in placed.items():
         assert h.qaln.replace("-", "") in seqs[n]
-        assert h.query_at_br138() is not None, n
+        assert h.br138_span() is not None, n
